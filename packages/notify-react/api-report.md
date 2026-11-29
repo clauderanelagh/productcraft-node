@@ -19,7 +19,7 @@ import { ReactNode } from 'react';
 export function approvalOf(item: Pick<NotifyInboxItem, "data">): NotifyApprovalData | null;
 
 // @public
-export const NOTIFY_LOCALES: readonly ["en", "pt-PT", "pt-BR", "es", "fr", "de"];
+export const NOTIFY_LOCALES: readonly ["en", "pt-PT", "pt-BR", "es", "fr", "de", "it"];
 
 // @public
 export function NotifyApproval(props: NotifyApprovalProps): ReactElement | null;
@@ -61,6 +61,12 @@ export interface NotifyApprovalProps {
 }
 
 // @public
+export interface NotifyCategoryLabel {
+    description?: string | null;
+    name?: string;
+}
+
+// @public
 export function NotifyInbox(props: NotifyInboxProps): ReactElement;
 
 // @public
@@ -88,6 +94,7 @@ export type NotifyPreferencesExtra = NonNullable<Parameters<NotifyBrowserClient[
 
 // @public (undocumented)
 export interface NotifyPreferencesProps {
+    categoryLabels?: Readonly<Record<string, NotifyCategoryLabel>>;
     channels?: readonly PreferenceChannel[];
     className?: string;
     quietHours?: boolean;

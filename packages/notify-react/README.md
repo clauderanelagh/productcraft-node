@@ -48,7 +48,7 @@ Remount the provider when the signed-in user changes (`key={userId}`); on unmoun
 |---|---|
 | `<NotifyProvider>` | `getToken` (called at start and when the API says the token expired) or `client` (a `createNotifyClient(...)` you own); `locale`, `strings`, and any other `createNotifyClient` option (`baseUrl`, `fetch`, `realtime`, `document`). |
 | `<NotifyInbox>` | A bell button with the unread count and a popover inbox: real-time list, mark read / unread / all, archive, up to two action buttons per item, avatars, load more. Opening it marks the shown items seen. Props: `tenant`, `category`, `onNew`, `onNavigate(url, item)` (your router's `push`; default a full page load), `limit`, `className`, `theme`. |
-| `<NotifyPreferences>` | A table with a switch per category × channel (required ones locked, with the reason), "turn off all optional notifications", the time zone and quiet hours. Each switch saves just its own cell, at once, and rolls back with a message if the save fails. When the recipient set no quiet hours but the workspace has a default, it shows that window ("Quiet hours 22:00–08:00 (default)") with a button to change it, instead of an off switch. "Required notifications still arrive" only shows when a channel shown is required. Props: `channels`, `quietHours`, `unsubscribeAll`, `className`, `theme`. |
+| `<NotifyPreferences>` | A table with a switch per category × channel (required ones locked, with the reason), "turn off all optional notifications", the time zone and quiet hours. Each switch saves just its own cell, at once, and rolls back with a message if the save fails. When the recipient set no quiet hours but the workspace has a default, it shows that window ("Quiet hours 22:00–08:00 (default)") with a button to change it, instead of an off switch. "Required notifications still arrive" only shows when a channel shown is required. Props: `channels`, `quietHours`, `unsubscribeAll`, `className`, `theme`, `categoryLabels`. |
 | `useInbox({ category, tenant, status, archived, limit, onNew })` | `items`, `counts` (`unread`, `unseen`: the recipient's totals), `status`, `hasMore`, `realtime`, and `markRead`, `markSeen`, `markUnread`, `markAllRead`, `archive`, `unarchive`, `interact(id, actionKey?)`, `loadMore`, `refresh`. Hooks with the same filters share one store. |
 | `usePreferences()` | `preferences` (with the workspace's categories and their defaults), `status`, `error`, `update(cells, { timezone, quiet_hours, unsubscribed_all })`, `refresh`. |
 | `useNotifyClient()` | The provider's notify-js client (devices, `registerWebPush`). |
@@ -99,7 +99,7 @@ The bell is a button whose label carries the unread count ("Notifications, 3 unr
 
 ## Localisation
 
-Strings ship for `en`, `pt-PT`, `pt-BR`, `es`, `fr` and `de` (`pt` means `pt-PT`; other locales fall back to their language, then English). Relative times use `Intl.RelativeTimeFormat` in the same locale. Override any string with `strings`:
+Strings ship for `en`, `pt-PT`, `pt-BR`, `es`, `fr`, `de` and `it` (`pt` means `pt-PT`; other locales fall back to their language, then English). Relative times use `Intl.RelativeTimeFormat` in the same locale. Override any string with `strings`:
 
 ```tsx
 import { NotifyInbox, NotifyProvider } from "@productcraft/notify-react";
@@ -112,6 +112,17 @@ export const Inbox = () => (
 ```
 
 The default locale is `en`, not the browser's language, so the server render and the first client render match. Pass the user's locale from your app.
+
+Category names and descriptions come from the workspace catalog, which has one language. To show them in the user's language, pass your own per category key with `categoryLabels` (a key or field you leave out shows the catalog's; `description: null` hides it):
+
+```tsx
+<NotifyPreferences
+  categoryLabels={{
+    practice: { name: t("practice.name"), description: t("practice.description") },
+    social: { name: t("social.name") },
+  }}
+/>
+```
 
 ## Styling
 

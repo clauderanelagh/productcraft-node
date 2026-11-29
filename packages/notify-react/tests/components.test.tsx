@@ -276,6 +276,30 @@ describe("<NotifyPreferences/>", () => {
     expect(push.checked).toBe(true);
   });
 
+  it("categoryLabels: the app's own category names and descriptions, in the switch labels too; Italian strings", async () => {
+    const { api, wrap } = setup();
+    render(wrap(<NotifyPreferences categoryLabels={{ comments: { name: "Commenti", description: "Risposte e menzioni" }, security: { description: "Accessi" } }} />, { locale: "it-IT" }));
+    const table = await screen.findByRole("table", { name: "Preferenze di notifica" });
+    expect(within(table).getByText("Commenti")).toBeTruthy();
+    expect(within(table).getByText("Risposte e menzioni")).toBeTruthy();
+    expect(within(table).queryByText("Comments")).toBeNull();
+    // A label without a name keeps the catalog's name.
+    expect(within(table).getByText("Security")).toBeTruthy();
+    expect(within(table).getByText("Accessi")).toBeTruthy();
+    const sw = screen.getByRole("switch", { name: "Commenti: Email" }) as HTMLInputElement;
+    await act(async () => fireEvent.click(sw));
+    // The key, not the label, is what is saved.
+    await waitFor(() => expect(api.calls.some((c) => c.method === "PATCH")).toBe(true));
+    expect(api.calls.find((c) => c.method === "PATCH")!.body).toEqual({ preferences: [{ scope: "category", key: "comments", channel: "email", enabled: true }] });
+    cleanup();
+
+    const hide = setup();
+    render(hide.wrap(<NotifyPreferences categoryLabels={{ comments: { description: null } }} />));
+    await screen.findByRole("table", { name: "Notification preferences" });
+    expect(screen.queryByText("Replies and mentions")).toBeNull();
+    expect(screen.getByText("Comments")).toBeTruthy();
+  });
+
   it("'Required notifications still arrive' only when a shown channel is required (task 014)", async () => {
     const withRequired = setup();
     render(withRequired.wrap(<NotifyPreferences />));
