@@ -14,6 +14,21 @@ export interface NotifyPreferencesProps {
   className?: string;
   /** Pins the colour scheme (`light` / `dark`) or follows the app, then the OS (`auto`). Default: the provider's `theme`. */
   theme?: NotifyTheme;
+  /**
+   * Your own name and description per category key, shown instead of the workspace catalog's
+   * (which has one language). Use it to localise the categories with your app's strings:
+   * `{ practice: { name: "Lembretes de prática", description: "…" } }`. A key you leave out, or a
+   * field you leave out, shows the catalog's; `description: null` hides the description.
+   */
+  categoryLabels?: Readonly<Record<string, NotifyCategoryLabel>>;
+}
+
+/** An override of one category's name and description in `<NotifyPreferences categoryLabels>`. */
+export interface NotifyCategoryLabel {
+  /** Shown instead of the catalog's category name (and in each switch's accessible label). */
+  name?: string;
+  /** Shown instead of the catalog's description; `null` hides it. */
+  description?: string | null;
 }
 
 const ALL: readonly PreferenceChannel[] = ["inbox", "email", "push", "webpush"];
@@ -37,7 +52,7 @@ const zones = (current: string | null): string[] => {
  * Every switch saves just that cell, at once (rolled back with a message if the save fails).
  */
 export function NotifyPreferences(props: NotifyPreferencesProps): ReactElement {
-  const { channels = ALL, quietHours = true, unsubscribeAll = true, className } = props;
+  const { channels = ALL, quietHours = true, unsubscribeAll = true, className, categoryLabels } = props;
   const { locale, strings: overrides, theme } = useNotifyContext("<NotifyPreferences>");
   const t = useMemo(() => notifyStrings(locale, overrides), [locale, overrides]);
   const prefs = usePreferences();
@@ -106,7 +121,10 @@ export function NotifyPreferences(props: NotifyPreferencesProps): ReactElement {
             </tr>
           </thead>
           <tbody>
-            {data.categories.map((c) => (
+            {data.categories.map((raw) => {
+              const label = categoryLabels?.[raw.key];
+              const c = { ...raw, name: label?.name ?? raw.name, description: label && "description" in label ? label.description : raw.description };
+              return (
               <tr key={c.key} className="pcn-row">
                 <th scope="row" className="pcn-category">
                   <span className="pcn-category-name">{c.name}</span>
@@ -136,7 +154,8 @@ export function NotifyPreferences(props: NotifyPreferencesProps): ReactElement {
                   );
                 })}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       )}

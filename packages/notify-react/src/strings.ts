@@ -379,10 +379,66 @@ const de: NotifyStrings = {
   approvalError: "Deine Antwort konnte nicht gesendet werden. Versuch es noch einmal.",
 };
 
-/** The locales the components ship strings for. */
-export const NOTIFY_LOCALES = ["en", "pt-PT", "pt-BR", "es", "fr", "de"] as const;
+const it: NotifyStrings = {
+  bell: "Notifiche",
+  bellUnread: "Notifiche, {count} da leggere",
+  title: "Notifiche",
+  close: "Chiudi",
+  markAllRead: "Segna tutte come lette",
+  markRead: "Segna come letta",
+  markUnread: "Segna come da leggere",
+  archive: "Archivia",
+  unread: "Da leggere",
+  loading: "Caricamento…",
+  empty: "Sei in pari con tutto.",
+  loadError: "Impossibile caricare le notifiche.",
+  retry: "Riprova",
+  loadMore: "Carica altre",
+  newItem: "Nuova notifica: {title}",
+  justNow: "proprio ora",
+  preferencesTitle: "Preferenze di notifica",
+  preferencesLoadError: "Impossibile caricare le impostazioni delle notifiche.",
+  category: "Categoria",
+  channelInbox: "Nell'app",
+  channelEmail: "Email",
+  channelPush: "Push sul telefono",
+  channelWebpush: "Push nel browser",
+  cellLabel: "{category}: {channel}",
+  required: "Obbligatoria",
+  requiredHint: "Le notifiche obbligatorie non si possono disattivare.",
+  unsubscribeAll: "Disattiva tutte le notifiche facoltative",
+  unsubscribeAllHint: "Le notifiche obbligatorie continuano ad arrivare.",
+  timezone: "Fuso orario",
+  timezoneNone: "Non impostato",
+  quietHours: "Ore di silenzio",
+  quietHoursHint: "Le notifiche push aspettano la fine delle ore di silenzio.",
+  quietHoursDefault: "Ore di silenzio {start}–{end} (predefinite)",
+  quietHoursCustomise: "Modifica",
+  quietFrom: "Dalle",
+  quietTo: "Alle",
+  saveError: "Impossibile salvare la modifica. Riprova.",
+  noCategories: "Non c'è ancora niente da configurare.",
+  approvalApprove: "Approva",
+  approvalReject: "Rifiuta",
+  approvalReason: "Motivo",
+  approvalReasonOptional: "Motivo (facoltativo)",
+  approvalReasonRequired: "Indica prima un motivo.",
+  approvalSending: "Invio…",
+  approvalApproved: "Approvata",
+  approvalRejected: "Rifiutata",
+  approvalExpired: "Scaduta: nessuno ha risposto in tempo",
+  approvalCancelled: "Ritirata da chi l'ha chiesta",
+  approvalByYou: "da te",
+  approvalRequestedBy: "{name} chiede",
+  approvalRequestedByAgent: "{name} (un agente IA) chiede",
+  approvalAlreadyDecided: "Qualcuno ha già risposto a questa richiesta.",
+  approvalError: "Impossibile inviare la risposta. Riprova.",
+};
 
-const TABLE: Record<string, NotifyStrings> = { en, "pt-PT": ptPT, "pt-BR": ptBR, es, fr, de, pt: ptPT };
+/** The locales the components ship strings for. */
+export const NOTIFY_LOCALES = ["en", "pt-PT", "pt-BR", "es", "fr", "de", "it"] as const;
+
+const TABLE: Record<string, NotifyStrings> = { en, "pt-PT": ptPT, "pt-BR": ptBR, es, fr, de, it, pt: ptPT };
 
 /** Strings for `locale` (exact, then language, then English), with `overrides` on top. */
 export function notifyStrings(locale: string | undefined, overrides?: Partial<NotifyStrings>): NotifyStrings {

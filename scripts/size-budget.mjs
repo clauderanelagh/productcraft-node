@@ -124,7 +124,8 @@ const notify = createNotifyClient({ getToken: () => fetch("/api/notify-token").t
 export const run = () => { notify.inbox.subscribe(() => {}); return registerWebPush(notify, { serviceWorkerPath: "/notify-sw.js" }); };`,
   },
   // @productcraft/notify-react (task 020): its own code only (react, notify-js and notify stay external),
-  // per surface, with the fixed limits of design 11.3: the inbox (12 KB gzip), the preference centre (6 KB)
+  // per surface, with the fixed limits of design 11.3: the inbox (12 KB gzip), the preference centre (6 KB;
+  // 7 KB since the seventh locale, Italian: every surface bundles the string table of all locales)
   // and the hooks alone (3 KB; "on top of the core", which is notify-js's own entry above).
   "@productcraft/notify-react (NotifyInbox)": {
     dir: "packages/notify-react",
