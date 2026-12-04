@@ -4,7 +4,7 @@ Node.js / TypeScript client for **ProductCraft Notify**: one call notifies a use
 
 Notify does not replace your own push credentials: Apple and Google tie push to your developer accounts, so you upload your APNs key and Firebase service account once (stored encrypted, never returned). Notify takes care of what comes after: device tokens, pruning dead ones, per-platform payloads, retries, fallbacks and delivery feedback.
 
-Every method, type, error class and mock is generated from the production OpenAPI spec. Notify is in preview.
+Every method, type, error class and mock is generated from the production OpenAPI spec. Notify is included in every ProductCraft plan, including Free; see [pricing](https://productcraft.co/pricing).
 
 ## Install
 

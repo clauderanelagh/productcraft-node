@@ -6,7 +6,7 @@ React components and hooks for [ProductCraft Notify](https://productcraft.co/doc
 npm install @productcraft/notify-react
 ```
 
-Peers: `react` and `react-dom` 18 or later. Works in Vite, Next.js (App and Pages Router) and Remix. Preview: Notify is free while it is in preview.
+Peers: `react` and `react-dom` 18 or later. Works in Vite, Next.js (App and Pages Router) and Remix. Notify is included in every ProductCraft plan, including Free; see [pricing](https://productcraft.co/pricing).
 
 ## Usage
 

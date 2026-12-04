@@ -5,7 +5,7 @@ Feature flags and remote settings for Node.js, browsers and React Native, from [
 - **`FlagsClient`** downloads one small config JSON per environment and evaluates flags **locally** with [`@productcraft/flags-engine`](https://www.npmjs.com/package/@productcraft/flags-engine). User attributes never leave your app, and an evaluation is a function call, not a request.
 - **`Flags`** is the management API client (projects, configs, environments, flags, targeting rules, segments, SDK keys, history, webhooks), generated from the production OpenAPI spec like every ProductCraft SDK.
 
-Free during the preview. Requires Node.js 20.3 or later on the server; in a browser or React Native app, see [Browsers and React Native](#browsers-and-react-native).
+Flags is included in every ProductCraft plan, including Free; see [pricing](https://productcraft.co/pricing). Requires Node.js 20.3 or later on the server; in a browser or React Native app, see [Browsers and React Native](#browsers-and-react-native).
 
 ```sh
 npm install @productcraft/flags
