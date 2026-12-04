@@ -1,5 +1,13 @@
 # @productcraft/notify-react
 
+## 0.5.1
+
+### Patch Changes
+
+- 9478a4a: README: Flags and Notify are included in every ProductCraft plan (link to https://productcraft.co/pricing), no longer described as free during a preview.
+- Updated dependencies [9478a4a]
+  - @productcraft/notify-js@0.3.1
+
 ## 0.5.0
 
 ### Minor Changes
