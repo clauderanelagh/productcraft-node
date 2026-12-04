@@ -8,7 +8,7 @@ It is the shared core under `@productcraft/notify-react`; Vue, Svelte, Angular a
 npm install @productcraft/notify-js
 ```
 
-Notify is in preview. Web push works with keys Notify generates for you; push to iOS and Android apps still needs your own APNs key and Firebase credentials, uploaded in the console.
+Web push works with keys Notify generates for you; push to iOS and Android apps still needs your own APNs key and Firebase credentials, uploaded in the console.
 
 ## How it fits together
 
