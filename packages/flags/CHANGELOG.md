@@ -1,5 +1,11 @@
 # @productcraft/flags
 
+## 0.6.2
+
+### Patch Changes
+
+- 9478a4a: README: Flags and Notify are included in every ProductCraft plan (link to https://productcraft.co/pricing), no longer described as free during a preview.
+
 ## 0.6.1
 
 ### Patch Changes
