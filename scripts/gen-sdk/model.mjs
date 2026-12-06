@@ -198,7 +198,11 @@ export function buildModel(spec, config) {
           if (clash.length) problems.push(`${w}: query and form both declare ${clash.join(", ")}`);
           body = { json: false, multipart: true, required: rb.required !== false, contentType: "multipart/form-data", fields, properties: fields.map((f) => f.name), requiredProps: req };
         } else if (types.length) {
-          body = { json: false, required: rb.required !== false, contentType: types[0] };
+          // A raw body (CSV, NDJSON, …): the caller's bytes go out unchanged as `params.body`, with
+          // `params.content_type` (one of the declared types, optionally with `; charset=…`) as Content-Type.
+          const clash = query.filter((q) => q.name === "body" || q.name === "content_type").map((q) => q.name);
+          if (clash.length) problems.push(`${w}: a raw-body operation cannot also take query parameter ${clash.join(", ")}`);
+          body = { json: false, raw: true, required: rb.required !== false, contentType: types[0], contentTypes: types, example: rb.content[types[0]]?.example };
         }
       }
 
@@ -273,8 +277,16 @@ export function buildModel(spec, config) {
       const bodyHasActor = body?.json && body.properties.includes("actor_id");
       const actor = bodyHasActor && queryHasActor ? "both" : bodyHasActor ? "body" : queryHasActor ? "query" : null;
 
+      // A `dry_run` boolean query parameter with two success shapes (200 for the dry run, 201/202 for the
+      // real call) splits into two methods: `create` (never a dry run, typed as the real result) and
+      // `dryRun` (sends `dry_run=true`, typed as the summary). Other methods get `<method>DryRun`.
+      const dryParam = query.find((q) => q.name === "dry_run" && deref(q.schema)?.type === "boolean");
+      const dryShape = dryParam && success.union?.length === 2 ? success.union.find((u) => u.status === 200) : null;
+      const realShape = dryShape ? success.union.find((u) => u !== dryShape && (u.status === 201 || u.status === 202)) : null;
+      const split = dryShape && realShape;
+      const ownQuery = split ? query.filter((q) => q !== dryParam) : query;
       const stem = typeStem(resource);
-      ops.push({
+      const entry = {
         // `name` keeps the spec's full name (mocks, manifest); `resource`, `segs` and `call` are what the
         // caller writes inside the scope (a token scope drops its resource prefix: `client({ token }).inbox.list`).
         operationId: op.operationId, http: m.toUpperCase(), path, resource: callSegs.join("."), segs: callSegs, method, name,
@@ -282,22 +294,46 @@ export function buildModel(spec, config) {
         summary: op.summary ?? "", description: op.description && op.description !== op.summary ? op.description : "",
         deprecated: !!op.deprecated || typeof x.deprecated === "string", public: x.public === true,
         // x-pc-sdk.deprecated (`@SdkDeprecated(note)`): the route stays, the SDK method is deprecated with this note.
-        deprecationNote: typeof x.deprecated === "string" ? x.deprecated : "", scope, bind, positional, query, body, idempotent,
-        success, errors, paginated, poll, actor,
+        deprecationNote: typeof x.deprecated === "string" ? x.deprecated : "", scope, bind, positional, query: ownQuery, body, idempotent,
+        success: split ? { ...success, union: undefined, status: realShape.status, contentKey: realShape.contentKey, schema: realShape.schema, ref: realShape.ref, example: deref(op.responses[String(realShape.status)])?.content?.[realShape.contentKey]?.example } : success, errors, paginated, poll, actor,
         credentials: credentialsOf(op, spec),
         // The API says a workspace API key is refused here (`PAK_NOT_PERMITTED` on its 403):
         // examples for it use a person's session, not `apiKey`.
         refusesWorkspaceKey: (op.responses?.["403"]?.["x-pc-error-codes"] ?? []).includes("PAK_NOT_PERMITTED"),
-        paramsType: body || query.length ? `${stem}${pascal(method)}Params` : null,
+        paramsType: body || ownQuery.length ? `${stem}${pascal(method)}Params` : null,
         pathParamSchemas: Object.fromEntries(pathParams.map((p) => [p.name, p.schema ?? { type: "string" }])),
         // Parameter-level `example` (OpenAPI puts it beside the schema, not in it).
         pathParamExamples: Object.fromEntries(pathParams.filter((p) => p.example !== undefined).map((p) => [p.name, p.example])),
-        requiredNames: [...((body?.json || body?.multipart) && body.required ? body.requiredProps : []), ...query.filter((q) => q.required).map((q) => q.name)],
-        hasRequiredParams: (body?.required && (body.multipart ? body.requiredProps.length > 0 : !body.json || !body.isObject || hasRequired(deref(body.schema)))) || query.some((q) => q.required),
+        requiredNames: [...((body?.json || body?.multipart) && body.required ? body.requiredProps : []), ...ownQuery.filter((q) => q.required).map((q) => q.name)],
+        hasRequiredParams: (body?.required && (body.multipart ? body.requiredProps.length > 0 : !body.json || !body.isObject || hasRequired(deref(body.schema)))) || ownQuery.some((q) => q.required),
         stem,
         // x-pc-sdk.aliases: former names in this scope, kept as deprecated alias methods.
         aliases: Array.isArray(x.aliases) ? [...x.aliases] : [],
-      });
+        // Query values the method always sends (the dry-run companion's `dry_run: true`).
+        fixedQuery: null,
+        // Query parameters the generated params type leaves out (the split dry-run flag).
+        omitQuery: split ? [dryParam.name] : [],
+      };
+      ops.push(entry);
+      if (split) {
+        const dm = method === "create" ? "dryRun" : `${method}DryRun`;
+        entry.dryRunMethod = callSegs.length ? `${callSegs.join(".")}.${dm}` : dm;
+        const dname = segs.length ? `${resource}.${dm}` : dm;
+        const dScoped = `${scope?.name ?? ""}:${dname}`;
+        if (seenNames.has(dScoped)) problems.push(`${w}: name collision, the dry-run method ${dname} is also ${seenNames.get(dScoped)}`);
+        seenNames.set(dScoped, `${op.operationId} (dry run)`);
+        ops.push({
+          ...entry,
+          operationId: `${op.operationId}:dryRun`, method: dm, name: dname,
+          call: callSegs.length ? `${callSegs.join(".")}.${dm}` : dm,
+          summary: `Dry run of \`${name}\`: validate the request and return what it would do, changing nothing (sends \`dry_run=true\`).`,
+          description: dryParam.description ?? "",
+          success: { status: dryShape.status, kind: "json", contentKey: dryShape.contentKey, schema: dryShape.schema, ref: dryShape.ref, example: deref(op.responses["200"])?.content?.[dryShape.contentKey]?.example },
+          poll: null, aliases: [], dryRunMethod: null,
+          paramsType: body || ownQuery.length ? `${stem}${pascal(dm)}Params` : null,
+          fixedQuery: { dry_run: true },
+        });
+      }
     }
   }
 

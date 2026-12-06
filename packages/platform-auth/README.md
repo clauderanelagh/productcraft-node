@@ -55,8 +55,9 @@ Platform routes name the workspace by **slug**, positionally (`platform.workspac
 import { PlatformAuth } from "@productcraft/platform-auth";
 
 const anon = new PlatformAuth();
-const { access_token } = await anon.auth.signin({ identifier: "ada@example.com", password: process.env.PASSWORD!, session_duration: 3600 });
-const admin = new PlatformAuth({ auth: { type: "bearer", token: access_token } });
+const session = await anon.auth.signin({ identifier: "ada@example.com", password: process.env.PASSWORD!, session_duration: 3600 });
+if (!("access_token" in session)) throw new Error("This account signs in with two-factor authentication");
+const admin = new PlatformAuth({ auth: { type: "bearer", token: session.access_token } });
 
 const minted = await admin.workspaces.apiKeys.create("acme", { name: "Production mail", preset: "mail-send", expires_in_days: 90 });
 console.log(minted.token); // shown once: store it in your secret manager

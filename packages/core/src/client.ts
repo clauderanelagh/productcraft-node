@@ -549,8 +549,10 @@ export class APIClient {
       }
     }
 
+    // A stream body can be read once: Node's fetch needs `duplex: "half"` for it, and it is never retried.
+    const streamed = typeof ReadableStream !== "undefined" && body instanceof ReadableStream;
     // A POST/PATCH without a key is never retried: fetch cannot tell whether the bytes were sent.
-    const retryable = SAFE_METHODS.has(spec.method) || headers.has("Idempotency-Key");
+    const retryable = !streamed && (SAFE_METHODS.has(spec.method) || headers.has("Idempotency-Key"));
     const maxRetries = Math.max(0, options.maxRetries ?? this.maxRetries);
     const timeout = options.timeout ?? this.timeout;
 
@@ -564,7 +566,7 @@ export class APIClient {
 
       let res: Response;
       try {
-        res = await fetchImpl(url, { method: spec.method, headers, body, signal });
+        res = await fetchImpl(url, { method: spec.method, headers, body, signal, ...(streamed ? { duplex: "half" } : {}) } as RequestInit);
       } catch (cause) {
         clearTimeout(timer);
         if (options.signal?.aborted) throw new APIUserAbortError(undefined, { cause });

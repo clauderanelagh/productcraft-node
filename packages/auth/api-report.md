@@ -271,233 +271,249 @@ namespace Auth {
     // (undocumented)
     type AppAgentGrant = __AppAgentGrant;
     const // (undocumented)
+    ImportFormat: {
+        values: readonly ["csv", "ndjson"];
+    };
+    // (undocumented)
+    type AppAgentGrantAccount = __AppAgentGrantAccount;
+    const // (undocumented)
     ImportJobStatus: {
         values: readonly ["queued", "running", "succeeded", "failed"];
     };
     // (undocumented)
-    type AppAgentGrantAccount = __AppAgentGrantAccount;
+    type AppAgentGrantClient = __AppAgentGrantClient;
+    const // (undocumented)
+    ImportMappingSuggestSource: {
+        values: readonly ["ai", "heuristic"];
+    };
+    // (undocumented)
+    type AppAgentGrantList = __AppAgentGrantList;
+    const // (undocumented)
+    ImportOnExisting: {
+        values: readonly ["update", "skip", "error"];
+    };
+    // (undocumented)
+    type AppCreateParams = __AppCreateParams;
+    const // (undocumented)
+    ImportUnsupportedHash: {
+        values: readonly ["error", "drop"];
+    };
+    // (undocumented)
+    type AppEnvironment = __AppEnvironment;
     const // (undocumented)
     IntrospectedTokenType: {
         values: readonly ["m2m", "end_user"];
     };
     // (undocumented)
-    type AppAgentGrantClient = __AppAgentGrantClient;
+    type AppList = __AppList;
     const // (undocumented)
     JwkUse: {
         values: readonly ["sig"];
     };
     // (undocumented)
-    type AppAgentGrantList = __AppAgentGrantList;
+    type AppListParams = __AppListParams;
     const // (undocumented)
     MfaPolicy: {
         values: readonly ["optional", "required"];
     };
     // (undocumented)
-    type AppCreateParams = __AppCreateParams;
+    type ApplyConflict = __ApplyConflict;
     const // (undocumented)
     OAuthLinkPolicy: {
         values: readonly ["auto", "confirm", "reject"];
     };
     // (undocumented)
-    type AppEnvironment = __AppEnvironment;
+    type ApplyCounts = __ApplyCounts;
     const // (undocumented)
     PasswordBreachCheck: {
         values: readonly ["off", "warn", "block"];
     };
     // (undocumented)
-    type AppList = __AppList;
+    type ApplyPlanAction = __ApplyPlanAction;
     const // (undocumented)
     PasswordlessDelivery: {
         values: readonly ["code", "link", "code_and_link"];
     };
     // (undocumented)
-    type AppListParams = __AppListParams;
+    type ApplyPlanItem = __ApplyPlanItem;
     const // (undocumented)
     ProviderBlockedReason: {
         values: readonly ["no_redirect_origins", "missing_credentials", "credentials_rejected", "discovery_failed"];
     };
     // (undocumented)
-    type ApplyConflict = __ApplyConflict;
+    type ApplyPlanResult = __ApplyPlanResult;
     const // (undocumented)
     ProviderCheckResult: {
         values: readonly ["credentials_valid", "credentials_rejected", "inconclusive"];
     };
     // (undocumented)
-    type ApplyCounts = __ApplyCounts;
+    type AppMemberList = __AppMemberList;
     const // (undocumented)
     ProviderStatus: {
         values: readonly ["ready", "blocked", "disabled", "not_configured"];
     };
     // (undocumented)
-    type ApplyPlanAction = __ApplyPlanAction;
+    type AppMembership = __AppMembership;
     const // (undocumented)
     SenderDomainStatus: {
         values: readonly ["not_started", "pending", "partially_verified", "verified", "temporary_failure", "failed", "disabled", "deleted", "not_found"];
     };
     // (undocumented)
-    type ApplyPlanItem = __ApplyPlanItem;
+    type AppMemberSummary = __AppMemberSummary;
     const // (undocumented)
     SenderSource: {
         values: readonly ["workspace", "custom"];
     };
     // (undocumented)
-    type ApplyPlanResult = __ApplyPlanResult;
+    type AppNotificationSettings = __AppNotificationSettings;
     const // (undocumented)
     SetupRowState: {
         values: readonly ["pass", "attention", "not_set", "blocked"];
     };
     // (undocumented)
-    type AppMemberList = __AppMemberList;
+    type AppPermissionCatalogEntry = __AppPermissionCatalogEntry;
     const // (undocumented)
     SignInResult: {
         values: readonly ["session", "mfa_required", "mfa_enrollment_required"];
     };
     // (undocumented)
-    type AppMembership = __AppMembership;
+    type AppScopedPermissionCreateParams = __AppScopedPermissionCreateParams;
     const // (undocumented)
     SignInTestEmailNoticeCode: {
-        values: readonly ["emails_off", "email_sender_missing", "email_template_missing", "email_workspace_missing", "email_unavailable", "email_send_failed"];
+        values: readonly ["emails_off", "email_sender_missing", "email_sender_not_ready", "email_test_sender_members_only", "email_template_missing", "email_workspace_missing", "email_unavailable", "email_send_failed"];
     };
     // (undocumented)
-    type AppMemberSummary = __AppMemberSummary;
+    type AppScopedPermissionListResponse = __AppScopedPermissionListResponse;
     const // (undocumented)
     SignInTestMethod: {
         values: readonly ["oauth", "password", "otp"];
     };
     // (undocumented)
-    type AppNotificationSettings = __AppNotificationSettings;
+    type AppScopedRoleCreateParams = __AppScopedRoleCreateParams;
     const // (undocumented)
     SignInTestOutcome: {
         values: readonly ["would_sign_in_existing", "would_create"];
     };
     // (undocumented)
-    type AppPermissionCatalogEntry = __AppPermissionCatalogEntry;
+    type AppScopedRoleListParams = __AppScopedRoleListParams;
     const // (undocumented)
     SignInTestState: {
         values: readonly ["pending", "succeeded", "failed"];
     };
     // (undocumented)
-    type AppScopedPermissionCreateParams = __AppScopedPermissionCreateParams;
+    type AppScopedRoleUpdateParams = __AppScopedRoleUpdateParams;
     const // (undocumented)
     StatsGranularity: {
         values: readonly ["day"];
     };
     // (undocumented)
-    type AppScopedPermissionListResponse = __AppScopedPermissionListResponse;
+    type AppScopedRoleUpdatePermissionsParams = __AppScopedRoleUpdatePermissionsParams;
     const // (undocumented)
     StatsWindow: {
         values: readonly ["1d", "7d", "30d"];
     };
     // (undocumented)
-    type AppScopedRoleCreateParams = __AppScopedRoleCreateParams;
+    type AppScopedRoleUpdatePermissionsResponse = __AppScopedRoleUpdatePermissionsResponse;
     const // (undocumented)
     TenantApiKeyAdminState: {
         values: readonly ["active", "expired", "revoked", "orphaned"];
     };
     // (undocumented)
-    type AppScopedRoleListParams = __AppScopedRoleListParams;
+    type AppScopedTenantApiKeyConfigUpdateParams = __AppScopedTenantApiKeyConfigUpdateParams;
     const // (undocumented)
     TenantApiKeyEffectiveStatus: {
         values: readonly ["active", "expired", "revoked", "orphaned", "suspended"];
     };
     // (undocumented)
-    type AppScopedRoleUpdateParams = __AppScopedRoleUpdateParams;
+    type AppScopedTenantApiKeyListParams = __AppScopedTenantApiKeyListParams;
     const // (undocumented)
     TenantApiKeyEnv: {
         values: readonly ["live", "test"];
     };
     // (undocumented)
-    type AppScopedRoleUpdatePermissionsParams = __AppScopedRoleUpdatePermissionsParams;
+    type AppScopedTenantCreateParams = __AppScopedTenantCreateParams;
     const // (undocumented)
     TenantApiKeyManagementLane: {
         values: readonly ["direct", "app_proxy_only"];
     };
     // (undocumented)
-    type AppScopedRoleUpdatePermissionsResponse = __AppScopedRoleUpdatePermissionsResponse;
+    type AppScopedTenantInviteCreateParams = __AppScopedTenantInviteCreateParams;
     const // (undocumented)
     TenantApiKeyRevokeReason: {
         values: readonly ["manual", "rotated", "member_removed", "tenant_deleted"];
     };
     // (undocumented)
-    type AppScopedTenantApiKeyConfigUpdateParams = __AppScopedTenantApiKeyConfigUpdateParams;
+    type AppScopedTenantInviteListParams = __AppScopedTenantInviteListParams;
     const // (undocumented)
     TenantApiKeyState: {
         values: readonly ["active", "expired", "revoked"];
     };
     // (undocumented)
-    type AppScopedTenantApiKeyListParams = __AppScopedTenantApiKeyListParams;
+    type AppScopedTenantListParams = __AppScopedTenantListParams;
     const // (undocumented)
     TenantInviteStatus: {
         values: readonly ["pending", "revoked", "expired", "used"];
     };
     // (undocumented)
-    type AppScopedTenantCreateParams = __AppScopedTenantCreateParams;
+    type AppScopedTenantMemberCreateParams = __AppScopedTenantMemberCreateParams;
     const // (undocumented)
     TenantStatus: {
         values: readonly ["active", "suspended", "archived"];
     };
     // (undocumented)
-    type AppScopedTenantInviteCreateParams = __AppScopedTenantInviteCreateParams;
+    type AppScopedTenantMemberListParams = __AppScopedTenantMemberListParams;
     const // (undocumented)
     TokenType: {
         values: readonly ["Bearer"];
     };
     // (undocumented)
-    type AppScopedTenantInviteListParams = __AppScopedTenantInviteListParams;
+    type AppScopedTenantMemberUpdateParams = __AppScopedTenantMemberUpdateParams;
     const // (undocumented)
     UserCreatedVia: {
         values: readonly ["admin", "invite", "tenant_invite"];
     };
     // (undocumented)
-    type AppScopedTenantListParams = __AppScopedTenantListParams;
+    type AppScopedTenantUpdateParams = __AppScopedTenantUpdateParams;
     const // (undocumented)
     UserDeletedReason: {
         values: readonly ["unverified_expired"];
     };
     // (undocumented)
-    type AppScopedTenantMemberCreateParams = __AppScopedTenantMemberCreateParams;
+    type AppSlugChangedEvent = __AppSlugChangedEvent;
     const // (undocumented)
     UserDeletedVia: {
         values: readonly ["platform", "platform_bulk", "consumer_admin", "self"];
     };
     // (undocumented)
-    type AppScopedTenantMemberListParams = __AppScopedTenantMemberListParams;
+    type AppSlugChangedEventData = __AppSlugChangedEventData;
     const // (undocumented)
     WebhookAttemptTrigger: {
         values: readonly ["automatic", "replay", "test"];
     };
     // (undocumented)
-    type AppScopedTenantMemberUpdateParams = __AppScopedTenantMemberUpdateParams;
+    type AppStatus = __AppStatus;
     const // (undocumented)
     WebhookEndpointDisabledReason: {
         values: readonly ["manual", "failing"];
     };
     // (undocumented)
-    type AppScopedTenantUpdateParams = __AppScopedTenantUpdateParams;
+    type AppUpdateParams = __AppUpdateParams;
     const // (undocumented)
     WebhookEndpointStatus: {
         values: readonly ["enabled", "disabled", "auto_disabled"];
     };
     // (undocumented)
-    type AppSlugChangedEvent = __AppSlugChangedEvent;
+    type AuditLogEntry = __AuditLogEntry;
     const // (undocumented)
     WebhookEventStatus: {
         values: readonly ["pending", "delivered", "failed", "not_sent"];
     };
     // (undocumented)
-    type AppSlugChangedEventData = __AppSlugChangedEventData;
+    type AuditLogExportParams = __AuditLogExportParams;
     const // (undocumented)
     WebhookEventType: {
         values: readonly ["user.signup", "user.signin", "user.suspended", "user.deactivated", "user.reinstated", "user.role_changed", "user.deleted", "user.contact_verified", "user.email_verified", "user.password_reset.requested", "user.password_reset.completed", "user.mfa.factor_enrolled", "user.mfa.factor_disabled", "user.mfa.recovery_code_used", "user.mfa.step_up_succeeded", "user.mfa.step_up_locked", "user.mfa.enrollment_required", "user.mfa.reenrollment_required", "tenant.created", "tenant.updated", "tenant.deleted", "tenant.member.added", "tenant.member.removed", "tenant.member.role_changed", "tenant.invite.created", "tenant.invite.accepted", "tenant.invite.revoked", "app.slug_changed"];
     };
-    // (undocumented)
-    type AppStatus = __AppStatus;
-    // (undocumented)
-    type AppUpdateParams = __AppUpdateParams;
-    // (undocumented)
-    type AuditLogEntry = __AuditLogEntry;
-    // (undocumented)
-    type AuditLogExportParams = __AuditLogExportParams;
     // (undocumented)
     type AuditLogList = __AuditLogList;
     // (undocumented)
@@ -534,6 +550,8 @@ namespace Auth {
     type AuthorizeBatch = __AuthorizeBatch;
     // (undocumented)
     type AuthorizeBatchResult = __AuthorizeBatchResult;
+    // (undocumented)
+    type AuthStatsApp = __AuthStatsApp;
     // (undocumented)
     type AuthStatsInWindow = __AuthStatsInWindow;
     // (undocumented)
@@ -737,6 +755,20 @@ namespace Auth {
     // (undocumented)
     type EndUserFactorEntry = __EndUserFactorEntry;
     // (undocumented)
+    type EndUserImportCreateParams = __EndUserImportCreateParams;
+    // (undocumented)
+    type EndUserImportDryRunParams = __EndUserImportDryRunParams;
+    // (undocumented)
+    type EndUserImportListParams = __EndUserImportListParams;
+    // (undocumented)
+    type EndUserImportMappingCreateParams = __EndUserImportMappingCreateParams;
+    // (undocumented)
+    type EndUserImportMappingListParams = __EndUserImportMappingListParams;
+    // (undocumented)
+    type EndUserImportMappingSuggestParams = __EndUserImportMappingSuggestParams;
+    // (undocumented)
+    type EndUserImportMappingUpdateParams = __EndUserImportMappingUpdateParams;
+    // (undocumented)
     type EndUserInsights = __EndUserInsights;
     // (undocumented)
     type EndUserInvite = __EndUserInvite;
@@ -785,11 +817,35 @@ namespace Auth {
     // (undocumented)
     type IdpToken = __IdpToken;
     // (undocumented)
+    type ImportDryRun = __ImportDryRun;
+    // (undocumented)
+    type ImportFormat = __ImportFormat;
+    // (undocumented)
     type ImportJob = __ImportJob;
     // (undocumented)
     type ImportJobError = __ImportJobError;
     // (undocumented)
+    type ImportJobList = __ImportJobList;
+    // (undocumented)
     type ImportJobStatus = __ImportJobStatus;
+    // (undocumented)
+    type ImportJobSummary = __ImportJobSummary;
+    // (undocumented)
+    type ImportMapping = __ImportMapping;
+    // (undocumented)
+    type ImportMappingList = __ImportMappingList;
+    // (undocumented)
+    type ImportMappingSuggestColumn = __ImportMappingSuggestColumn;
+    // (undocumented)
+    type ImportMappingSuggestion = __ImportMappingSuggestion;
+    // (undocumented)
+    type ImportMappingSuggestPayload = __ImportMappingSuggestPayload;
+    // (undocumented)
+    type ImportMappingSuggestSource = __ImportMappingSuggestSource;
+    // (undocumented)
+    type ImportOnExisting = __ImportOnExisting;
+    // (undocumented)
+    type ImportUnsupportedHash = __ImportUnsupportedHash;
     // (undocumented)
     type InsightsMfa = __InsightsMfa;
     // (undocumented)
@@ -1331,11 +1387,11 @@ export interface AuthClaims extends JWTPayload {
 export { AuthenticationError }
 
 // @public
-export type AuthErrorCode = "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "ACTIONS_NOT_GRANTABLE" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "ACCOUNT_EXISTS" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_SUSPENDED" | "AGENT_ACCESS_DISABLED" | "AGENT_ACCESS_INVALID_CONFIG" | "AGENT_AUTHORIZATION_DECIDED" | "AGENT_AUTHORIZATION_NOT_FOUND" | "AGENT_AUTHORIZATION_INVALID" | "AGENT_GRANT_NOT_FOUND" | "APEX_NOT_SUPPORTED" | "APP_ARCHIVED" | "APP_HAS_NO_WORKSPACE" | "APP_NOT_FOUND" | "APP_SUSPENDED" | "AUTH_SETTINGS_IN_METADATA" | "AVATAR_INVALID_TYPE" | "AVATAR_MAGIC_MISMATCH" | "AVATAR_NOT_FOUND" | "AVATAR_TOO_LARGE" | "BOT_PROTECTION_FAILED" | "BOT_PROTECTION_REQUIRED" | "BOT_PROTECTION_UNAVAILABLE" | "CUSTOM_DOMAIN_EXISTS" | "CUSTOM_DOMAIN_NOT_ACTIVE" | "CUSTOM_DOMAIN_NOT_FOUND" | "CUSTOM_DOMAIN_OAUTH_ONLY" | "DNS_CONFLICTS" | "ENVOI_APP_NOT_BOUND_TO_WORKSPACE" | "ENVOI_NOT_ENABLED" | "ENVOI_NOT_WIRED" | "ENVOI_SENDER_NOT_CONFIGURED" | "ENVOI_TEMPLATE_NOT_CONFIGURED" | "FEATURE_NOT_ENABLED" | "HOSTNAME_RESERVED" | "HOSTNAME_TAKEN" | "INSUFFICIENT_PERMISSIONS" | "INVALID_FORMAT" | "INVALID_HOSTNAME" | "INVALID_IDENTIFIER" | "INVALID_PROVIDER" | "INVALID_ZONE" | "MAIL_UNREACHABLE" | "MICROSOFT_TENANT_NOT_FOUND" | "OIDC_DISCOVERY_FAILED" | "PAK_WORKSPACE_MISMATCH" | "PASSWORD_BREACHED" | "PASSWORD_TOO_COMMON" | "PASSWORDLESS_CODE_INVALID" | "PASSWORDLESS_DISABLED" | "PASSWORDLESS_LINK_OTHER_BROWSER" | "PASSWORDLESS_RATE_LIMITED" | "PASSWORDLESS_RETURN_TO_NOT_ALLOWED" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "ROLE_IN_USE" | "SENDER_ADDRESS_REQUIRED" | "SESSION_EXPIRED" | "SIGN_IN_TEST_INVALID" | "SLUG_TAKEN" | "SLUG_UUID_SHAPED" | "TENANT_API_KEYS_APP_PROXY_ONLY" | "TENANT_API_KEYS_FORBIDDEN" | "TENANT_API_KEYS_NOT_ENABLED" | "TENANT_API_KEYS_NO_SCOPES" | "TENANT_API_KEYS_SCOPE_INVALID" | "TENANT_API_KEYS_SUSPENDED" | "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE" | "TENANT_API_KEYS_UNKNOWN_ROLE" | "TENANT_API_KEY_EXPIRY_INVALID" | "TENANT_API_KEY_LIMIT" | "TENANT_API_KEY_NOT_ACTIVE" | "TENANT_API_KEY_NOT_FOUND" | "TENANT_API_KEY_SCOPE_ABOVE_CEILING" | "TENANT_API_KEY_SCOPE_NOT_GRANTABLE" | "TENANT_CONTEXT_REQUIRED" | "TENANT_MEMBERSHIP_REQUIRED" | "TENANT_NOT_ACTIVE" | "TEST_MODE_PRODUCTION_APP" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "TOKEN_REVOKED" | "USERNAME_TAKEN" | "account_exists_with_different_provider" | "idempotency_secret_not_replayable" | "link_required" | "step_up_required" | (string & {});
+export type AuthErrorCode = "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "ACTIONS_NOT_GRANTABLE" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "ACCOUNT_EXISTS" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_SUSPENDED" | "AGENT_ACCESS_DISABLED" | "AGENT_ACCESS_INVALID_CONFIG" | "AGENT_AUTHORIZATION_DECIDED" | "AGENT_AUTHORIZATION_NOT_FOUND" | "AGENT_AUTHORIZATION_INVALID" | "AGENT_GRANT_NOT_FOUND" | "APEX_NOT_SUPPORTED" | "APP_ARCHIVED" | "APP_HAS_NO_WORKSPACE" | "APP_NOT_FOUND" | "APP_SUSPENDED" | "AUTH_SETTINGS_IN_METADATA" | "AVATAR_INVALID_TYPE" | "AVATAR_MAGIC_MISMATCH" | "AVATAR_NOT_FOUND" | "AVATAR_TOO_LARGE" | "BOT_PROTECTION_FAILED" | "BOT_PROTECTION_REQUIRED" | "BOT_PROTECTION_UNAVAILABLE" | "CUSTOM_DOMAIN_EXISTS" | "CUSTOM_DOMAIN_NOT_ACTIVE" | "CUSTOM_DOMAIN_NOT_FOUND" | "CUSTOM_DOMAIN_OAUTH_ONLY" | "DNS_CONFLICTS" | "EMAIL_SENDER_NOT_VERIFIED" | "ENVOI_APP_NOT_BOUND_TO_WORKSPACE" | "ENVOI_NOT_ENABLED" | "ENVOI_NOT_WIRED" | "ENVOI_SENDER_NOT_CONFIGURED" | "ENVOI_SENDER_NOT_READY" | "ENVOI_TEST_SENDER_MEMBERS_ONLY" | "ENVOI_TEMPLATE_NOT_CONFIGURED" | "FEATURE_NOT_ENABLED" | "HOSTNAME_RESERVED" | "HOSTNAME_TAKEN" | "INSUFFICIENT_PERMISSIONS" | "INVALID_HOSTNAME" | "INVALID_PROVIDER" | "INVALID_ZONE" | "MAIL_UNREACHABLE" | "MICROSOFT_TENANT_NOT_FOUND" | "OIDC_DISCOVERY_FAILED" | "PAK_WORKSPACE_MISMATCH" | "PASSWORD_BREACHED" | "PASSWORD_TOO_COMMON" | "PASSWORDLESS_CODE_INVALID" | "PASSWORDLESS_DISABLED" | "PASSWORDLESS_LINK_OTHER_BROWSER" | "PASSWORDLESS_RATE_LIMITED" | "PASSWORDLESS_RETURN_TO_NOT_ALLOWED" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "ROLE_IN_USE" | "SENDER_ADDRESS_REQUIRED" | "SESSION_EXPIRED" | "SIGN_IN_TEST_INVALID" | "SLUG_TAKEN" | "SLUG_UUID_SHAPED" | "TENANT_API_KEYS_APP_PROXY_ONLY" | "TENANT_API_KEYS_FORBIDDEN" | "TENANT_API_KEYS_NOT_ENABLED" | "TENANT_API_KEYS_NO_SCOPES" | "TENANT_API_KEYS_SCOPE_INVALID" | "TENANT_API_KEYS_SUSPENDED" | "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE" | "TENANT_API_KEYS_UNKNOWN_ROLE" | "TENANT_API_KEY_EXPIRY_INVALID" | "TENANT_API_KEY_LIMIT" | "TENANT_API_KEY_NOT_ACTIVE" | "TENANT_API_KEY_NOT_FOUND" | "TENANT_API_KEY_SCOPE_ABOVE_CEILING" | "TENANT_API_KEY_SCOPE_NOT_GRANTABLE" | "TENANT_CONTEXT_REQUIRED" | "TENANT_MEMBERSHIP_REQUIRED" | "TENANT_NOT_ACTIVE" | "TEST_MODE_PRODUCTION_APP" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "TOKEN_REVOKED" | "USERNAME_TAKEN" | "account_exists_with_different_provider" | "idempotency_secret_not_replayable" | "link_required" | "step_up_required" | (string & {});
 
 // @public (undocumented)
 export const AuthErrorCode: {
-    values: readonly ["BAD_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "PAYMENT_REQUIRED", "FORBIDDEN", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "REQUEST_TIMEOUT", "CONFLICT", "GONE", "PRECONDITION_FAILED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "UNPROCESSABLE_ENTITY", "PRECONDITION_REQUIRED", "RATE_LIMITED", "INTERNAL_SERVER_ERROR", "NOT_IMPLEMENTED", "BAD_GATEWAY", "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT", "SERVICE_NOT_ENABLED", "INVALID_CREDENTIALS", "SESSION_REVOKED", "MCP_NOT_PERMITTED", "MCP_WORKSPACE_MISMATCH", "PAK_NOT_PERMITTED", "ACTIONS_NOT_GRANTABLE", "IDEMPOTENCY_KEY_REUSE", "IDEMPOTENCY_KEY_REQUIRED", "IDEMPOTENCY_IN_PROGRESS", "WEBHOOK_ENDPOINT_LIMIT", "WEBHOOK_ENDPOINT_NOT_FOUND", "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED", "WEBHOOK_EVENT_NOT_FOUND", "WEBHOOK_EVENT_TYPE_UNKNOWN", "ACCOUNT_EXISTS", "ACCOUNT_NOT_FOUND", "ACCOUNT_SUSPENDED", "AGENT_ACCESS_DISABLED", "AGENT_ACCESS_INVALID_CONFIG", "AGENT_AUTHORIZATION_DECIDED", "AGENT_AUTHORIZATION_NOT_FOUND", "AGENT_AUTHORIZATION_INVALID", "AGENT_GRANT_NOT_FOUND", "APEX_NOT_SUPPORTED", "APP_ARCHIVED", "APP_HAS_NO_WORKSPACE", "APP_NOT_FOUND", "APP_SUSPENDED", "AUTH_SETTINGS_IN_METADATA", "AVATAR_INVALID_TYPE", "AVATAR_MAGIC_MISMATCH", "AVATAR_NOT_FOUND", "AVATAR_TOO_LARGE", "BOT_PROTECTION_FAILED", "BOT_PROTECTION_REQUIRED", "BOT_PROTECTION_UNAVAILABLE", "CUSTOM_DOMAIN_EXISTS", "CUSTOM_DOMAIN_NOT_ACTIVE", "CUSTOM_DOMAIN_NOT_FOUND", "CUSTOM_DOMAIN_OAUTH_ONLY", "DNS_CONFLICTS", "ENVOI_APP_NOT_BOUND_TO_WORKSPACE", "ENVOI_NOT_ENABLED", "ENVOI_NOT_WIRED", "ENVOI_SENDER_NOT_CONFIGURED", "ENVOI_TEMPLATE_NOT_CONFIGURED", "FEATURE_NOT_ENABLED", "HOSTNAME_RESERVED", "HOSTNAME_TAKEN", "INSUFFICIENT_PERMISSIONS", "INVALID_FORMAT", "INVALID_HOSTNAME", "INVALID_IDENTIFIER", "INVALID_PROVIDER", "INVALID_ZONE", "MAIL_UNREACHABLE", "MICROSOFT_TENANT_NOT_FOUND", "OIDC_DISCOVERY_FAILED", "PAK_WORKSPACE_MISMATCH", "PASSWORD_BREACHED", "PASSWORD_TOO_COMMON", "PASSWORDLESS_CODE_INVALID", "PASSWORDLESS_DISABLED", "PASSWORDLESS_LINK_OTHER_BROWSER", "PASSWORDLESS_RATE_LIMITED", "PASSWORDLESS_RETURN_TO_NOT_ALLOWED", "PROVIDER_ERROR", "PROVIDER_PERMISSION_DENIED", "PROVIDER_TOKEN_REJECTED", "PROVIDER_UNAVAILABLE", "PROVIDER_ZONE_NOT_FOUND", "ROLE_IN_USE", "SENDER_ADDRESS_REQUIRED", "SESSION_EXPIRED", "SIGN_IN_TEST_INVALID", "SLUG_TAKEN", "SLUG_UUID_SHAPED", "TENANT_API_KEYS_APP_PROXY_ONLY", "TENANT_API_KEYS_FORBIDDEN", "TENANT_API_KEYS_NOT_ENABLED", "TENANT_API_KEYS_NO_SCOPES", "TENANT_API_KEYS_SCOPE_INVALID", "TENANT_API_KEYS_SUSPENDED", "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE", "TENANT_API_KEYS_UNKNOWN_ROLE", "TENANT_API_KEY_EXPIRY_INVALID", "TENANT_API_KEY_LIMIT", "TENANT_API_KEY_NOT_ACTIVE", "TENANT_API_KEY_NOT_FOUND", "TENANT_API_KEY_SCOPE_ABOVE_CEILING", "TENANT_API_KEY_SCOPE_NOT_GRANTABLE", "TENANT_CONTEXT_REQUIRED", "TENANT_MEMBERSHIP_REQUIRED", "TENANT_NOT_ACTIVE", "TEST_MODE_PRODUCTION_APP", "TOKEN_EXPIRED", "TOKEN_INVALID", "TOKEN_REVOKED", "USERNAME_TAKEN", "account_exists_with_different_provider", "idempotency_secret_not_replayable", "link_required", "step_up_required"];
+    values: readonly ["BAD_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "PAYMENT_REQUIRED", "FORBIDDEN", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "REQUEST_TIMEOUT", "CONFLICT", "GONE", "PRECONDITION_FAILED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "UNPROCESSABLE_ENTITY", "PRECONDITION_REQUIRED", "RATE_LIMITED", "INTERNAL_SERVER_ERROR", "NOT_IMPLEMENTED", "BAD_GATEWAY", "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT", "SERVICE_NOT_ENABLED", "INVALID_CREDENTIALS", "SESSION_REVOKED", "MCP_NOT_PERMITTED", "MCP_WORKSPACE_MISMATCH", "PAK_NOT_PERMITTED", "ACTIONS_NOT_GRANTABLE", "IDEMPOTENCY_KEY_REUSE", "IDEMPOTENCY_KEY_REQUIRED", "IDEMPOTENCY_IN_PROGRESS", "INVALID_CURSOR", "INVALID_FORMAT", "INVALID_IDENTIFIER", "REFERENCE_NOT_FOUND", "RESOURCE_IN_USE", "WEBHOOK_ENDPOINT_LIMIT", "WEBHOOK_ENDPOINT_NOT_FOUND", "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED", "WEBHOOK_EVENT_NOT_FOUND", "WEBHOOK_EVENT_TYPE_UNKNOWN", "ACCOUNT_EXISTS", "ACCOUNT_NOT_FOUND", "ACCOUNT_SUSPENDED", "AGENT_ACCESS_DISABLED", "AGENT_ACCESS_INVALID_CONFIG", "AGENT_AUTHORIZATION_DECIDED", "AGENT_AUTHORIZATION_NOT_FOUND", "AGENT_AUTHORIZATION_INVALID", "AGENT_GRANT_NOT_FOUND", "APEX_NOT_SUPPORTED", "APP_ARCHIVED", "APP_HAS_NO_WORKSPACE", "APP_NOT_FOUND", "APP_SUSPENDED", "AUTH_SETTINGS_IN_METADATA", "AVATAR_INVALID_TYPE", "AVATAR_MAGIC_MISMATCH", "AVATAR_NOT_FOUND", "AVATAR_TOO_LARGE", "BOT_PROTECTION_FAILED", "BOT_PROTECTION_REQUIRED", "BOT_PROTECTION_UNAVAILABLE", "CUSTOM_DOMAIN_EXISTS", "CUSTOM_DOMAIN_NOT_ACTIVE", "CUSTOM_DOMAIN_NOT_FOUND", "CUSTOM_DOMAIN_OAUTH_ONLY", "DNS_CONFLICTS", "EMAIL_SENDER_NOT_VERIFIED", "ENVOI_APP_NOT_BOUND_TO_WORKSPACE", "ENVOI_NOT_ENABLED", "ENVOI_NOT_WIRED", "ENVOI_SENDER_NOT_CONFIGURED", "ENVOI_SENDER_NOT_READY", "ENVOI_TEST_SENDER_MEMBERS_ONLY", "ENVOI_TEMPLATE_NOT_CONFIGURED", "FEATURE_NOT_ENABLED", "HOSTNAME_RESERVED", "HOSTNAME_TAKEN", "INSUFFICIENT_PERMISSIONS", "INVALID_HOSTNAME", "INVALID_PROVIDER", "INVALID_ZONE", "MAIL_UNREACHABLE", "MICROSOFT_TENANT_NOT_FOUND", "OIDC_DISCOVERY_FAILED", "PAK_WORKSPACE_MISMATCH", "PASSWORD_BREACHED", "PASSWORD_TOO_COMMON", "PASSWORDLESS_CODE_INVALID", "PASSWORDLESS_DISABLED", "PASSWORDLESS_LINK_OTHER_BROWSER", "PASSWORDLESS_RATE_LIMITED", "PASSWORDLESS_RETURN_TO_NOT_ALLOWED", "PROVIDER_ERROR", "PROVIDER_PERMISSION_DENIED", "PROVIDER_TOKEN_REJECTED", "PROVIDER_UNAVAILABLE", "PROVIDER_ZONE_NOT_FOUND", "ROLE_IN_USE", "SENDER_ADDRESS_REQUIRED", "SESSION_EXPIRED", "SIGN_IN_TEST_INVALID", "SLUG_TAKEN", "SLUG_UUID_SHAPED", "TENANT_API_KEYS_APP_PROXY_ONLY", "TENANT_API_KEYS_FORBIDDEN", "TENANT_API_KEYS_NOT_ENABLED", "TENANT_API_KEYS_NO_SCOPES", "TENANT_API_KEYS_SCOPE_INVALID", "TENANT_API_KEYS_SUSPENDED", "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE", "TENANT_API_KEYS_UNKNOWN_ROLE", "TENANT_API_KEY_EXPIRY_INVALID", "TENANT_API_KEY_LIMIT", "TENANT_API_KEY_NOT_ACTIVE", "TENANT_API_KEY_NOT_FOUND", "TENANT_API_KEY_SCOPE_ABOVE_CEILING", "TENANT_API_KEY_SCOPE_NOT_GRANTABLE", "TENANT_CONTEXT_REQUIRED", "TENANT_MEMBERSHIP_REQUIRED", "TENANT_NOT_ACTIVE", "TEST_MODE_PRODUCTION_APP", "TOKEN_EXPIRED", "TOKEN_INVALID", "TOKEN_REVOKED", "USERNAME_TAKEN", "account_exists_with_different_provider", "idempotency_secret_not_replayable", "link_required", "step_up_required"];
 };
 
 // @public @deprecated (undocumented)
@@ -1503,6 +1559,7 @@ export type components = {
         ApiKeyStatus: "active" | "expired" | "revoked";
         ApiKeySummaryDto: {
             created_at: string;
+            created_by: string | null;
             expires_at: string | null;
             id: string;
             key_prefix: string;
@@ -1610,6 +1667,7 @@ export type components = {
             workspace_id: string;
         };
         AppSlugChangedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["AppSlugChangedEventDataDto"];
             id: string;
@@ -1823,7 +1881,12 @@ export type components = {
             test_mode: components["schemas"]["TestModeResponseDto"] | null;
             unverified_account_ttl_days: number | null;
         };
-        AuthErrorCode: ("BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "ACTIONS_NOT_GRANTABLE" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "ACCOUNT_EXISTS" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_SUSPENDED" | "AGENT_ACCESS_DISABLED" | "AGENT_ACCESS_INVALID_CONFIG" | "AGENT_AUTHORIZATION_DECIDED" | "AGENT_AUTHORIZATION_NOT_FOUND" | "AGENT_AUTHORIZATION_INVALID" | "AGENT_GRANT_NOT_FOUND" | "APEX_NOT_SUPPORTED" | "APP_ARCHIVED" | "APP_HAS_NO_WORKSPACE" | "APP_NOT_FOUND" | "APP_SUSPENDED" | "AUTH_SETTINGS_IN_METADATA" | "AVATAR_INVALID_TYPE" | "AVATAR_MAGIC_MISMATCH" | "AVATAR_NOT_FOUND" | "AVATAR_TOO_LARGE" | "BOT_PROTECTION_FAILED" | "BOT_PROTECTION_REQUIRED" | "BOT_PROTECTION_UNAVAILABLE" | "CUSTOM_DOMAIN_EXISTS" | "CUSTOM_DOMAIN_NOT_ACTIVE" | "CUSTOM_DOMAIN_NOT_FOUND" | "CUSTOM_DOMAIN_OAUTH_ONLY" | "DNS_CONFLICTS" | "ENVOI_APP_NOT_BOUND_TO_WORKSPACE" | "ENVOI_NOT_ENABLED" | "ENVOI_NOT_WIRED" | "ENVOI_SENDER_NOT_CONFIGURED" | "ENVOI_TEMPLATE_NOT_CONFIGURED" | "FEATURE_NOT_ENABLED" | "HOSTNAME_RESERVED" | "HOSTNAME_TAKEN" | "INSUFFICIENT_PERMISSIONS" | "INVALID_FORMAT" | "INVALID_HOSTNAME" | "INVALID_IDENTIFIER" | "INVALID_PROVIDER" | "INVALID_ZONE" | "MAIL_UNREACHABLE" | "MICROSOFT_TENANT_NOT_FOUND" | "OIDC_DISCOVERY_FAILED" | "PAK_WORKSPACE_MISMATCH" | "PASSWORD_BREACHED" | "PASSWORD_TOO_COMMON" | "PASSWORDLESS_CODE_INVALID" | "PASSWORDLESS_DISABLED" | "PASSWORDLESS_LINK_OTHER_BROWSER" | "PASSWORDLESS_RATE_LIMITED" | "PASSWORDLESS_RETURN_TO_NOT_ALLOWED" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "ROLE_IN_USE" | "SENDER_ADDRESS_REQUIRED" | "SESSION_EXPIRED" | "SIGN_IN_TEST_INVALID" | "SLUG_TAKEN" | "SLUG_UUID_SHAPED" | "TENANT_API_KEYS_APP_PROXY_ONLY" | "TENANT_API_KEYS_FORBIDDEN" | "TENANT_API_KEYS_NOT_ENABLED" | "TENANT_API_KEYS_NO_SCOPES" | "TENANT_API_KEYS_SCOPE_INVALID" | "TENANT_API_KEYS_SUSPENDED" | "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE" | "TENANT_API_KEYS_UNKNOWN_ROLE" | "TENANT_API_KEY_EXPIRY_INVALID" | "TENANT_API_KEY_LIMIT" | "TENANT_API_KEY_NOT_ACTIVE" | "TENANT_API_KEY_NOT_FOUND" | "TENANT_API_KEY_SCOPE_ABOVE_CEILING" | "TENANT_API_KEY_SCOPE_NOT_GRANTABLE" | "TENANT_CONTEXT_REQUIRED" | "TENANT_MEMBERSHIP_REQUIRED" | "TENANT_NOT_ACTIVE" | "TEST_MODE_PRODUCTION_APP" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "TOKEN_REVOKED" | "USERNAME_TAKEN" | "account_exists_with_different_provider" | "idempotency_secret_not_replayable" | "link_required" | "step_up_required") | string;
+        AuthErrorCode: ("BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "ACTIONS_NOT_GRANTABLE" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "ACCOUNT_EXISTS" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_SUSPENDED" | "AGENT_ACCESS_DISABLED" | "AGENT_ACCESS_INVALID_CONFIG" | "AGENT_AUTHORIZATION_DECIDED" | "AGENT_AUTHORIZATION_NOT_FOUND" | "AGENT_AUTHORIZATION_INVALID" | "AGENT_GRANT_NOT_FOUND" | "APEX_NOT_SUPPORTED" | "APP_ARCHIVED" | "APP_HAS_NO_WORKSPACE" | "APP_NOT_FOUND" | "APP_SUSPENDED" | "AUTH_SETTINGS_IN_METADATA" | "AVATAR_INVALID_TYPE" | "AVATAR_MAGIC_MISMATCH" | "AVATAR_NOT_FOUND" | "AVATAR_TOO_LARGE" | "BOT_PROTECTION_FAILED" | "BOT_PROTECTION_REQUIRED" | "BOT_PROTECTION_UNAVAILABLE" | "CUSTOM_DOMAIN_EXISTS" | "CUSTOM_DOMAIN_NOT_ACTIVE" | "CUSTOM_DOMAIN_NOT_FOUND" | "CUSTOM_DOMAIN_OAUTH_ONLY" | "DNS_CONFLICTS" | "EMAIL_SENDER_NOT_VERIFIED" | "ENVOI_APP_NOT_BOUND_TO_WORKSPACE" | "ENVOI_NOT_ENABLED" | "ENVOI_NOT_WIRED" | "ENVOI_SENDER_NOT_CONFIGURED" | "ENVOI_SENDER_NOT_READY" | "ENVOI_TEST_SENDER_MEMBERS_ONLY" | "ENVOI_TEMPLATE_NOT_CONFIGURED" | "FEATURE_NOT_ENABLED" | "HOSTNAME_RESERVED" | "HOSTNAME_TAKEN" | "INSUFFICIENT_PERMISSIONS" | "INVALID_HOSTNAME" | "INVALID_PROVIDER" | "INVALID_ZONE" | "MAIL_UNREACHABLE" | "MICROSOFT_TENANT_NOT_FOUND" | "OIDC_DISCOVERY_FAILED" | "PAK_WORKSPACE_MISMATCH" | "PASSWORD_BREACHED" | "PASSWORD_TOO_COMMON" | "PASSWORDLESS_CODE_INVALID" | "PASSWORDLESS_DISABLED" | "PASSWORDLESS_LINK_OTHER_BROWSER" | "PASSWORDLESS_RATE_LIMITED" | "PASSWORDLESS_RETURN_TO_NOT_ALLOWED" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "ROLE_IN_USE" | "SENDER_ADDRESS_REQUIRED" | "SESSION_EXPIRED" | "SIGN_IN_TEST_INVALID" | "SLUG_TAKEN" | "SLUG_UUID_SHAPED" | "TENANT_API_KEYS_APP_PROXY_ONLY" | "TENANT_API_KEYS_FORBIDDEN" | "TENANT_API_KEYS_NOT_ENABLED" | "TENANT_API_KEYS_NO_SCOPES" | "TENANT_API_KEYS_SCOPE_INVALID" | "TENANT_API_KEYS_SUSPENDED" | "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE" | "TENANT_API_KEYS_UNKNOWN_ROLE" | "TENANT_API_KEY_EXPIRY_INVALID" | "TENANT_API_KEY_LIMIT" | "TENANT_API_KEY_NOT_ACTIVE" | "TENANT_API_KEY_NOT_FOUND" | "TENANT_API_KEY_SCOPE_ABOVE_CEILING" | "TENANT_API_KEY_SCOPE_NOT_GRANTABLE" | "TENANT_CONTEXT_REQUIRED" | "TENANT_MEMBERSHIP_REQUIRED" | "TENANT_NOT_ACTIVE" | "TEST_MODE_PRODUCTION_APP" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "TOKEN_REVOKED" | "USERNAME_TAKEN" | "account_exists_with_different_provider" | "idempotency_secret_not_replayable" | "link_required" | "step_up_required") | string;
+        AuthStatsAppDto: {
+            active_users_30d: number;
+            app_id: string;
+            end_users: number;
+        };
         AuthStatsInWindowDto: {
             active_users_1d: number;
             active_users_30d: number;
@@ -1841,6 +1904,7 @@ export type components = {
             end_users: number;
         };
         AuthWorkspaceStatsDto: {
+            by_app: components["schemas"]["AuthStatsAppDto"][];
             generated_at: string;
             in_window: components["schemas"]["AuthStatsInWindowDto"];
             last_activity_at: string | null;
@@ -2030,6 +2094,7 @@ export type components = {
             site_key: string;
         };
         ConsumerEmailSignInConfigDto: {
+            app_id: string;
             app_name: string;
             bot_protection: components["schemas"]["ConsumerEmailSignInBotProtectionDto"] | null;
             delivery: components["schemas"]["PasswordlessDelivery"] | null;
@@ -2284,6 +2349,13 @@ export type components = {
             max_uses?: number;
             name?: string;
             role_name?: string;
+        };
+        CreateImportMappingDto: {
+            columns: string[];
+            mapping: {
+                [key: string]: unknown;
+            };
+            name?: string | null;
         };
         CreateM2mClientDto: {
             name: string;
@@ -2598,9 +2670,37 @@ export type components = {
             result: "session";
             token_type: components["schemas"]["TokenType"];
         };
+        ImportDryRunResponseDto: {
+            duplicates: number;
+            error_counts: {
+                [key: string]: number;
+            };
+            errors: components["schemas"]["ImportJobErrorDto"][];
+            invalid: number;
+            matches: number;
+            roles: {
+                [key: string]: number;
+            };
+            rows: number;
+            unsupported_hashes: {
+                [key: string]: number;
+            };
+            valid: number;
+            would_create: number;
+            would_skip: number;
+            would_update: number;
+        };
+        ImportFormat: "csv" | "ndjson";
         ImportJobErrorDto: {
+            code: string;
+            email?: string;
             error: string;
+            external_id?: string;
             line: number;
+        };
+        ImportJobListResponseDto: {
+            data: components["schemas"]["ImportJobSummaryDto"][];
+            pagination: components["schemas"]["PaginationDto"];
         };
         ImportJobResponseDto: {
             app_id: string;
@@ -2610,14 +2710,60 @@ export type components = {
             errors: components["schemas"]["ImportJobErrorDto"][];
             failed_count: number;
             finished_at: string | null;
+            format: components["schemas"]["ImportFormat"];
             id: string;
+            mapping_id: string | null;
+            on_existing: components["schemas"]["ImportOnExisting"];
+            password_dropped_count: number;
             processed_rows: number;
+            skipped_count: number;
             started_at: string | null;
             status: components["schemas"]["ImportJobStatus"];
             total_rows: number;
+            unsupported_hash: components["schemas"]["ImportUnsupportedHash"];
             updated_count: number;
         };
         ImportJobStatus: "queued" | "running" | "succeeded" | "failed";
+        ImportJobSummaryDto: {
+            app_id: string;
+            created_at: string;
+            created_count: number;
+            error_message: string | null;
+            failed_count: number;
+            finished_at: string | null;
+            format: components["schemas"]["ImportFormat"];
+            id: string;
+            mapping_id: string | null;
+            on_existing: components["schemas"]["ImportOnExisting"];
+            password_dropped_count: number;
+            processed_rows: number;
+            skipped_count: number;
+            started_at: string | null;
+            status: components["schemas"]["ImportJobStatus"];
+            total_rows: number;
+            unsupported_hash: components["schemas"]["ImportUnsupportedHash"];
+            updated_count: number;
+        };
+        ImportMappingDto: {
+            app_id: string;
+            columns: string[];
+            created_at: string;
+            created_by: string | null;
+            header_fingerprint: string | null;
+            id: string;
+            mapping: {
+                [key: string]: unknown;
+            };
+            name: string | null;
+            updated_at: string;
+        };
+        ImportMappingListResponseDto: {
+            data: components["schemas"]["ImportMappingDto"][];
+            pagination: components["schemas"]["PaginationDto"];
+        };
+        ImportMappingSuggestSource: "ai" | "heuristic";
+        ImportOnExisting: "update" | "skip" | "error";
+        ImportUnsupportedHash: "error" | "drop";
         InsightsMfaDto: {
             adoption_rate: number | null;
             by_type: {
@@ -3132,7 +3278,7 @@ export type components = {
             notice: components["schemas"]["SignInTestEmailNoticeDto"] | null;
             sent: boolean;
         };
-        SignInTestEmailNoticeCode: "emails_off" | "email_sender_missing" | "email_template_missing" | "email_workspace_missing" | "email_unavailable" | "email_send_failed";
+        SignInTestEmailNoticeCode: "emails_off" | "email_sender_missing" | "email_sender_not_ready" | "email_test_sender_members_only" | "email_template_missing" | "email_workspace_missing" | "email_unavailable" | "email_send_failed";
         SignInTestEmailNoticeDto: {
             code: components["schemas"]["SignInTestEmailNoticeCode"];
             fix: string;
@@ -3180,6 +3326,38 @@ export type components = {
         StepUpSendCodeResponseDto: {
             code_expires_at: string;
             email_masked: string;
+        };
+        SuggestColumnDto: {
+            fill_rate: number;
+            name: string;
+            shape: string;
+            values?: string[];
+        };
+        SuggestImportMappingDto: {
+            columns: components["schemas"]["SuggestColumnDto"][];
+            format: components["schemas"]["ImportFormat"];
+            header?: boolean;
+        };
+        SuggestImportMappingResponseDto: {
+            confidence: {
+                [key: string]: "high" | "medium" | "low";
+            };
+            mapping: {
+                [key: string]: unknown;
+            };
+            sent: components["schemas"]["SuggestSentDto"] | null;
+            source: components["schemas"]["ImportMappingSuggestSource"];
+        };
+        SuggestSentColumnDto: {
+            fill_rate: number;
+            name: string;
+            shape: string;
+            values?: string[];
+        };
+        SuggestSentDto: {
+            columns: components["schemas"]["SuggestSentColumnDto"][];
+            format: components["schemas"]["ImportFormat"];
+            header: boolean;
         };
         TenantApiKeyAdminState: "active" | "expired" | "revoked" | "orphaned";
         TenantApiKeyCreatorDto: {
@@ -3263,6 +3441,7 @@ export type components = {
             suspended: boolean;
         };
         TenantCreatedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["TenantEventDataDto"];
             id: string;
@@ -3270,6 +3449,7 @@ export type components = {
             type: "tenant.created";
         };
         TenantDeletedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["TenantEventDataDto"];
             id: string;
@@ -3283,6 +3463,7 @@ export type components = {
             tenant_slug: string;
         };
         TenantInviteAcceptedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["TenantInviteAcceptedEventDataDto"];
             id: string;
@@ -3298,6 +3479,7 @@ export type components = {
             tenant_slug: string;
         };
         TenantInviteCreatedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["TenantInviteCreatedEventDataDto"];
             id: string;
@@ -3331,6 +3513,7 @@ export type components = {
             use_count: number;
         };
         TenantInviteRevokedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["TenantInviteRevokedEventDataDto"];
             id: string;
@@ -3349,6 +3532,7 @@ export type components = {
             pagination: components["schemas"]["PaginationDto"];
         };
         TenantMemberAddedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["TenantMemberAddedEventDataDto"];
             id: string;
@@ -3363,6 +3547,7 @@ export type components = {
             tenant_slug: string;
         };
         TenantMemberRemovedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["TenantMemberRemovedEventDataDto"];
             id: string;
@@ -3375,6 +3560,7 @@ export type components = {
             tenant_slug: string;
         };
         TenantMemberRoleChangedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["TenantMemberRoleChangedEventDataDto"];
             id: string;
@@ -3424,6 +3610,7 @@ export type components = {
         };
         TenantStatus: "active" | "suspended" | "archived";
         TenantUpdatedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["TenantEventDataDto"];
             id: string;
@@ -3530,6 +3717,13 @@ export type components = {
         UpdateEndUserStatusDto: {
             status: "active" | "suspended" | "deactivated";
         };
+        UpdateImportMappingDto: {
+            columns?: string[];
+            mapping?: {
+                [key: string]: unknown;
+            };
+            name?: string | null;
+        };
         UpdateM2mClientDto: {
             is_active?: boolean;
         };
@@ -3590,6 +3784,7 @@ export type components = {
             enabled?: boolean;
         };
         UserContactVerifiedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserContactVerifiedEventDataDto"];
             id: string;
@@ -3605,6 +3800,7 @@ export type components = {
         };
         UserCreatedVia: "admin" | "invite" | "tenant_invite";
         UserDeactivatedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserEventDataDto"];
             id: string;
@@ -3612,6 +3808,7 @@ export type components = {
             type: "user.deactivated";
         };
         UserDeletedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserDeletedEventDataDto"];
             id: string;
@@ -3626,6 +3823,7 @@ export type components = {
         UserDeletedReason: "unverified_expired";
         UserDeletedVia: "platform" | "platform_bulk" | "consumer_admin" | "self";
         UserEmailVerifiedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserEmailVerifiedEventDataDto"];
             id: string;
@@ -3642,6 +3840,7 @@ export type components = {
             user_id: string;
         };
         UserMfaEnrollmentRequiredEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["MfaEnrollmentRequiredEventDataDto"];
             id: string;
@@ -3649,6 +3848,7 @@ export type components = {
             type: "user.mfa.enrollment_required";
         };
         UserMfaFactorDisabledEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["MfaFactorEventDataDto"];
             id: string;
@@ -3656,6 +3856,7 @@ export type components = {
             type: "user.mfa.factor_disabled";
         };
         UserMfaFactorEnrolledEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["MfaFactorEventDataDto"];
             id: string;
@@ -3663,6 +3864,7 @@ export type components = {
             type: "user.mfa.factor_enrolled";
         };
         UserMfaRecoveryCodeUsedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["MfaRecoveryCodeUsedEventDataDto"];
             id: string;
@@ -3670,6 +3872,7 @@ export type components = {
             type: "user.mfa.recovery_code_used";
         };
         UserMfaReenrollmentRequiredEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["MfaEnrollmentRequiredEventDataDto"];
             id: string;
@@ -3677,6 +3880,7 @@ export type components = {
             type: "user.mfa.reenrollment_required";
         };
         UserMfaStepUpLockedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["MfaStepUpLockedEventDataDto"];
             id: string;
@@ -3684,6 +3888,7 @@ export type components = {
             type: "user.mfa.step_up_locked";
         };
         UserMfaStepUpSucceededEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["MfaStepUpSucceededEventDataDto"];
             id: string;
@@ -3691,6 +3896,7 @@ export type components = {
             type: "user.mfa.step_up_succeeded";
         };
         UserPasswordResetCompletedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserEventDataDto"];
             id: string;
@@ -3698,6 +3904,7 @@ export type components = {
             type: "user.password_reset.completed";
         };
         UserPasswordResetRequestedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserPasswordResetRequestedEventDataDto"];
             id: string;
@@ -3710,6 +3917,7 @@ export type components = {
             user_id: string;
         };
         UserReinstatedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserEventDataDto"];
             id: string;
@@ -3717,6 +3925,7 @@ export type components = {
             type: "user.reinstated";
         };
         UserRoleChangedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserRoleChangedEventDataDto"];
             id: string;
@@ -3728,6 +3937,7 @@ export type components = {
             user_id: string;
         };
         UserSigninEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserSigninEventDataDto"];
             id: string;
@@ -3743,6 +3953,7 @@ export type components = {
             username?: string | null;
         };
         UserSignupEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserSignupEventDataDto"];
             id: string;
@@ -3759,6 +3970,7 @@ export type components = {
             username: string | null;
         };
         UserSuspendedEvent: {
+            app_id: string;
             created_at: string;
             data: components["schemas"]["UserEventDataDto"];
             id: string;
@@ -4786,13 +4998,61 @@ export type paths = {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["EndUserController_listImports"];
         put?: never;
         post: operations["EndUserController_importEndUsers"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/apps/{app_id}/end-users/import/mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EndUserImportMappingController_list"];
+        put?: never;
+        post: operations["EndUserImportMappingController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/apps/{app_id}/end-users/import/mappings/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EndUserImportMappingController_suggest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/apps/{app_id}/end-users/import/mappings/{mapping_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EndUserImportMappingController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["EndUserImportMappingController_delete"];
+        options?: never;
+        head?: never;
+        patch: operations["EndUserImportMappingController_update"];
         trace?: never;
     };
     "/v1/apps/{app_id}/end-users/import/{job_id}": {

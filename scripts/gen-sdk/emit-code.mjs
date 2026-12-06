@@ -55,7 +55,10 @@ export function exampleParams(o, deref, { full = false } = {}) {
       if (f.binary) out[f.name] = new Code(`new File(["…"], ${JSON.stringify(f.name === "file" ? "image.png" : `${f.name}.bin`)}, { type: "image/png" })`);
       else if (f.required) out[f.name] = sample(f.schema, deref, "request") ?? f.name;
     }
-  } else if (o.body && !o.body.json) out.body = "raw body";
+  } else if (o.body?.raw) {
+    out.body = typeof o.body.example === "string" ? o.body.example : "raw body";
+    if (o.body.contentTypes.length > 1) out.content_type = o.body.contentTypes[0];
+  }
   return out;
 }
 
@@ -156,6 +159,15 @@ function formType(o) {
   });
   return `{ ${fields.join("; ")} }`;
 }
+/**
+ * A raw body: the bytes as they are, plus the Content-Type (a declared media type, optionally with
+ * parameters such as `; charset=windows-1252`). Required when the operation accepts more than one type.
+ */
+function rawBodyType(o) {
+  const cts = o.body.contentTypes.flatMap((t) => [lit(t), `\`${t}; \${string}\``]).join(" | ");
+  const many = o.body.contentTypes.length > 1;
+  return `{ /** The file or text, sent unchanged. A ReadableStream is sent once: it is never retried. */ body: string | Uint8Array | ArrayBuffer | Blob | ReadableStream<Uint8Array>; /** Content-Type of \`body\`${many ? "" : ` (default ${lit(o.body.contentTypes[0]).replace(/"/g, "`")})`}. */ content_type${many ? "" : "?"}: ${cts} }`;
+}
 const bodyFormType = (o) => `NonNullable<${opType(o)}["requestBody"]>["content"]["multipart/form-data"]`;
 function okType(o) {
   return `${opType(o)}["responses"][${o.success.status}]["content"][${lit(o.success.contentKey)}]`;
@@ -198,10 +210,11 @@ export function emitTypes(model, cfg) {
   for (const o of model.ops) {
     if (o.paramsType) {
       const parts = [];
-      if (o.query.length) parts.push(`NonNullable<${opType(o)}["parameters"]["query"]>`);
+      const omit = o.omitQuery ?? [];
+      if (o.query.length) parts.push(omit.length ? `Omit<NonNullable<${opType(o)}["parameters"]["query"]>, ${omit.map(lit).join(" | ")}>` : `NonNullable<${opType(o)}["parameters"]["query"]>`);
       if (o.body?.json) parts.push(bodyType(o));
       else if (o.body?.multipart) parts.push(formType(o));
-      else if (o.body) parts.push("{ body: NonNullable<RequestInit[\"body\"]> }");
+      else if (o.body?.raw) parts.push(rawBodyType(o));
       L.push(`/** Params for \`${o.name}\` (${o.http} ${o.path}).${o.deprecated ? ` @deprecated ${deprecationText(o)}` : ""} */`, `export type ${o.paramsType} = ${parts.join(" & ")};`);
     }
     if (o.itemType && !model.models.some((m) => m.name === o.itemType)) {
@@ -349,6 +362,12 @@ function returnType(o) {
   return `APIPromise<T.WithLastResponse<T.${o.responseType}>>`;
 }
 
+/** A query expression plus the values the method always sends (`{ ...q, dry_run: true }`). */
+function fixed(o, expr) {
+  if (!o.fixedQuery) return expr;
+  return `{ ...${expr}, ${Object.entries(o.fixedQuery).map(([k, v]) => `${k}: ${lit(v)}`).join(", ")} }`;
+}
+
 function specLiteral(o, argNames = {}) {
   const parts = [`method: ${lit(o.http)}`, `path: ${lit(o.path)}`];
   const pp = [];
@@ -365,13 +384,15 @@ function specLiteral(o, argNames = {}) {
     if (o.body?.multipart) {
       if (qNames.length) parts.push(`query: split(params, ${lit(qNames)})[0]`, `body: formData(split(params, ${lit(qNames)})[1])`);
       else parts.push("body: formData(params)");
-    } else if (o.body && !o.body.json) parts.push(`query: split(params, ["body"])[1]`, "body: params?.body");
-    else if (o.body && qNames.length) {
-      parts.push(`query: ${actorQ ? "fillActor(" : ""}split(params, ${lit(qNames)})[0]${actorQ ? ", this._b)" : ""}`);
+    } else if (o.body?.raw) {
+      parts.push(`query: ${fixed(o, 'split(params, ["body", "content_type"])[1]')}`, `body: params${o.body.required ? "" : "?"}.body`);
+      parts.push(`headers: { "Content-Type": params${o.body.required ? "" : "?"}.content_type${o.body.contentTypes.length > 1 ? "" : ` ?? ${lit(o.body.contentTypes[0])}`} }`);
+    } else if (o.body && qNames.length) {
+      parts.push(`query: ${fixed(o, `${actorQ ? "fillActor(" : ""}split(params, ${lit(qNames)})[0]${actorQ ? ", this._b)" : ""}`)}`);
       parts.push(`body: ${actorB ? "fillActor(" : ""}split(params, ${lit(qNames)})[1]${actorB ? ", this._b)" : ""}`);
     } else if (o.body) parts.push(`body: ${actorB ? "fillActor(params, this._b)" : "params"}`);
-    else parts.push(`query: ${actorQ ? "fillActor(params, this._b)" : "params"}`);
-  }
+    else parts.push(`query: ${fixed(o, actorQ ? "fillActor(params, this._b)" : "params")}`);
+  } else if (o.fixedQuery) parts.push(`query: ${tsLiteral(o.fixedQuery, "")}`);
   if (o.idempotent) parts.push("idempotent: true");
   if (o.success.kind === "raw") parts.push("raw: true");
   if (o.public) parts.push("public: true");
@@ -840,12 +861,13 @@ export function emitTesting(model, cfg) {
       if (o.poll && body && typeof body === "object") body = { ...body, [o.poll.field]: o.poll.terminal[0] };
     } else if (o.success.kind === "raw") body = typeof o.success.example === "string" ? o.success.example : "";
     return {
-      op: o.name, method: o.http, pattern: `^${segs.join("/")}$`, params: (o.path.match(/\{/g) ?? []).length,
+      op: o.name, method: o.http, pattern: `^${segs.join("/")}$`, params: (o.path.match(/\{/g) ?? []).length, query: o.fixedQuery ? Object.entries(o.fixedQuery).map(([k, v]) => [k, String(v)]) : null,
       status: o.success.status, contentType: o.success.kind === "json" ? "application/json" : o.success.kind === "raw" ? o.success.contentType : null, body,
     };
   });
   // Static segments win over parameters: fewer parameters first, then longer paths.
-  routes.sort((a, b) => a.params - b.params || b.pattern.length - a.pattern.length || a.op.localeCompare(b.op));
+  // A route that also matches on the query (a dry-run companion) goes before its plain twin.
+  routes.sort((a, b) => a.params - b.params || b.pattern.length - a.pattern.length || (b.query ? 1 : 0) - (a.query ? 1 : 0) || a.op.localeCompare(b.op));
   const L = [
     banner(cfg),
     ...(model.webhooks.length
@@ -869,10 +891,10 @@ export function emitTesting(model, cfg) {
     `/** Every operation name, as \`resource.method\`. */`,
     `export type OperationName = ${routes.map((r) => lit(r.op)).sort().join(" | ")};`,
     "",
-    "interface Route { op: OperationName; method: string; pattern: RegExp; status: number; contentType: string | null; body: unknown }",
+    "interface Route { op: OperationName; method: string; pattern: RegExp; query?: [string, string][]; status: number; contentType: string | null; body: unknown }",
     "",
     "const ROUTES: Route[] = [",
-    ...routes.map((r) => `  { op: ${lit(r.op)}, method: ${lit(r.method)}, pattern: /${r.pattern.replace(/\//g, "\\/")}/, status: ${r.status}, contentType: ${lit(r.contentType)}, body: ${tsLiteral(r.body, "  ")} },`),
+    ...routes.map((r) => `  { op: ${lit(r.op)}, method: ${lit(r.method)}, pattern: /${r.pattern.replace(/\//g, "\\/")}/, ${r.query ? `query: ${lit(r.query)}, ` : ""}status: ${r.status}, contentType: ${lit(r.contentType)}, body: ${tsLiteral(r.body, "  ")} },`),
     "];",
     "",
     "/** One request the mock received. */",
@@ -919,7 +941,7 @@ export function emitTesting(model, cfg) {
     "        body = raw;",
     "      }",
     "    }",
-    "    const route = ROUTES.find((r) => r.method === method && r.pattern.test(url.pathname));",
+    "    const route = ROUTES.find((r) => r.method === method && r.pattern.test(url.pathname) && (r.query ?? []).every(([k, v]) => url.searchParams.get(k) === v));",
     "    const call: MockCall = { operation: route?.op, method, url, headers, body };",
     "    calls.push(call);",
     "    const requestId = `req_mock_${calls.length}`;",
@@ -976,12 +998,14 @@ export function emitOpsTest(model, cfg) {
     const query = [];
     const bodyExpect = {};
     for (const [k, val] of Object.entries(params ?? {})) {
+      if (o.body?.raw && (k === "body" || k === "content_type")) continue;
       if (o.query.some((q) => q.name === k)) for (const item of Array.isArray(val) ? val : [val]) query.push([k, typeof item === "object" ? JSON.stringify(item) : String(item)]);
       else bodyExpect[k] = val;
     }
     const actor = o.scope?.actor ? placeholderUuid(3) : undefined;
     if (actor && (o.actor === "query" || o.actor === "both")) query.push(["actor_id", actor]);
     if (actor && (o.actor === "body" || o.actor === "both")) bodyExpect.actor_id = actor;
+    for (const [k, val] of Object.entries(o.fixedQuery ?? {})) query.push([k, String(val)]);
     query.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
     const overrides = "";
     L.push(`  it(${lit(`${o.name}: ${o.http} ${o.path}`)}, async () => {`, `    const { fetch, ${v} } = setup(${overrides});`);
@@ -1002,6 +1026,16 @@ export function emitOpsTest(model, cfg) {
         : `    expect(call.headers.has("authorization")).toBe(${!o.public});`,
     );
     if (o.body?.json) L.push(`    expect(call.body).toEqual(${tsLiteral(bodyExpect, "    ")});`);
+    if (o.body?.raw) {
+      // The mock JSON-parses a string body when it can (an NDJSON line can be valid JSON).
+      let seen = params.body;
+      try {
+        seen = JSON.parse(params.body);
+      } catch {
+        /* not JSON: the mock keeps the string */
+      }
+      L.push(`    expect(call.body).toEqual(${tsLiteral(seen, "    ")});`, `    expect(call.headers.get("content-type")).toBe(${lit(params.content_type ?? o.body.contentTypes[0])});`);
+    }
     if (o.body?.multipart) {
       L.push("    expect(call.body).toBeInstanceOf(FormData);");
       for (const f of o.body.fields.filter((f) => f.binary)) L.push(`    expect((call.body as FormData).get(${lit(f.name)})).toBeInstanceOf(Blob);`);

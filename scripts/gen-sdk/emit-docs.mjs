@@ -61,6 +61,7 @@ export function emitApiMd(model, cfg) {
       const facts = [];
       if (o.paramsType) facts.push(`Params: \`${cfg.className}.${o.paramsType}\``);
       if (o.paginated) facts.push("Paginated: `for await` iterates every item; `await` gives one page");
+      if (o.dryRunMethod) facts.push(`Dry run: \`${o.dryRunMethod}(…)\` sends \`dry_run=true\` and returns the summary; this method never does`);
       if (o.idempotent) facts.push("Idempotent: an `Idempotency-Key` is sent automatically and reused on retries");
       if (o.public) facts.push("Public: no API key, browser-safe");
       if (o.credentials) facts.push(`Credential${o.credentials.optional ? " (optional)" : ""}: ${o.credentials.names.map((n) => `[\`${n}\`](#${n})`).join(" or ")}`);

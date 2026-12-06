@@ -17,7 +17,7 @@ export type { SignWebhookParams, SignedWebhook } from "@productcraft/core";
 /** Every operation name, as `resource.method`. */
 export type OperationName = "entries.create" | "me.inbox.delete" | "me.inbox.list" | "me.inbox.mark" | "posts.comments.create" | "posts.create" | "posts.delete" | "posts.list" | "regions.list" | "settings.retrieve" | "settings.update" | "webhooks.endpoints.list" | "widgets.archive" | "widgets.bulkDelete" | "widgets.count" | "widgets.create" | "widgets.delete" | "widgets.erase" | "widgets.export" | "widgets.history" | "widgets.list" | "widgets.paint" | "widgets.parts.create" | "widgets.parts.delete" | "widgets.parts.list" | "widgets.retrieve" | "widgets.timeline" | "widgets.update" | "widgets.updateStatus";
 
-interface Route { op: OperationName; method: string; pattern: RegExp; status: number; contentType: string | null; body: unknown }
+interface Route { op: OperationName; method: string; pattern: RegExp; query?: [string, string][]; status: number; contentType: string | null; body: unknown }
 
 const ROUTES: Route[] = [
   { op: "me.inbox.mark", method: "POST", pattern: /^\/v1\/client\/inbox\/mark$/, status: 200, contentType: "application/json", body: { updated: 1 } },
@@ -196,7 +196,7 @@ export function createMockFetch(overrides: Partial<Record<OperationName, unknown
         body = raw;
       }
     }
-    const route = ROUTES.find((r) => r.method === method && r.pattern.test(url.pathname));
+    const route = ROUTES.find((r) => r.method === method && r.pattern.test(url.pathname) && (r.query ?? []).every(([k, v]) => url.searchParams.get(k) === v));
     const call: MockCall = { operation: route?.op, method, url, headers, body };
     calls.push(call);
     const requestId = `req_mock_${calls.length}`;
