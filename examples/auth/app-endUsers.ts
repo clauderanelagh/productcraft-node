@@ -60,9 +60,85 @@ const auth = new Auth();
   const text = await response.text();
 }
 
-// endUsers.imports.create: Queue a bulk end-user import. Body is NDJSON — one JSON object per line. Returns 202 with a job id; poll `GET .../import/:jobId` for progress and the per-row error report.
+// endUsers.imports.create: Import end users from CSV or NDJSON. Returns 202 with a job (poll `GET .../import/{job_id}`), or 200 with a summary when `dry_run=true`.
 {
-  const importJob = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.create();
+  const importJob = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.create({
+    body: "{\"email\":\"ana@example.com\",\"display_name\":\"Ana Costa\",\"role\":\"member\",\"email_verified\":true,\"external_id\":\"usr_1001\",\"metadata\":{\"plan\":\"pro\"}}\n{\"email\":\"rui@example.com\",\"display_name\":\"Rui Lopes\",\"tenant_slugs\":[\"acme\"],\"external_id\":\"usr_1002\"}",
+    content_type: "application/x-ndjson",
+  });
+}
+
+// endUsers.imports.dryRun: Dry run of `endUsers.imports.create`: validate the request and return what it would do, changing nothing (sends `dry_run=true`).
+{
+  const importDryRun = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.dryRun({
+    body: "{\"email\":\"ana@example.com\",\"display_name\":\"Ana Costa\",\"role\":\"member\",\"email_verified\":true,\"external_id\":\"usr_1001\",\"metadata\":{\"plan\":\"pro\"}}\n{\"email\":\"rui@example.com\",\"display_name\":\"Rui Lopes\",\"tenant_slugs\":[\"acme\"],\"external_id\":\"usr_1002\"}",
+    content_type: "application/x-ndjson",
+  });
+}
+
+// endUsers.imports.list: List recent import jobs of this app (cursor-paginated, newest first).
+{
+  for await (const importItem of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.list()) {
+    console.log(importItem);
+  }
+  const page = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.list({}, { timeout: 5_000 });
+}
+
+// endUsers.imports.mappings.create: Save an import mapping (or a draft) for this app.
+{
+  const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.create({
+    columns: [
+      "id",
+      "first_name",
+      "last_name",
+      "primary_email_address",
+      "verified_email_addresses",
+      "password_digest",
+      "password_hasher",
+      "role",
+    ],
+    mapping: {
+      fields: {
+        display_name: { sources: ["first_name", "last_name"], transform: "join" },
+        email: { source: "primary_email_address" },
+        email_verified: { source: "verified_email_addresses", transform: "in_list" },
+        external_id: { source: "id" },
+        password_hash: { source: "password_digest" },
+        password_hash_algorithm: { sources: ["password_hasher"], transform: "hash_algorithm" },
+        role: { source: "role", transform: "value_map" },
+      },
+      value_maps: { role: { administrator: "admin" } },
+      version: 1,
+    },
+  });
+}
+
+// endUsers.imports.mappings.delete: Delete an import mapping.
+{
+  await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+}
+
+// endUsers.imports.mappings.list: List saved import mappings of this app (cursor-paginated, most recently edited first).
+{
+  for await (const mapping of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.list()) {
+    console.log(mapping);
+  }
+  const page = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.list({}, { timeout: 5_000 });
+}
+
+// endUsers.imports.mappings.retrieve: Read one import mapping (drafts included).
+{
+  const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+}
+
+// endUsers.imports.mappings.suggest: Suggest a mapping for a file from its column descriptions (AI with a rule-based fallback).
+{
+  const importMappingSuggestion = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.suggest({ columns: [{ fill_rate: 1, name: "Rôle", shape: "text" }], format: "csv" });
+}
+
+// endUsers.imports.mappings.update: Rename, save or change an import mapping.
+{
+  const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { columns: ["string"] });
 }
 
 // endUsers.imports.retrieve: Import job status and per-row error report. Never returns the uploaded file.

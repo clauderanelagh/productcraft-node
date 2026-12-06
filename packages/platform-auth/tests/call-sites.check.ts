@@ -46,6 +46,8 @@ export async function acceptance(): Promise<void> {
 
   // Auth for the platform user itself (the console's own flows).
   const token = await platform.auth.signin({ identifier: "ada@example.com", password: "…", session_duration: 3600 });
+  // An account with two-factor sign-in answers with an MFA challenge instead of tokens.
+  if (!("access_token" in token)) throw new Error("MFA required");
   const asUser = new PlatformAuth({ auth: { type: "bearer", token: token.access_token } });
   for await (const w of asUser.workspaces.list()) console.log(w.slug);
 

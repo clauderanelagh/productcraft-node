@@ -101,6 +101,74 @@ describe("form uploads", () => {
   });
 });
 
+describe("raw bodies and dry runs (Auth's end-user import)", () => {
+  const importOp = (extra: Record<string, unknown> = {}) => ({
+    post: {
+      security: [{ bearer: [] }],
+      operationId: "WidgetController_import",
+      summary: "Import widgets from CSV or NDJSON",
+      tags: ["widgets"],
+      parameters: [
+        { name: "workspace_id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        { name: "dry_run", in: "query", required: false, description: "Validate only.", schema: { type: "boolean", default: false } },
+        { name: "header", in: "query", required: false, schema: { type: "boolean" } },
+        { name: "Idempotency-Key", in: "header", required: false, schema: { type: "string" } },
+      ],
+      requestBody: { required: true, content: { "text/csv": { schema: { type: "string" }, example: "name\\nbolt" }, "application/x-ndjson": { schema: { type: "string" } } } },
+      responses: {
+        "200": { description: "Dry-run summary.", content: { "application/json": { schema: { type: "object", required: ["valid"], properties: { valid: { type: "integer", example: 1 } } } } } },
+        "202": { description: "Queued.", content: { "application/json": { schema: { $ref: "#/components/schemas/WidgetResponseDto" } } } },
+      },
+      "x-pc-sdk": { resource: "widgets", method: "import", bind: ["workspace_id"], paginated: false },
+      ...extra,
+    },
+  });
+
+  it("takes the bytes as `body` with a required `content_type`, and splits dry_run into its own method", async () => {
+    const spec = fresh();
+    spec.paths[`${W}/widgets/import`] = importOp();
+    const { files } = await generate("gen-fixture", spec);
+    const g = "packages/gen-fixture/src/_generated";
+    const types = files[`${g}/types.ts`];
+    expect(types).toContain('export type WidgetImportParams = Omit<NonNullable<paths["/v1/workspaces/{workspace_id}/widgets/import"]["post"]["parameters"]["query"]>, "dry_run"> & {');
+    expect(types).toContain("body: string | Uint8Array | ArrayBuffer | Blob | ReadableStream<Uint8Array>;");
+    expect(types).toContain('content_type: "text/csv" | `text/csv; ${string}` | "application/x-ndjson" | `application/x-ndjson; ${string}` };');
+    expect(types).toContain("export type WidgetImportDryRunParams = ");
+    expect(types).not.toContain("WidgetImportResponse = ");
+    const resources = files[`${g}/resources.ts`];
+    expect(resources).toContain("import(params: T.WidgetImportParams, options?: RequestOptions): APIPromise<T.WithLastResponse<T.Widget>>");
+    expect(resources).toContain('query: split(params, ["body", "content_type"])[1], body: params.body, headers: { "Content-Type": params.content_type }, idempotent: true');
+    expect(resources).toContain("importDryRun(params: T.WidgetImportDryRunParams, options?: RequestOptions): APIPromise<T.WithLastResponse<T.WidgetImportDryRunResponse>>");
+    expect(resources).toContain('query: { ...split(params, ["body", "content_type"])[1], dry_run: true }');
+    const testing = files[`${g}/testing.ts`];
+    expect(testing.indexOf('op: "widgets.importDryRun"')).toBeLessThan(testing.indexOf('op: "widgets.import"'));
+    expect(testing).toContain('query: [["dry_run","true"]]');
+    const opsTest = files["packages/gen-fixture/tests/_generated/operations.test.ts"];
+    expect(opsTest).toContain('expect(call.headers.get("content-type")).toBe("text/csv");');
+    expect(files["packages/gen-fixture/api.md"]).toContain("Dry run: `widgets.importDryRun(…)` sends `dry_run=true`");
+  });
+
+  it("a single declared type is the default content_type", async () => {
+    const spec = fresh();
+    const op = importOp();
+    (op.post.requestBody as { content: Record<string, unknown> }).content = { "text/csv": { schema: { type: "string" } } };
+    spec.paths[`${W}/widgets/import`] = op;
+    const { files } = await generate("gen-fixture", spec);
+    const g = "packages/gen-fixture/src/_generated";
+    expect(files[`${g}/types.ts`]).toContain('content_type?: "text/csv" | `text/csv; ${string}` };');
+    expect(files[`${g}/resources.ts`]).toContain('headers: { "Content-Type": params.content_type ?? "text/csv" }');
+  });
+
+  it("a raw-body operation cannot take a query parameter named body or content_type", async () => {
+    const p = await problems((spec) => {
+      const op = importOp();
+      (op.post.parameters as unknown[]).push({ name: "content_type", in: "query", required: false, schema: { type: "string" } });
+      spec.paths[`${W}/widgets/import`] = op;
+    });
+    expect(p.join("\n")).toContain("a raw-body operation cannot also take query parameter content_type");
+  });
+});
+
 describe("README examples use a credential the route accepts (Platform review: a keyed client demoing a session-only route)", () => {
   const section = (readme: string, title: string) => readme.split(`## ${title}`)[1]?.split("\n## ")[0] ?? "";
   const readmeOf = async (spec?: Spec) => ((await generate("gen-fixture", spec)) as { files: Record<string, string> }).files["packages/gen-fixture/README.md"]!;

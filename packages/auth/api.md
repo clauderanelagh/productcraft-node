@@ -52,6 +52,7 @@ Delete an app permanently.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.delete`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found or caller is not a member. |
+| 409 | `ConflictError` | `CONFLICT`, `RESOURCE_IN_USE` | `RESOURCE_IN_USE`: other records still reference the app, so nothing was deleted. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -595,6 +596,7 @@ Update the per-app auth config. Only fields you pass are changed.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `APP_HAS_NO_WORKSPACE` | `APP_HAS_NO_WORKSPACE`: `signup_requires_pak: true` on an app that belongs to no workspace, so no Platform API Key could ever be accepted for its sign-ups. |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `EMAIL_SENDER_NOT_VERIFIED` | `EMAIL_SENDER_NOT_VERIFIED`: `passwordless_email.enabled` switched on while the app's sender cannot send (no workspace default sender, or its domain is not verified in Mail). Not raised when Mail cannot be asked. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -1553,31 +1555,99 @@ const issuedVerificationCode = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1
 
 ## admin.app(…).endUsers.imports
 
-### `auth.admin.app(…).endUsers.imports.create(options?)`
+### `auth.admin.app(…).endUsers.imports.create(params, options?)`
 
 `POST /v1/apps/{app_id}/end-users/import` → `Auth.ImportJob`
 
-Queue a bulk end-user import. Body is NDJSON — one JSON object per line. Returns 202 with a job id; poll `GET .../import/:jobId` for progress and the per-row error report.
+Import end users from CSV or NDJSON. Returns 202 with a job (poll `GET .../import/{job_id}`), or 200 with a summary when `dry_run=true`.
 
-Row fields: `email` (required), `username`, `display_name`, `role`, `tenant_slugs` (array), `external_id`, `metadata`, `email_verified`, and `password_hash` + `password_hash_algorithm`.  `password_hash_algorithm` is `argon2id` or `bcrypt`. **argon2id** hashes are accepted at any parameters. **bcrypt** hashes (`$2a$`, `$2b$`, `$2y$` — Auth0, PHP `password_hash`, Spring, node `bcrypt`, Devise / Rails, Laravel, Django) are accepted at any valid cost (4-31), verified on the user's first signin and replaced by an argon2id hash of the same password in that request, so the user keeps their password and never notices. Signin pads a bcrypt verify up to the argon2id floor, so at cost 10 and below an imported account cannot be told apart by timing; at cost 11 and above the verify is slower than the floor and answers when it finishes — a small timing difference on migrated accounts only, gone after each one's first signin.  A re-run is idempotent: rows match on `external_id` first, then the primary email, and update rather than duplicate. An existing password, an already-verified address and an existing member's role are never overwritten — see the module docs for why each one.
+**Body.** `text/csv` (`charset=utf-8`, the default, or `windows-1252` for Excel-on-Windows files) or `application/x-ndjson` (one JSON object per line). No `Content-Encoding`. Limits: 20 MiB, 50,000 rows, 200 columns, 64 KiB per field.  **Columns.** Without `mapping_id`, CSV headers and NDJSON keys use the canonical names: `email` (required), `username`, `display_name`, `role`, `tenant_slugs` (CSV: `;`-separated), `external_id`, `email_verified`, `disabled`, `password_hash` + `password_hash_algorithm`, and `metadata.<key>` columns (NDJSON: a `metadata` object). With `mapping_id`, the saved mapping of this app is applied on the server.  **Passwords.** `argon2id` at any parameters and `bcrypt` (`$2a$`/`$2b$`/`$2y$`, cost 4-31) are verified at the user's first sign-in and upgraded to argon2id. Other hashes (Firebase scrypt, MD5, peppered bcrypt, …) follow `unsupported_hash`.  **Existing users** match on `external_id`, then email, and follow `on_existing`. An update never overwrites a password, never clears a verified address, keeps a member's role unless the row names one, and merges `metadata` keys. A user the import did not create is left untouched while their email is unverified (row error `existing_unverified`); otherwise the update never adds a password, an email address, an `external_id` or `email_verified` to them (reported as `protected_field`). `disabled: true` imports the user suspended. The `Idempotency-Key` is bound to the body bytes and the query: reusing it for another request is a 409.  **Roles.** Every role the file can assign must carry only permissions you hold, or the call is refused with 403 before anything is stored. Uploaded files are deleted when the job finishes (at the latest after 24 hours); error reports after 30 days.
 
+- Params: `Auth.EndUserImportCreateParams`
+- Dry run: `endUsers.imports.dryRun(…)` sends `dry_run=true` and returns the summary; this method never does
 - Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
 - Credential: [`workspace_key`](#workspace_key)
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Body is empty or contains no NDJSON rows. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; invalid UTF-8 (the message names windows-1252); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the file assigns a role carrying permissions the caller does not hold (the message names the role). |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found, or `mapping_id` is not a mapping of this app. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | Body exceeds 20 MiB or 50,000 rows. Split and retry. |
+| 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | Content-Type is not `text/csv` or `application/x-ndjson` (`text/plain`, `multipart/form-data` and `application/json` are refused), an unsupported charset, or a `Content-Encoding`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const importJob = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.create();
+const importJob = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.create({
+  body: "{\"email\":\"ana@example.com\",\"display_name\":\"Ana Costa\",\"role\":\"member\",\"email_verified\":true,\"external_id\":\"usr_1001\",\"metadata\":{\"plan\":\"pro\"}}\n{\"email\":\"rui@example.com\",\"display_name\":\"Rui Lopes\",\"tenant_slugs\":[\"acme\"],\"external_id\":\"usr_1002\"}",
+  content_type: "application/x-ndjson",
+});
 ```
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#post-v1-apps-app-id-end-users-import)
+
+### `auth.admin.app(…).endUsers.imports.dryRun(params, options?)`
+
+`POST /v1/apps/{app_id}/end-users/import` → `Auth.ImportDryRun`
+
+Dry run of `endUsers.imports.create`: validate the request and return what it would do, changing nothing (sends `dry_run=true`).
+
+Validate and count without writing or keeping anything. Returns 200 with aggregates only.
+
+- Params: `Auth.EndUserImportDryRunParams`
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; invalid UTF-8 (the message names windows-1252); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the file assigns a role carrying permissions the caller does not hold (the message names the role). |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found, or `mapping_id` is not a mapping of this app. |
+| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 413 | `APIError` | `PAYLOAD_TOO_LARGE` | Body exceeds 20 MiB or 50,000 rows. Split and retry. |
+| 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | Content-Type is not `text/csv` or `application/x-ndjson` (`text/plain`, `multipart/form-data` and `application/json` are refused), an unsupported charset, or a `Content-Encoding`. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const importDryRun = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.dryRun({
+  body: "{\"email\":\"ana@example.com\",\"display_name\":\"Ana Costa\",\"role\":\"member\",\"email_verified\":true,\"external_id\":\"usr_1001\",\"metadata\":{\"plan\":\"pro\"}}\n{\"email\":\"rui@example.com\",\"display_name\":\"Rui Lopes\",\"tenant_slugs\":[\"acme\"],\"external_id\":\"usr_1002\"}",
+  content_type: "application/x-ndjson",
+});
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#post-v1-apps-app-id-end-users-import)
+
+### `auth.admin.app(…).endUsers.imports.list(params?, options?)`
+
+`GET /v1/apps/{app_id}/end-users/import` → `PagePromise<Auth.ImportJobSummary>`
+
+List recent import jobs of this app (cursor-paginated, newest first).
+
+Counts and policies only: neither the uploaded file nor the error report. Job rows are kept for 90 days.
+
+- Params: `Auth.EndUserImportListParams`
+- Paginated: `for await` iterates every item; `await` gives one page
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Malformed `cursor`. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+for await (const importItem of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.list()) {
+  console.log(importItem);
+}
+const page = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.list({}, { timeout: 5_000 });
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#get-v1-apps-app-id-end-users-import)
 
 ### `auth.admin.app(…).endUsers.imports.retrieve(jobId, options?)`
 
@@ -1591,6 +1661,7 @@ Import job status and per-row error report. Never returns the uploaded file.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `job_id` is not a UUID. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No such import job in this app. |
@@ -1601,6 +1672,185 @@ const importJob = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").e
 ```
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#get-v1-apps-app-id-end-users-import-job-id)
+
+## admin.app(…).endUsers.imports.mappings
+
+### `auth.admin.app(…).endUsers.imports.mappings.create(params, options?)`
+
+`POST /v1/apps/{app_id}/end-users/import/mappings` → `Auth.ImportMapping`
+
+Save an import mapping (or a draft) for this app.
+
+The server validates the mapping against `columns` (every issue in `details.issues`), computes `header_fingerprint`, and refuses personal data: value-map entries and constants must be role or tenant names, and column names must not look like data. A mapping holds column names, transforms and role tables only. Audited as `users.import_mapping.created`.
+
+- Params: `Auth.EndUserImportMappingCreateParams`
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `mapping_invalid` (with `details.issues`), `mapping_pii`, `mapping_name_invalid`, `mapping_columns_invalid`, or a body validation error. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
+| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `mapping_name_taken`: this app already has a mapping with that name. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.create({
+  columns: [
+    "id",
+    "first_name",
+    "last_name",
+    "primary_email_address",
+    "verified_email_addresses",
+    "password_digest",
+    "password_hasher",
+    "role",
+  ],
+  mapping: {
+    fields: {
+      display_name: { sources: ["first_name", "last_name"], transform: "join" },
+      email: { source: "primary_email_address" },
+      email_verified: { source: "verified_email_addresses", transform: "in_list" },
+      external_id: { source: "id" },
+      password_hash: { source: "password_digest" },
+      password_hash_algorithm: { sources: ["password_hasher"], transform: "hash_algorithm" },
+      role: { source: "role", transform: "value_map" },
+    },
+    value_maps: { role: { administrator: "admin" } },
+    version: 1,
+  },
+});
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#post-v1-apps-app-id-end-users-import-mappings)
+
+### `auth.admin.app(…).endUsers.imports.mappings.delete(mappingId, options?)`
+
+`DELETE /v1/apps/{app_id}/end-users/import/mappings/{mapping_id}` → `void`
+
+Delete an import mapping.
+
+Jobs that used it keep their own copy; their `mapping_id` becomes `null`. Audited as `users.import_mapping.deleted`.
+
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `mapping_id` is not a UUID. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such mapping in this app. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#delete-v1-apps-app-id-end-users-import-mappings-mapping-id)
+
+### `auth.admin.app(…).endUsers.imports.mappings.list(params?, options?)`
+
+`GET /v1/apps/{app_id}/end-users/import/mappings` → `PagePromise<Auth.ImportMapping>`
+
+List saved import mappings of this app (cursor-paginated, most recently edited first).
+
+Drafts (`name: null`) are not listed. Pass `header_fingerprint` to find mappings made for a file with the same columns.
+
+- Params: `Auth.EndUserImportMappingListParams`
+- Paginated: `for await` iterates every item; `await` gives one page
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Malformed `cursor`. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+for await (const mapping of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.list()) {
+  console.log(mapping);
+}
+const page = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.list({}, { timeout: 5_000 });
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#get-v1-apps-app-id-end-users-import-mappings)
+
+### `auth.admin.app(…).endUsers.imports.mappings.retrieve(mappingId, options?)`
+
+`GET /v1/apps/{app_id}/end-users/import/mappings/{mapping_id}` → `Auth.ImportMapping`
+
+Read one import mapping (drafts included).
+
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `mapping_id` is not a UUID. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such mapping in this app. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#get-v1-apps-app-id-end-users-import-mappings-mapping-id)
+
+### `auth.admin.app(…).endUsers.imports.mappings.suggest(params, options?)`
+
+`POST /v1/apps/{app_id}/end-users/import/mappings/suggest` → `Auth.ImportMappingSuggestion`
+
+Suggest a mapping for a file from its column descriptions (AI with a rule-based fallback).
+
+Send the output of `describeColumns` (`@repo/user-import`): header names, shape tags, fill rates and the values of categorical columns, never the rows. The server checks the payload again and refuses anything that looks like personal data (an email, a hash, a long number, a token) with 400, naming the column but never the value. The payload and this app's role names go to Google's Gemini API; the answer is verified (sources must be given columns, transforms from the closed set, no constants, value-map targets must be roles of this app) and anything failing a check is dropped. When no model is configured, it fails, or it takes longer than 15 seconds, the rule-based mapping is returned with `source: heuristic`. Limits: 30 suggestions an hour per app, 100 per workspace, and a service-wide daily cap. Audited as `users.import_mapping.suggested` (column count and source; never the payload).
+
+- Params: `Auth.EndUserImportMappingSuggestParams`
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `suggest_payload_pii` (with `details.path` and `details.kind`), or a body validation error (over 200 columns, 50 values, or 128 characters a value). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | `RATE_LIMITED`: the per-app (30/hour), per-workspace (100/hour) or service-wide daily suggestion budget is spent, or the per-IP limit; wait `Retry-After` seconds or map the columns by hand. |
+
+```ts
+const importMappingSuggestion = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.suggest({ columns: [{ fill_rate: 1, name: "Rôle", shape: "text" }], format: "csv" });
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#post-v1-apps-app-id-end-users-import-mappings-suggest)
+
+### `auth.admin.app(…).endUsers.imports.mappings.update(mappingId, params?, options?)`
+
+`PATCH /v1/apps/{app_id}/end-users/import/mappings/{mapping_id}` → `Auth.ImportMapping`
+
+Rename, save or change an import mapping.
+
+Naming a draft saves it (it then appears in the list). A changed `mapping` or `columns` is validated as on create. Queued and finished jobs keep the copy they started with. Audited as `users.import_mapping.updated`.
+
+- Params: `Auth.EndUserImportMappingUpdateParams`
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `mapping_invalid`, `mapping_pii`, `mapping_name_invalid`, `mapping_columns_invalid`, or a body validation error. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such mapping in this app. |
+| 409 | `ConflictError` | `CONFLICT` | `mapping_name_taken`: this app already has a mapping with that name. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { columns: ["string"] });
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#patch-v1-apps-app-id-end-users-import-mappings-mapping-id)
 
 ## admin.app(…).endUsers.invites
 
@@ -1813,7 +2063,7 @@ Turning `notifications_via_envoi` on (from off) creates the default template of 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `SENDER_ADDRESS_REQUIRED` | `SENDER_ADDRESS_REQUIRED`: `sender_mode: custom` with no `default_sender_address` (in the body or already saved). |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `SENDER_ADDRESS_REQUIRED`, `EMAIL_SENDER_NOT_VERIFIED` | `SENDER_ADDRESS_REQUIRED`: `sender_mode: custom` with no `default_sender_address` (in the body or already saved). `EMAIL_SENDER_NOT_VERIFIED`: `notifications_via_envoi` switched on while the sender cannot send (no workspace default sender, or its domain is not verified in Mail); `details` names the sender. Not raised when Mail cannot be asked. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -2011,7 +2261,7 @@ Delete a custom role.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.delete` on this app, or the app is suspended or archived, or the role is a system role. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such role in this app. |
-| 409 | `ConflictError` | `CONFLICT` | Role is still assigned to members (`code: ROLE_IN_USE`). |
+| 409 | `ConflictError` | `CONFLICT` | Role is still held (`code: ROLE_IN_USE`). The message names what holds it and `details` counts it: `{ app_members, tenant_members, pending_tenant_invites }`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -3266,6 +3516,8 @@ PAK-required — distinct permission from the bare mint so customers can enable 
 
   * 412 ENVOI_NOT_ENABLED — `notifications_via_envoi` is false
   * 412 ENVOI_SENDER_NOT_CONFIGURED
+  * 412 ENVOI_SENDER_NOT_READY — the workspace sender has none chosen or an unverified domain
+  * 412 ENVOI_TEST_SENDER_MEMBERS_ONLY — the workspace sends from the shared test sender, which only emails its members
   * 412 ENVOI_TEMPLATE_NOT_CONFIGURED
   * 412 ENVOI_APP_NOT_BOUND_TO_WORKSPACE
   * 503 ENVOI_DISPATCH_FAILED — RabbitMQ publish failure
@@ -3688,7 +3940,7 @@ Limits, all checked before the address is looked up: one email per address every
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PASSWORDLESS_DISABLED`, `BOT_PROTECTION_FAILED` | `PASSWORDLESS_DISABLED`: email sign-in is off for this app. Also: sign-in is disabled, a presented Platform API Key is invalid or lacks `auth.signup.create` on this app, `BOT_PROTECTION_FAILED`, or the app is suspended / archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` in the path matches no app (or no live rename alias for one). This is about the **app**, not the account — it is decided before any identifier, code or credential in the body is looked at, so it is never a signal about whether an account or a contact exists. |
-| 412 | `APIError` | `PRECONDITION_FAILED`, `ENVOI_NOT_ENABLED`, `ENVOI_SENDER_NOT_CONFIGURED`, `ENVOI_TEMPLATE_NOT_CONFIGURED`, `ENVOI_APP_NOT_BOUND_TO_WORKSPACE` | The app cannot send the email: Mail notifications are off (`ENVOI_NOT_ENABLED`), no sender (`ENVOI_SENDER_NOT_CONFIGURED`), no sign-in template (`ENVOI_TEMPLATE_NOT_CONFIGURED`) or no workspace (`ENVOI_APP_NOT_BOUND_TO_WORKSPACE`). Decided before the address is looked up. |
+| 412 | `APIError` | `PRECONDITION_FAILED`, `ENVOI_NOT_ENABLED`, `ENVOI_SENDER_NOT_CONFIGURED`, `ENVOI_SENDER_NOT_READY`, `ENVOI_TEST_SENDER_MEMBERS_ONLY`, `ENVOI_TEMPLATE_NOT_CONFIGURED`, `ENVOI_APP_NOT_BOUND_TO_WORKSPACE` | The app cannot send the email: Mail notifications are off (`ENVOI_NOT_ENABLED`), no sender (`ENVOI_SENDER_NOT_CONFIGURED`), the workspace sender cannot send yet: none chosen or its domain is not verified (`ENVOI_SENDER_NOT_READY`, `details.reason`), the workspace sends from the shared ProductCraft test sender and the address is not a workspace member (`ENVOI_TEST_SENDER_MEMBERS_ONLY`), no sign-in template (`ENVOI_TEMPLATE_NOT_CONFIGURED`) or no workspace (`ENVOI_APP_NOT_BOUND_TO_WORKSPACE`). Decided before the address is looked up. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | The request body was sent as `application/x-www-form-urlencoded` (`UNSUPPORTED_MEDIA_TYPE`). This API is JSON-only: a form body is a CORS-simple request that skips preflight, so accepting one would widen the CSRF surface. Send `application/json`. Rejected in `main.ts` before routing, on every non-GET request. |
 | 429 | `RateLimitError` | `RATE_LIMITED`, `PASSWORDLESS_RATE_LIMITED` | `PASSWORDLESS_RATE_LIMITED`: one of the per-address, per-IP or per-app send limits above. Also: Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `BOT_PROTECTION_UNAVAILABLE`, `ENVOI_NOT_WIRED` | `BOT_PROTECTION_UNAVAILABLE`, or Mail is not reachable from this deployment (`ENVOI_NOT_WIRED`). |
@@ -5780,7 +6032,7 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `BAD_GATEWAY` | An upstream service returned an invalid response. |
 | `SERVICE_UNAVAILABLE` | The service or one of its dependencies is temporarily unavailable; retry. |
 | `GATEWAY_TIMEOUT` | An upstream service did not answer in time; retry. |
-| `SERVICE_NOT_ENABLED` | The workspace has not enabled this product. |
+| `SERVICE_NOT_ENABLED` | The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on. |
 | `INVALID_CREDENTIALS` | The credentials were not accepted. |
 | `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `MCP_NOT_PERMITTED` | An MCP (agent) token cannot call this route. |
@@ -5790,6 +6042,11 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `IDEMPOTENCY_KEY_REUSE` | The `Idempotency-Key` was already used with a different body or route. |
 | `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `IDEMPOTENCY_IN_PROGRESS` | A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response. |
+| `INVALID_CURSOR` | The cursor is invalid; restart from the first page. |
+| `INVALID_FORMAT` | A path or query value is not in the expected format. |
+| `INVALID_IDENTIFIER` | An id in the path or query is not in the format the resource uses (for example, not a valid UUID). |
+| `REFERENCE_NOT_FOUND` | A resource the request refers to does not exist. |
+| `RESOURCE_IN_USE` | Other records still reference this resource, so it cannot be deleted or changed yet. |
 | `WEBHOOK_ENDPOINT_LIMIT` | The workspace has the maximum number of webhook endpoints. |
 | `WEBHOOK_ENDPOINT_NOT_FOUND` | No webhook endpoint with this id in this workspace. |
 | `WEBHOOK_ENDPOINT_NOT_SUBSCRIBED` | The endpoint is not subscribed to this event type. |
@@ -5822,18 +6079,19 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `CUSTOM_DOMAIN_NOT_FOUND` | Custom domain not found. |
 | `CUSTOM_DOMAIN_OAUTH_ONLY` | The custom domain only serves OAuth routes; test sign-in on the app domain instead. |
 | `DNS_CONFLICTS` | Some records cannot be written without breaking existing ones; nothing was changed. |
+| `EMAIL_SENDER_NOT_VERIFIED` | An email setting was switched on while the sender cannot send (no workspace sender, or its domain is not verified in Mail). |
 | `ENVOI_APP_NOT_BOUND_TO_WORKSPACE` | The app is not linked to a workspace, so it cannot send through Mail. |
 | `ENVOI_NOT_ENABLED` | Mail is not enabled for the app's workspace. |
 | `ENVOI_NOT_WIRED` | Mail client not wired in this deployment. |
 | `ENVOI_SENDER_NOT_CONFIGURED` | No sender address is set for this notification. |
+| `ENVOI_SENDER_NOT_READY` | The workspace default sender cannot send yet (none chosen, or its domain is not verified). |
+| `ENVOI_TEST_SENDER_MEMBERS_ONLY` | The workspace sends from the shared ProductCraft test sender (no verified domain yet), which only emails members of the workspace; this address is not one. |
 | `ENVOI_TEMPLATE_NOT_CONFIGURED` | No Mail template is set for this notification. |
 | `FEATURE_NOT_ENABLED` | Custom domains are not available for this workspace yet. |
 | `HOSTNAME_RESERVED` | That host name is reserved and cannot be used. |
 | `HOSTNAME_TAKEN` | That host name is already used by another app. |
 | `INSUFFICIENT_PERMISSIONS` | The token does not grant the permission this route needs. |
-| `INVALID_FORMAT` | A path or query value is not in the expected format. |
 | `INVALID_HOSTNAME` | The host name is not valid; use a name such as `auth.example.com`. |
-| `INVALID_IDENTIFIER` | An id in the path or query is not a valid UUID. |
 | `INVALID_PROVIDER` | Unsupported DNS provider. |
 | `INVALID_ZONE` | The DNS zone is not one this domain belongs to. |
 | `MAIL_UNREACHABLE` | The Mail service did not answer; try again in a minute. |
