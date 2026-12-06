@@ -191,10 +191,12 @@ const token = data!.access_token;
 
 ```ts
 const anon = new PlatformAuth();
-const { access_token, refresh_token } = await anon.auth.signin({ identifier: "ada@example.com", password: process.env.PASSWORD!, session_duration: 3600 });
-const session = new PlatformAuth({ auth: { type: "bearer", token: access_token } });
+const tokens = await anon.auth.signin({ identifier: "ada@example.com", password: process.env.PASSWORD!, session_duration: 3600 });
+// An account with two-factor sign-in answers with an MFA challenge instead of tokens.
+if (!("access_token" in tokens)) throw new Error("This account signs in with two-factor authentication");
+const session = new PlatformAuth({ auth: { type: "bearer", token: tokens.access_token } });
 await session.auth.logoutCurrent();
-console.log(refresh_token);
+console.log(tokens.refresh_token);
 ```
 
 `auth.signin`, `auth.signup`, `auth.refresh` and the password-reset calls are public: they never send a credential, even from a keyed client.
