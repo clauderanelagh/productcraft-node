@@ -385,8 +385,8 @@ function specLiteral(o, argNames = {}) {
       if (qNames.length) parts.push(`query: split(params, ${lit(qNames)})[0]`, `body: formData(split(params, ${lit(qNames)})[1])`);
       else parts.push("body: formData(params)");
     } else if (o.body?.raw) {
-      parts.push(`query: ${fixed(o, 'split(params, ["body", "content_type"])[1]')}`, "body: params.body");
-      parts.push(`headers: { "Content-Type": params.content_type${o.body.contentTypes.length > 1 ? "" : ` ?? ${lit(o.body.contentTypes[0])}`} }`);
+      parts.push(`query: ${fixed(o, 'split(params, ["body", "content_type"])[1]')}`, `body: params${o.body.required ? "" : "?"}.body`);
+      parts.push(`headers: { "Content-Type": params${o.body.required ? "" : "?"}.content_type${o.body.contentTypes.length > 1 ? "" : ` ?? ${lit(o.body.contentTypes[0])}`} }`);
     } else if (o.body && qNames.length) {
       parts.push(`query: ${fixed(o, `${actorQ ? "fillActor(" : ""}split(params, ${lit(qNames)})[0]${actorQ ? ", this._b)" : ""}`)}`);
       parts.push(`body: ${actorB ? "fillActor(" : ""}split(params, ${lit(qNames)})[1]${actorB ? ", this._b)" : ""}`);
