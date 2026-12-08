@@ -1,5 +1,11 @@
 # @productcraft/flags
 
+## 0.7.0
+
+### Minor Changes
+
+- c981f9c: Refresh flags OpenAPI types from production.
+
 ## 0.6.2
 
 ### Patch Changes

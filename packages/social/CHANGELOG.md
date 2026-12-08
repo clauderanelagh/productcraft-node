@@ -1,5 +1,11 @@
 # @productcraft/social
 
+## 1.7.0
+
+### Minor Changes
+
+- c981f9c: Refresh social OpenAPI types from production.
+
 ## 1.6.0
 
 ### Minor Changes

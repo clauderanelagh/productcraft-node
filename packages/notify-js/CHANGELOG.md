@@ -1,5 +1,13 @@
 # @productcraft/notify-js
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [c981f9c]
+- Updated dependencies [02f5acc]
+  - @productcraft/notify@1.0.0
+
 ## 0.3.1
 
 ### Patch Changes
