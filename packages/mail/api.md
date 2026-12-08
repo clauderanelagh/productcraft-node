@@ -897,7 +897,7 @@ Accepts Resend's create-domain body as well as ours: `name` for `fqdn`, `capabil
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
-| 409 | `ConflictError` | `CONFLICT`, `MAIL_FROM_HOST_IN_USE`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Domain already registered (globally unique); `MAIL_FROM_HOST_IN_USE`: the `custom_return_path` host already has records that are not ours (listed in `details.found`); or `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different body or route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `DOMAIN_ALREADY_REGISTERED`, `MAIL_FROM_HOST_IN_USE`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `DOMAIN_ALREADY_REGISTERED`: the domain is already registered (globally unique); `details.claimable` is true when another workspace holds it, which you can take over with `POST /domains/claims` if you control its DNS. `MAIL_FROM_HOST_IN_USE`: the `custom_return_path` host already has records that are not ours (listed in `details.found`); or `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different body or route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `REGION_NOT_AVAILABLE`, `TLS_ENFORCED_NOT_AVAILABLE`, `TRACKING_NOT_AVAILABLE` | `REGION_NOT_AVAILABLE`: `region` is not the region this deployment sends from (`details.available`); `TLS_ENFORCED_NOT_AVAILABLE`: `tls: enforced`; `TRACKING_NOT_AVAILABLE`: a `tracking_subdomain` (tracking uses track.productcraft.co). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
@@ -1080,6 +1080,104 @@ const domain = await mail.domains.verify("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f")
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-domains-domain-id-verify)
+
+## domains.claims
+
+### `mail.domains.claims.cancel(claimId, options?)`
+
+`POST /v1/workspaces/{workspace_id}/domains/claims/{claim_id}/cancel` → `Mail.DomainClaim`
+
+Cancel an open domain claim.
+
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `DOMAIN_CLAIM_NOT_FOUND` | `DOMAIN_CLAIM_NOT_FOUND`: no such claim in this workspace. |
+| 409 | `ConflictError` | `CONFLICT`, `DOMAIN_CLAIM_NOT_PENDING`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `DOMAIN_CLAIM_NOT_PENDING`: the claim is no longer open (`details.status`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const domainClaim = await mail.domains.claims.cancel("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-domains-claims-claim-id-cancel)
+
+### `mail.domains.claims.create(params, options?)`
+
+`POST /v1/workspaces/{workspace_id}/domains/claims` → `Mail.DomainClaim`
+
+Claim a domain another workspace registered.
+
+For a domain you control that another workspace added (`POST /domains` answered 409). Returns a TXT record to publish at `_productcraft-claim.<fqdn>`; then call `POST /domains/claims/{id}/verify`. The claim is open for 7 days. On verify the domain is removed from the other workspace (with its mailboxes and their mail; that workspace gets `domain.deleted` and its owners an email) and added to yours as a new pending domain, with `domain.created`. The other workspace is never named.
+
+- Params: `Mail.DomainClaimCreateParams`
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `fqdn` is missing or not a lowercase domain name, or `intent` is unknown (`VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
+| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const domainClaim = await mail.domains.claims.create({ fqdn: "mail.example.com" });
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-domains-claims)
+
+### `mail.domains.claims.retrieve(claimId, options?)`
+
+`GET /v1/workspaces/{workspace_id}/domains/claims/{claim_id}` → `Mail.DomainClaim`
+
+Get a domain claim.
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `DOMAIN_CLAIM_NOT_FOUND` | `DOMAIN_CLAIM_NOT_FOUND`: no such claim in this workspace. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const domainClaim = await mail.domains.claims.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-domains-claims-claim-id)
+
+### `mail.domains.claims.verify(claimId, options?)`
+
+`POST /v1/workspaces/{workspace_id}/domains/claims/{claim_id}/verify` → `Mail.DomainClaim`
+
+Check the claim record and take the domain.
+
+One DNS check of `_productcraft-claim.<fqdn>`. When the TXT value matches, the domain moves to this workspace and the claim is `verified` with `domain_id`: publish the new domain's records (`GET /domains/{domain_id}`) to start sending. At most one check per claim every 10 seconds.
+
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `DOMAIN_CLAIM_NOT_FOUND` | `DOMAIN_CLAIM_NOT_FOUND`: no such claim in this workspace. |
+| 409 | `ConflictError` | `CONFLICT`, `DOMAIN_CLAIM_NOT_PENDING`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `DOMAIN_CLAIM_NOT_PENDING`: the claim is verified, expired or canceled (`details.status`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `DOMAIN_CLAIM_NOT_VERIFIED` | `DOMAIN_CLAIM_NOT_VERIFIED`: the TXT record is not published yet (`details: { name, expected, found }`). Nothing changed. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | `RATE_LIMITED`: this claim was checked less than 10 seconds ago. Per-IP limit: more than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `SES_IDENTITY_DELETE_FAILED` | `SES_IDENTITY_DELETE_FAILED`: the email provider kept the old sending identity; nothing moved, verify again. |
+
+```ts
+const domainClaim = await mail.domains.claims.verify("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-domains-claims-claim-id-verify)
 
 ## domains.dnsRecords
 
@@ -5043,11 +5141,17 @@ const webhookEventDetail = await mail.webhooks.events.retrieve("3f0c1a2b-4c5d-4e
 | `DATE_WINDOW_TOO_WIDE` | The date window is longer than the message log retention. |
 | `DKIM_KEY_MISSING` | The domain has no DKIM key yet. |
 | `DNS_CONFLICTS` | Some records cannot be written without breaking existing ones; nothing was changed. |
+| `DOMAIN_ALREADY_REGISTERED` | Another domain row holds this fqdn. `details.claimable` is true when another workspace holds it: claim it with `POST /domains/claims`. |
+| `DOMAIN_CLAIM_EXISTS` | This workspace already has an open claim for the domain (`details.id`). |
+| `DOMAIN_CLAIM_NOT_FOUND` | No such domain claim in this workspace. |
+| `DOMAIN_CLAIM_NOT_PENDING` | The claim is verified, expired or canceled (`details.status`); open a new one. |
+| `DOMAIN_CLAIM_NOT_VERIFIED` | The claim TXT record was not found (`details: { name, expected, found }`). |
 | `DOMAIN_CONNECT_DISABLED` | Domain Connect is turned off. |
 | `DOMAIN_CONNECT_MAIL_FROM_LABEL` | Domain Connect cannot apply a custom MAIL FROM label. |
 | `DOMAIN_CONNECT_NOT_SENDING` | Domain Connect needs a sending domain. |
 | `DOMAIN_CONNECT_UNAVAILABLE` | The DNS provider does not support Domain Connect for this domain. |
 | `DOMAIN_HAS_MAILBOXES` | The domain still has active mailboxes (`details.mailboxes`). |
+| `DOMAIN_NOT_CLAIMABLE` | No other workspace holds the domain (`details.reason`: `not_registered` or `already_yours`). |
 | `DOMAIN_NOT_FOUND` | Domain not found in this workspace. |
 | `EMAIL_CONTENT_CONFLICT` | Send either `html`/`text` or a `template`, not both, and at least one of them. |
 | `EMAIL_NOT_FOUND` | Email not found in this workspace. |

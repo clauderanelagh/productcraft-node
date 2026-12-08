@@ -78,6 +78,27 @@ const job = await trawl.jobs.create({
 
 [HTTP reference](https://productcraft.co/docs/trawl/api-reference#post-v1-workspaces-workspace-id-jobs)
 
+### `trawl.jobs.delete(id, options?)`
+
+`DELETE /v1/workspaces/{workspace_id}/jobs/{id}` → `void`
+
+Delete a trawl job and its results.
+
+Deletes a finished job (`succeeded`, `failed` or `cancelled`) straight away: its description, JSON Schema, seed URLs, `result` and `error`, and the `job.succeeded` / `job.failed` webhook events that carried the result, with their delivery log. Only the step count already charged for the job stays in usage. A `queued` or `running` job answers 409 `JOB_NOT_FINISHED`: cancel it first. Deleting again answers 404.
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `trawl.delete`, or workspace has not enabled the `trawl` service. |
+| 404 | `NotFoundError` | `NOT_FOUND` | Job not found in this workspace (or already deleted). |
+| 409 | `ConflictError` | `CONFLICT`, `JOB_NOT_FINISHED` | `JOB_NOT_FINISHED`: the job is still queued or running. Cancel it, then delete it. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+await trawl.jobs.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/trawl/api-reference#delete-v1-workspaces-workspace-id-jobs-id)
+
 ### `trawl.jobs.list(params?, options?)`
 
 `GET /v1/workspaces/{workspace_id}/jobs` → `PagePromise<Trawl.Job>`
@@ -487,5 +508,6 @@ const webhookEventDetail = await trawl.webhooks.events.retrieve("evt_3f0c3c1e-8a
 | `WEBHOOK_EVENT_NOT_FOUND` | No webhook event with this id in this workspace. |
 | `WEBHOOK_EVENT_TYPE_UNKNOWN` | The event type is not one this product sends. |
 | `TOO_MANY_ACTIVE_JOBS` | The workspace has the maximum number of active jobs; wait or cancel some. |
+| `JOB_NOT_FINISHED` | The job is still queued or running; cancel it before deleting it. |
 | `USAGE_LIMIT_REACHED` | The workspace used its plan's monthly Trawl steps; new jobs start again when the allowance resets or when the plan is upgraded. |
 | `TRAWL_CREDITS_EXHAUSTED` | Deprecated, no longer returned. Trawl's limit is the plan's monthly agent steps (`USAGE_LIMIT_REACHED`). |

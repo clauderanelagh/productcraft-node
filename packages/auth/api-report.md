@@ -59,6 +59,8 @@ export class AppScope extends APIResource {
     get auditSink(): AppAuditSinkResource;
     // (undocumented)
     get authConfig(): AppAuthConfigResource;
+    // (undocumented)
+    get branding(): AppBrandingResource;
     clone(params: CloneParams, options?: RequestOptions): APIPromise<WithLastResponse<CloneApp>>;
     // (undocumented)
     get credentials(): AppCredentialsResource;
@@ -293,227 +295,229 @@ namespace Auth {
         values: readonly ["update", "skip", "error"];
     };
     // (undocumented)
-    type AppCreateParams = __AppCreateParams;
+    type AppBranding = __AppBranding;
     const // (undocumented)
     ImportUnsupportedHash: {
         values: readonly ["error", "drop"];
     };
     // (undocumented)
-    type AppEnvironment = __AppEnvironment;
+    type AppCreateParams = __AppCreateParams;
     const // (undocumented)
     IntrospectedTokenType: {
         values: readonly ["m2m", "end_user"];
     };
     // (undocumented)
-    type AppList = __AppList;
+    type AppEnvironment = __AppEnvironment;
     const // (undocumented)
     JwkUse: {
         values: readonly ["sig"];
     };
     // (undocumented)
-    type AppListParams = __AppListParams;
+    type AppList = __AppList;
     const // (undocumented)
     MfaPolicy: {
         values: readonly ["optional", "required"];
     };
     // (undocumented)
-    type ApplyConflict = __ApplyConflict;
+    type AppListParams = __AppListParams;
     const // (undocumented)
     OAuthLinkPolicy: {
         values: readonly ["auto", "confirm", "reject"];
     };
     // (undocumented)
-    type ApplyCounts = __ApplyCounts;
+    type ApplyConflict = __ApplyConflict;
     const // (undocumented)
     PasswordBreachCheck: {
         values: readonly ["off", "warn", "block"];
     };
     // (undocumented)
-    type ApplyPlanAction = __ApplyPlanAction;
+    type ApplyCounts = __ApplyCounts;
     const // (undocumented)
     PasswordlessDelivery: {
         values: readonly ["code", "link", "code_and_link"];
     };
     // (undocumented)
-    type ApplyPlanItem = __ApplyPlanItem;
+    type ApplyPlanAction = __ApplyPlanAction;
     const // (undocumented)
     ProviderBlockedReason: {
         values: readonly ["no_redirect_origins", "missing_credentials", "credentials_rejected", "discovery_failed"];
     };
     // (undocumented)
-    type ApplyPlanResult = __ApplyPlanResult;
+    type ApplyPlanItem = __ApplyPlanItem;
     const // (undocumented)
     ProviderCheckResult: {
         values: readonly ["credentials_valid", "credentials_rejected", "inconclusive"];
     };
     // (undocumented)
-    type AppMemberList = __AppMemberList;
+    type ApplyPlanResult = __ApplyPlanResult;
     const // (undocumented)
     ProviderStatus: {
         values: readonly ["ready", "blocked", "disabled", "not_configured"];
     };
     // (undocumented)
-    type AppMembership = __AppMembership;
+    type AppMemberList = __AppMemberList;
     const // (undocumented)
     SenderDomainStatus: {
         values: readonly ["not_started", "pending", "partially_verified", "verified", "temporary_failure", "failed", "disabled", "deleted", "not_found"];
     };
     // (undocumented)
-    type AppMemberSummary = __AppMemberSummary;
+    type AppMembership = __AppMembership;
     const // (undocumented)
     SenderSource: {
         values: readonly ["workspace", "custom"];
     };
     // (undocumented)
-    type AppNotificationSettings = __AppNotificationSettings;
+    type AppMemberSummary = __AppMemberSummary;
     const // (undocumented)
     SetupRowState: {
         values: readonly ["pass", "attention", "not_set", "blocked"];
     };
     // (undocumented)
-    type AppPermissionCatalogEntry = __AppPermissionCatalogEntry;
+    type AppNotificationSettings = __AppNotificationSettings;
     const // (undocumented)
     SignInResult: {
         values: readonly ["session", "mfa_required", "mfa_enrollment_required"];
     };
     // (undocumented)
-    type AppScopedPermissionCreateParams = __AppScopedPermissionCreateParams;
+    type AppPermissionCatalogEntry = __AppPermissionCatalogEntry;
     const // (undocumented)
     SignInTestEmailNoticeCode: {
         values: readonly ["emails_off", "email_sender_missing", "email_sender_not_ready", "email_test_sender_members_only", "email_template_missing", "email_workspace_missing", "email_unavailable", "email_send_failed", "email_recipient_limited"];
     };
     // (undocumented)
-    type AppScopedPermissionListResponse = __AppScopedPermissionListResponse;
+    type AppScopedPermissionCreateParams = __AppScopedPermissionCreateParams;
     const // (undocumented)
     SignInTestMethod: {
         values: readonly ["oauth", "password", "otp"];
     };
     // (undocumented)
-    type AppScopedRoleCreateParams = __AppScopedRoleCreateParams;
+    type AppScopedPermissionListResponse = __AppScopedPermissionListResponse;
     const // (undocumented)
     SignInTestOutcome: {
         values: readonly ["would_sign_in_existing", "would_create"];
     };
     // (undocumented)
-    type AppScopedRoleListParams = __AppScopedRoleListParams;
+    type AppScopedRoleCreateParams = __AppScopedRoleCreateParams;
     const // (undocumented)
     SignInTestState: {
         values: readonly ["pending", "succeeded", "failed"];
     };
     // (undocumented)
-    type AppScopedRoleUpdateParams = __AppScopedRoleUpdateParams;
+    type AppScopedRoleListParams = __AppScopedRoleListParams;
     const // (undocumented)
     StatsGranularity: {
         values: readonly ["day"];
     };
     // (undocumented)
-    type AppScopedRoleUpdatePermissionsParams = __AppScopedRoleUpdatePermissionsParams;
+    type AppScopedRoleUpdateParams = __AppScopedRoleUpdateParams;
     const // (undocumented)
     StatsWindow: {
         values: readonly ["1d", "7d", "30d"];
     };
     // (undocumented)
-    type AppScopedRoleUpdatePermissionsResponse = __AppScopedRoleUpdatePermissionsResponse;
+    type AppScopedRoleUpdatePermissionsParams = __AppScopedRoleUpdatePermissionsParams;
     const // (undocumented)
     TenantApiKeyAdminState: {
         values: readonly ["active", "expired", "revoked", "orphaned"];
     };
     // (undocumented)
-    type AppScopedTenantApiKeyConfigUpdateParams = __AppScopedTenantApiKeyConfigUpdateParams;
+    type AppScopedRoleUpdatePermissionsResponse = __AppScopedRoleUpdatePermissionsResponse;
     const // (undocumented)
     TenantApiKeyEffectiveStatus: {
         values: readonly ["active", "expired", "revoked", "orphaned", "suspended"];
     };
     // (undocumented)
-    type AppScopedTenantApiKeyListParams = __AppScopedTenantApiKeyListParams;
+    type AppScopedTenantApiKeyConfigUpdateParams = __AppScopedTenantApiKeyConfigUpdateParams;
     const // (undocumented)
     TenantApiKeyEnv: {
         values: readonly ["live", "test"];
     };
     // (undocumented)
-    type AppScopedTenantCreateParams = __AppScopedTenantCreateParams;
+    type AppScopedTenantApiKeyListParams = __AppScopedTenantApiKeyListParams;
     const // (undocumented)
     TenantApiKeyManagementLane: {
         values: readonly ["direct", "app_proxy_only"];
     };
     // (undocumented)
-    type AppScopedTenantInviteCreateParams = __AppScopedTenantInviteCreateParams;
+    type AppScopedTenantCreateParams = __AppScopedTenantCreateParams;
     const // (undocumented)
     TenantApiKeyRevokeReason: {
         values: readonly ["manual", "rotated", "member_removed", "tenant_deleted"];
     };
     // (undocumented)
-    type AppScopedTenantInviteListParams = __AppScopedTenantInviteListParams;
+    type AppScopedTenantInviteCreateParams = __AppScopedTenantInviteCreateParams;
     const // (undocumented)
     TenantApiKeyState: {
         values: readonly ["active", "expired", "revoked"];
     };
     // (undocumented)
-    type AppScopedTenantListParams = __AppScopedTenantListParams;
+    type AppScopedTenantInviteListParams = __AppScopedTenantInviteListParams;
     const // (undocumented)
     TenantInviteStatus: {
         values: readonly ["pending", "revoked", "expired", "used"];
     };
     // (undocumented)
-    type AppScopedTenantMemberCreateParams = __AppScopedTenantMemberCreateParams;
+    type AppScopedTenantListParams = __AppScopedTenantListParams;
     const // (undocumented)
     TenantStatus: {
         values: readonly ["active", "suspended", "archived"];
     };
     // (undocumented)
-    type AppScopedTenantMemberListParams = __AppScopedTenantMemberListParams;
+    type AppScopedTenantMemberCreateParams = __AppScopedTenantMemberCreateParams;
     const // (undocumented)
     TokenType: {
         values: readonly ["Bearer"];
     };
     // (undocumented)
-    type AppScopedTenantMemberUpdateParams = __AppScopedTenantMemberUpdateParams;
+    type AppScopedTenantMemberListParams = __AppScopedTenantMemberListParams;
     const // (undocumented)
     UserCreatedVia: {
         values: readonly ["admin", "invite", "tenant_invite"];
     };
     // (undocumented)
-    type AppScopedTenantUpdateParams = __AppScopedTenantUpdateParams;
+    type AppScopedTenantMemberUpdateParams = __AppScopedTenantMemberUpdateParams;
     const // (undocumented)
     UserDeletedReason: {
         values: readonly ["unverified_expired"];
     };
     // (undocumented)
-    type AppSlugChangedEvent = __AppSlugChangedEvent;
+    type AppScopedTenantUpdateParams = __AppScopedTenantUpdateParams;
     const // (undocumented)
     UserDeletedVia: {
         values: readonly ["platform", "platform_bulk", "consumer_admin", "self"];
     };
     // (undocumented)
-    type AppSlugChangedEventData = __AppSlugChangedEventData;
+    type AppSlugChangedEvent = __AppSlugChangedEvent;
     const // (undocumented)
     WebhookAttemptTrigger: {
         values: readonly ["automatic", "replay", "test"];
     };
     // (undocumented)
-    type AppStatus = __AppStatus;
+    type AppSlugChangedEventData = __AppSlugChangedEventData;
     const // (undocumented)
     WebhookEndpointDisabledReason: {
         values: readonly ["manual", "failing"];
     };
     // (undocumented)
-    type AppUpdateParams = __AppUpdateParams;
+    type AppStatus = __AppStatus;
     const // (undocumented)
     WebhookEndpointStatus: {
         values: readonly ["enabled", "disabled", "auto_disabled"];
     };
     // (undocumented)
-    type AuditLogEntry = __AuditLogEntry;
+    type AppUpdateParams = __AppUpdateParams;
     const // (undocumented)
     WebhookEventStatus: {
         values: readonly ["pending", "delivered", "failed", "not_sent"];
     };
     // (undocumented)
-    type AuditLogExportParams = __AuditLogExportParams;
+    type AuditLogEntry = __AuditLogEntry;
     const // (undocumented)
     WebhookEventType: {
         values: readonly ["user.signup", "user.signin", "user.suspended", "user.deactivated", "user.reinstated", "user.role_changed", "user.deleted", "user.contact_verified", "user.email_verified", "user.password_reset.requested", "user.password_reset.completed", "user.mfa.factor_enrolled", "user.mfa.factor_disabled", "user.mfa.recovery_code_used", "user.mfa.step_up_succeeded", "user.mfa.step_up_locked", "user.mfa.enrollment_required", "user.mfa.reenrollment_required", "tenant.created", "tenant.updated", "tenant.deleted", "tenant.member.added", "tenant.member.removed", "tenant.member.role_changed", "tenant.invite.created", "tenant.invite.accepted", "tenant.invite.revoked", "app.slug_changed"];
     };
+    // (undocumented)
+    type AuditLogExportParams = __AuditLogExportParams;
     // (undocumented)
     type AuditLogList = __AuditLogList;
     // (undocumented)
@@ -568,6 +572,8 @@ namespace Auth {
     type BotProtection = __BotProtection;
     // (undocumented)
     type BotProtectionProvider = __BotProtectionProvider;
+    // (undocumented)
+    type BrandingUpdateParams = __BrandingUpdateParams;
     // (undocumented)
     type BulkAffectedUsers = __BulkAffectedUsers;
     // (undocumented)
@@ -1387,11 +1393,11 @@ export interface AuthClaims extends JWTPayload {
 export { AuthenticationError }
 
 // @public
-export type AuthErrorCode = "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "ACTIONS_NOT_GRANTABLE" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "ACCOUNT_EXISTS" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_SUSPENDED" | "AGENT_ACCESS_DISABLED" | "AGENT_ACCESS_INVALID_CONFIG" | "AGENT_AUTHORIZATION_DECIDED" | "AGENT_AUTHORIZATION_NOT_FOUND" | "AGENT_AUTHORIZATION_INVALID" | "AGENT_GRANT_NOT_FOUND" | "APEX_NOT_SUPPORTED" | "APP_ARCHIVED" | "APP_HAS_NO_WORKSPACE" | "APP_NOT_FOUND" | "APP_SUSPENDED" | "AUTH_SETTINGS_IN_METADATA" | "AVATAR_INVALID_TYPE" | "AVATAR_MAGIC_MISMATCH" | "AVATAR_NOT_FOUND" | "AVATAR_TOO_LARGE" | "BOT_PROTECTION_FAILED" | "BOT_PROTECTION_REQUIRED" | "BOT_PROTECTION_UNAVAILABLE" | "CUSTOM_DOMAIN_EXISTS" | "CUSTOM_DOMAIN_NOT_ACTIVE" | "CUSTOM_DOMAIN_NOT_FOUND" | "CUSTOM_DOMAIN_OAUTH_ONLY" | "DNS_CONFLICTS" | "EMAIL_SENDER_NOT_VERIFIED" | "ENVOI_APP_NOT_BOUND_TO_WORKSPACE" | "ENVOI_NOT_ENABLED" | "ENVOI_NOT_WIRED" | "ENVOI_SENDER_NOT_CONFIGURED" | "ENVOI_SENDER_NOT_READY" | "ENVOI_TEST_SENDER_MEMBERS_ONLY" | "ENVOI_TEMPLATE_NOT_CONFIGURED" | "FEATURE_NOT_ENABLED" | "HOSTNAME_RESERVED" | "HOSTNAME_TAKEN" | "INSUFFICIENT_PERMISSIONS" | "INVALID_CLIENT_IP" | "INVALID_HOSTNAME" | "INVALID_PROVIDER" | "INVALID_ZONE" | "MAIL_UNREACHABLE" | "MICROSOFT_TENANT_NOT_FOUND" | "OIDC_DISCOVERY_FAILED" | "PAK_WORKSPACE_MISMATCH" | "PASSWORD_BREACHED" | "PASSWORD_TOO_COMMON" | "PASSWORDLESS_CODE_INVALID" | "PASSWORDLESS_DISABLED" | "PASSWORDLESS_LINK_OTHER_BROWSER" | "PASSWORDLESS_RATE_LIMITED" | "PASSWORDLESS_RETURN_TO_NOT_ALLOWED" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "RECIPIENT_RATE_LIMITED" | "ROLE_IN_USE" | "SENDER_ADDRESS_REQUIRED" | "SESSION_EXPIRED" | "SIGNUP_DOMAIN_RATE_LIMITED" | "SIGN_IN_TEST_INVALID" | "SLUG_TAKEN" | "SLUG_UUID_SHAPED" | "STEP_UP_REQUIRED" | "TENANT_API_KEYS_APP_PROXY_ONLY" | "TENANT_API_KEYS_FORBIDDEN" | "TENANT_API_KEYS_NOT_ENABLED" | "TENANT_API_KEYS_NO_SCOPES" | "TENANT_API_KEYS_SCOPE_INVALID" | "TENANT_API_KEYS_SUSPENDED" | "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE" | "TENANT_API_KEYS_UNKNOWN_ROLE" | "TENANT_API_KEY_EXPIRY_INVALID" | "TENANT_API_KEY_LIMIT" | "TENANT_API_KEY_NOT_ACTIVE" | "TENANT_API_KEY_NOT_FOUND" | "TENANT_API_KEY_SCOPE_ABOVE_CEILING" | "TENANT_API_KEY_SCOPE_NOT_GRANTABLE" | "TENANT_CONTEXT_REQUIRED" | "TENANT_MEMBERSHIP_REQUIRED" | "TENANT_NOT_ACTIVE" | "TEST_MODE_PRODUCTION_APP" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "TOKEN_REVOKED" | "USERNAME_TAKEN" | "account_exists_with_different_provider" | "idempotency_secret_not_replayable" | "link_required" | "step_up_required" | (string & {});
+export type AuthErrorCode = "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "ACTIONS_NOT_GRANTABLE" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "ACCOUNT_EXISTS" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_SUSPENDED" | "AGENT_ACCESS_DISABLED" | "AGENT_ACCESS_INVALID_CONFIG" | "AGENT_AUTHORIZATION_DECIDED" | "AGENT_AUTHORIZATION_NOT_FOUND" | "AGENT_AUTHORIZATION_INVALID" | "AGENT_GRANT_NOT_FOUND" | "APEX_NOT_SUPPORTED" | "APP_ARCHIVED" | "APP_HAS_NO_WORKSPACE" | "APP_NOT_FOUND" | "APP_SUSPENDED" | "AUTH_SETTINGS_IN_METADATA" | "AVATAR_INVALID_TYPE" | "AVATAR_MAGIC_MISMATCH" | "AVATAR_NOT_FOUND" | "AVATAR_TOO_LARGE" | "BOT_PROTECTION_FAILED" | "BOT_PROTECTION_REQUIRED" | "BOT_PROTECTION_UNAVAILABLE" | "CUSTOM_DOMAIN_EXISTS" | "CUSTOM_DOMAIN_NOT_ACTIVE" | "CUSTOM_DOMAIN_NOT_FOUND" | "CUSTOM_DOMAIN_OAUTH_ONLY" | "DNS_CONFLICTS" | "EMAIL_SENDER_NOT_VERIFIED" | "ENVOI_APP_NOT_BOUND_TO_WORKSPACE" | "ENVOI_NOT_ENABLED" | "ENVOI_NOT_WIRED" | "ENVOI_SENDER_NOT_CONFIGURED" | "ENVOI_SENDER_NOT_READY" | "ENVOI_TEST_SENDER_MEMBERS_ONLY" | "ENVOI_TEMPLATE_NOT_CONFIGURED" | "FEATURE_NOT_ENABLED" | "HOSTNAME_RESERVED" | "HOSTNAME_TAKEN" | "INSUFFICIENT_PERMISSIONS" | "INVALID_CLIENT_IP" | "INVALID_HOSTNAME" | "INVALID_PROVIDER" | "INVALID_ZONE" | "MAIL_UNREACHABLE" | "MICROSOFT_TENANT_NOT_FOUND" | "OIDC_DISCOVERY_FAILED" | "PAK_WORKSPACE_MISMATCH" | "PASSWORD_BREACHED" | "PASSWORD_TOO_COMMON" | "PASSWORDLESS_CODE_INVALID" | "PASSWORDLESS_DISABLED" | "PASSWORDLESS_LINK_OTHER_BROWSER" | "PASSWORDLESS_RATE_LIMITED" | "PASSWORDLESS_RETURN_TO_NOT_ALLOWED" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "RECIPIENT_RATE_LIMITED" | "ROLE_IN_USE" | "SENDER_ADDRESS_REQUIRED" | "SESSION_EXPIRED" | "USAGE_LIMIT_REACHED" | "SIGNUP_DOMAIN_RATE_LIMITED" | "SIGN_IN_TEST_INVALID" | "SLUG_TAKEN" | "SLUG_UUID_SHAPED" | "STEP_UP_REQUIRED" | "TENANT_API_KEYS_APP_PROXY_ONLY" | "TENANT_API_KEYS_FORBIDDEN" | "TENANT_API_KEYS_NOT_ENABLED" | "TENANT_API_KEYS_NO_SCOPES" | "TENANT_API_KEYS_SCOPE_INVALID" | "TENANT_API_KEYS_SUSPENDED" | "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE" | "TENANT_API_KEYS_UNKNOWN_ROLE" | "TENANT_API_KEY_EXPIRY_INVALID" | "TENANT_API_KEY_LIMIT" | "TENANT_API_KEY_NOT_ACTIVE" | "TENANT_API_KEY_NOT_FOUND" | "TENANT_API_KEY_SCOPE_ABOVE_CEILING" | "TENANT_API_KEY_SCOPE_NOT_GRANTABLE" | "TENANT_CONTEXT_REQUIRED" | "TENANT_MEMBERSHIP_REQUIRED" | "TENANT_NOT_ACTIVE" | "TEST_MODE_PRODUCTION_APP" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "TOKEN_REVOKED" | "USERNAME_TAKEN" | "account_exists_with_different_provider" | "idempotency_secret_not_replayable" | "link_required" | "step_up_required" | (string & {});
 
 // @public (undocumented)
 export const AuthErrorCode: {
-    values: readonly ["BAD_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "PAYMENT_REQUIRED", "FORBIDDEN", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "REQUEST_TIMEOUT", "CONFLICT", "GONE", "PRECONDITION_FAILED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "UNPROCESSABLE_ENTITY", "PRECONDITION_REQUIRED", "RATE_LIMITED", "INTERNAL_SERVER_ERROR", "NOT_IMPLEMENTED", "BAD_GATEWAY", "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT", "SERVICE_NOT_ENABLED", "INVALID_CREDENTIALS", "SESSION_REVOKED", "MCP_NOT_PERMITTED", "MCP_WORKSPACE_MISMATCH", "PAK_NOT_PERMITTED", "ACTIONS_NOT_GRANTABLE", "IDEMPOTENCY_KEY_REUSE", "IDEMPOTENCY_KEY_REQUIRED", "IDEMPOTENCY_IN_PROGRESS", "INVALID_CURSOR", "INVALID_FORMAT", "INVALID_IDENTIFIER", "REFERENCE_NOT_FOUND", "RESOURCE_IN_USE", "WEBHOOK_ENDPOINT_LIMIT", "WEBHOOK_ENDPOINT_NOT_FOUND", "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED", "WEBHOOK_EVENT_NOT_FOUND", "WEBHOOK_EVENT_TYPE_UNKNOWN", "ACCOUNT_EXISTS", "ACCOUNT_NOT_FOUND", "ACCOUNT_SUSPENDED", "AGENT_ACCESS_DISABLED", "AGENT_ACCESS_INVALID_CONFIG", "AGENT_AUTHORIZATION_DECIDED", "AGENT_AUTHORIZATION_NOT_FOUND", "AGENT_AUTHORIZATION_INVALID", "AGENT_GRANT_NOT_FOUND", "APEX_NOT_SUPPORTED", "APP_ARCHIVED", "APP_HAS_NO_WORKSPACE", "APP_NOT_FOUND", "APP_SUSPENDED", "AUTH_SETTINGS_IN_METADATA", "AVATAR_INVALID_TYPE", "AVATAR_MAGIC_MISMATCH", "AVATAR_NOT_FOUND", "AVATAR_TOO_LARGE", "BOT_PROTECTION_FAILED", "BOT_PROTECTION_REQUIRED", "BOT_PROTECTION_UNAVAILABLE", "CUSTOM_DOMAIN_EXISTS", "CUSTOM_DOMAIN_NOT_ACTIVE", "CUSTOM_DOMAIN_NOT_FOUND", "CUSTOM_DOMAIN_OAUTH_ONLY", "DNS_CONFLICTS", "EMAIL_SENDER_NOT_VERIFIED", "ENVOI_APP_NOT_BOUND_TO_WORKSPACE", "ENVOI_NOT_ENABLED", "ENVOI_NOT_WIRED", "ENVOI_SENDER_NOT_CONFIGURED", "ENVOI_SENDER_NOT_READY", "ENVOI_TEST_SENDER_MEMBERS_ONLY", "ENVOI_TEMPLATE_NOT_CONFIGURED", "FEATURE_NOT_ENABLED", "HOSTNAME_RESERVED", "HOSTNAME_TAKEN", "INSUFFICIENT_PERMISSIONS", "INVALID_CLIENT_IP", "INVALID_HOSTNAME", "INVALID_PROVIDER", "INVALID_ZONE", "MAIL_UNREACHABLE", "MICROSOFT_TENANT_NOT_FOUND", "OIDC_DISCOVERY_FAILED", "PAK_WORKSPACE_MISMATCH", "PASSWORD_BREACHED", "PASSWORD_TOO_COMMON", "PASSWORDLESS_CODE_INVALID", "PASSWORDLESS_DISABLED", "PASSWORDLESS_LINK_OTHER_BROWSER", "PASSWORDLESS_RATE_LIMITED", "PASSWORDLESS_RETURN_TO_NOT_ALLOWED", "PROVIDER_ERROR", "PROVIDER_PERMISSION_DENIED", "PROVIDER_TOKEN_REJECTED", "PROVIDER_UNAVAILABLE", "PROVIDER_ZONE_NOT_FOUND", "RECIPIENT_RATE_LIMITED", "ROLE_IN_USE", "SENDER_ADDRESS_REQUIRED", "SESSION_EXPIRED", "SIGNUP_DOMAIN_RATE_LIMITED", "SIGN_IN_TEST_INVALID", "SLUG_TAKEN", "SLUG_UUID_SHAPED", "STEP_UP_REQUIRED", "TENANT_API_KEYS_APP_PROXY_ONLY", "TENANT_API_KEYS_FORBIDDEN", "TENANT_API_KEYS_NOT_ENABLED", "TENANT_API_KEYS_NO_SCOPES", "TENANT_API_KEYS_SCOPE_INVALID", "TENANT_API_KEYS_SUSPENDED", "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE", "TENANT_API_KEYS_UNKNOWN_ROLE", "TENANT_API_KEY_EXPIRY_INVALID", "TENANT_API_KEY_LIMIT", "TENANT_API_KEY_NOT_ACTIVE", "TENANT_API_KEY_NOT_FOUND", "TENANT_API_KEY_SCOPE_ABOVE_CEILING", "TENANT_API_KEY_SCOPE_NOT_GRANTABLE", "TENANT_CONTEXT_REQUIRED", "TENANT_MEMBERSHIP_REQUIRED", "TENANT_NOT_ACTIVE", "TEST_MODE_PRODUCTION_APP", "TOKEN_EXPIRED", "TOKEN_INVALID", "TOKEN_REVOKED", "USERNAME_TAKEN", "account_exists_with_different_provider", "idempotency_secret_not_replayable", "link_required", "step_up_required"];
+    values: readonly ["BAD_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "PAYMENT_REQUIRED", "FORBIDDEN", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "REQUEST_TIMEOUT", "CONFLICT", "GONE", "PRECONDITION_FAILED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "UNPROCESSABLE_ENTITY", "PRECONDITION_REQUIRED", "RATE_LIMITED", "INTERNAL_SERVER_ERROR", "NOT_IMPLEMENTED", "BAD_GATEWAY", "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT", "SERVICE_NOT_ENABLED", "INVALID_CREDENTIALS", "SESSION_REVOKED", "MCP_NOT_PERMITTED", "MCP_WORKSPACE_MISMATCH", "PAK_NOT_PERMITTED", "ACTIONS_NOT_GRANTABLE", "IDEMPOTENCY_KEY_REUSE", "IDEMPOTENCY_KEY_REQUIRED", "IDEMPOTENCY_IN_PROGRESS", "INVALID_CURSOR", "INVALID_FORMAT", "INVALID_IDENTIFIER", "REFERENCE_NOT_FOUND", "RESOURCE_IN_USE", "WEBHOOK_ENDPOINT_LIMIT", "WEBHOOK_ENDPOINT_NOT_FOUND", "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED", "WEBHOOK_EVENT_NOT_FOUND", "WEBHOOK_EVENT_TYPE_UNKNOWN", "ACCOUNT_EXISTS", "ACCOUNT_NOT_FOUND", "ACCOUNT_SUSPENDED", "AGENT_ACCESS_DISABLED", "AGENT_ACCESS_INVALID_CONFIG", "AGENT_AUTHORIZATION_DECIDED", "AGENT_AUTHORIZATION_NOT_FOUND", "AGENT_AUTHORIZATION_INVALID", "AGENT_GRANT_NOT_FOUND", "APEX_NOT_SUPPORTED", "APP_ARCHIVED", "APP_HAS_NO_WORKSPACE", "APP_NOT_FOUND", "APP_SUSPENDED", "AUTH_SETTINGS_IN_METADATA", "AVATAR_INVALID_TYPE", "AVATAR_MAGIC_MISMATCH", "AVATAR_NOT_FOUND", "AVATAR_TOO_LARGE", "BOT_PROTECTION_FAILED", "BOT_PROTECTION_REQUIRED", "BOT_PROTECTION_UNAVAILABLE", "CUSTOM_DOMAIN_EXISTS", "CUSTOM_DOMAIN_NOT_ACTIVE", "CUSTOM_DOMAIN_NOT_FOUND", "CUSTOM_DOMAIN_OAUTH_ONLY", "DNS_CONFLICTS", "EMAIL_SENDER_NOT_VERIFIED", "ENVOI_APP_NOT_BOUND_TO_WORKSPACE", "ENVOI_NOT_ENABLED", "ENVOI_NOT_WIRED", "ENVOI_SENDER_NOT_CONFIGURED", "ENVOI_SENDER_NOT_READY", "ENVOI_TEST_SENDER_MEMBERS_ONLY", "ENVOI_TEMPLATE_NOT_CONFIGURED", "FEATURE_NOT_ENABLED", "HOSTNAME_RESERVED", "HOSTNAME_TAKEN", "INSUFFICIENT_PERMISSIONS", "INVALID_CLIENT_IP", "INVALID_HOSTNAME", "INVALID_PROVIDER", "INVALID_ZONE", "MAIL_UNREACHABLE", "MICROSOFT_TENANT_NOT_FOUND", "OIDC_DISCOVERY_FAILED", "PAK_WORKSPACE_MISMATCH", "PASSWORD_BREACHED", "PASSWORD_TOO_COMMON", "PASSWORDLESS_CODE_INVALID", "PASSWORDLESS_DISABLED", "PASSWORDLESS_LINK_OTHER_BROWSER", "PASSWORDLESS_RATE_LIMITED", "PASSWORDLESS_RETURN_TO_NOT_ALLOWED", "PROVIDER_ERROR", "PROVIDER_PERMISSION_DENIED", "PROVIDER_TOKEN_REJECTED", "PROVIDER_UNAVAILABLE", "PROVIDER_ZONE_NOT_FOUND", "RECIPIENT_RATE_LIMITED", "ROLE_IN_USE", "SENDER_ADDRESS_REQUIRED", "SESSION_EXPIRED", "USAGE_LIMIT_REACHED", "SIGNUP_DOMAIN_RATE_LIMITED", "SIGN_IN_TEST_INVALID", "SLUG_TAKEN", "SLUG_UUID_SHAPED", "STEP_UP_REQUIRED", "TENANT_API_KEYS_APP_PROXY_ONLY", "TENANT_API_KEYS_FORBIDDEN", "TENANT_API_KEYS_NOT_ENABLED", "TENANT_API_KEYS_NO_SCOPES", "TENANT_API_KEYS_SCOPE_INVALID", "TENANT_API_KEYS_SUSPENDED", "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE", "TENANT_API_KEYS_UNKNOWN_ROLE", "TENANT_API_KEY_EXPIRY_INVALID", "TENANT_API_KEY_LIMIT", "TENANT_API_KEY_NOT_ACTIVE", "TENANT_API_KEY_NOT_FOUND", "TENANT_API_KEY_SCOPE_ABOVE_CEILING", "TENANT_API_KEY_SCOPE_NOT_GRANTABLE", "TENANT_CONTEXT_REQUIRED", "TENANT_MEMBERSHIP_REQUIRED", "TENANT_NOT_ACTIVE", "TEST_MODE_PRODUCTION_APP", "TOKEN_EXPIRED", "TOKEN_INVALID", "TOKEN_REVOKED", "USERNAME_TAKEN", "account_exists_with_different_provider", "idempotency_secret_not_replayable", "link_required", "step_up_required"];
 };
 
 // @public @deprecated (undocumented)
@@ -1598,6 +1604,12 @@ export type components = {
         AppAgentGrantListDto: {
             data: components["schemas"]["AppAgentGrantDto"][];
             pagination: components["schemas"]["CursorPaginationDto"];
+        };
+        AppBrandingDto: {
+            accent: string | null;
+            logo_url: string | null;
+            privacy_url: string | null;
+            terms_url: string | null;
         };
         AppEnvironment: "production" | "staging" | "development";
         AppListResponseDto: {
@@ -1884,7 +1896,7 @@ export type components = {
             unverified_signups_per_domain_daily_limit: number | null;
             verification_email_daily_limit: number;
         };
-        AuthErrorCode: ("BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "ACTIONS_NOT_GRANTABLE" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "ACCOUNT_EXISTS" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_SUSPENDED" | "AGENT_ACCESS_DISABLED" | "AGENT_ACCESS_INVALID_CONFIG" | "AGENT_AUTHORIZATION_DECIDED" | "AGENT_AUTHORIZATION_NOT_FOUND" | "AGENT_AUTHORIZATION_INVALID" | "AGENT_GRANT_NOT_FOUND" | "APEX_NOT_SUPPORTED" | "APP_ARCHIVED" | "APP_HAS_NO_WORKSPACE" | "APP_NOT_FOUND" | "APP_SUSPENDED" | "AUTH_SETTINGS_IN_METADATA" | "AVATAR_INVALID_TYPE" | "AVATAR_MAGIC_MISMATCH" | "AVATAR_NOT_FOUND" | "AVATAR_TOO_LARGE" | "BOT_PROTECTION_FAILED" | "BOT_PROTECTION_REQUIRED" | "BOT_PROTECTION_UNAVAILABLE" | "CUSTOM_DOMAIN_EXISTS" | "CUSTOM_DOMAIN_NOT_ACTIVE" | "CUSTOM_DOMAIN_NOT_FOUND" | "CUSTOM_DOMAIN_OAUTH_ONLY" | "DNS_CONFLICTS" | "EMAIL_SENDER_NOT_VERIFIED" | "ENVOI_APP_NOT_BOUND_TO_WORKSPACE" | "ENVOI_NOT_ENABLED" | "ENVOI_NOT_WIRED" | "ENVOI_SENDER_NOT_CONFIGURED" | "ENVOI_SENDER_NOT_READY" | "ENVOI_TEST_SENDER_MEMBERS_ONLY" | "ENVOI_TEMPLATE_NOT_CONFIGURED" | "FEATURE_NOT_ENABLED" | "HOSTNAME_RESERVED" | "HOSTNAME_TAKEN" | "INSUFFICIENT_PERMISSIONS" | "INVALID_CLIENT_IP" | "INVALID_HOSTNAME" | "INVALID_PROVIDER" | "INVALID_ZONE" | "MAIL_UNREACHABLE" | "MICROSOFT_TENANT_NOT_FOUND" | "OIDC_DISCOVERY_FAILED" | "PAK_WORKSPACE_MISMATCH" | "PASSWORD_BREACHED" | "PASSWORD_TOO_COMMON" | "PASSWORDLESS_CODE_INVALID" | "PASSWORDLESS_DISABLED" | "PASSWORDLESS_LINK_OTHER_BROWSER" | "PASSWORDLESS_RATE_LIMITED" | "PASSWORDLESS_RETURN_TO_NOT_ALLOWED" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "RECIPIENT_RATE_LIMITED" | "ROLE_IN_USE" | "SENDER_ADDRESS_REQUIRED" | "SESSION_EXPIRED" | "SIGNUP_DOMAIN_RATE_LIMITED" | "SIGN_IN_TEST_INVALID" | "SLUG_TAKEN" | "SLUG_UUID_SHAPED" | "STEP_UP_REQUIRED" | "TENANT_API_KEYS_APP_PROXY_ONLY" | "TENANT_API_KEYS_FORBIDDEN" | "TENANT_API_KEYS_NOT_ENABLED" | "TENANT_API_KEYS_NO_SCOPES" | "TENANT_API_KEYS_SCOPE_INVALID" | "TENANT_API_KEYS_SUSPENDED" | "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE" | "TENANT_API_KEYS_UNKNOWN_ROLE" | "TENANT_API_KEY_EXPIRY_INVALID" | "TENANT_API_KEY_LIMIT" | "TENANT_API_KEY_NOT_ACTIVE" | "TENANT_API_KEY_NOT_FOUND" | "TENANT_API_KEY_SCOPE_ABOVE_CEILING" | "TENANT_API_KEY_SCOPE_NOT_GRANTABLE" | "TENANT_CONTEXT_REQUIRED" | "TENANT_MEMBERSHIP_REQUIRED" | "TENANT_NOT_ACTIVE" | "TEST_MODE_PRODUCTION_APP" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "TOKEN_REVOKED" | "USERNAME_TAKEN" | "account_exists_with_different_provider" | "idempotency_secret_not_replayable" | "link_required" | "step_up_required") | string;
+        AuthErrorCode: ("BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "ACTIONS_NOT_GRANTABLE" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "ACCOUNT_EXISTS" | "ACCOUNT_NOT_FOUND" | "ACCOUNT_SUSPENDED" | "AGENT_ACCESS_DISABLED" | "AGENT_ACCESS_INVALID_CONFIG" | "AGENT_AUTHORIZATION_DECIDED" | "AGENT_AUTHORIZATION_NOT_FOUND" | "AGENT_AUTHORIZATION_INVALID" | "AGENT_GRANT_NOT_FOUND" | "APEX_NOT_SUPPORTED" | "APP_ARCHIVED" | "APP_HAS_NO_WORKSPACE" | "APP_NOT_FOUND" | "APP_SUSPENDED" | "AUTH_SETTINGS_IN_METADATA" | "AVATAR_INVALID_TYPE" | "AVATAR_MAGIC_MISMATCH" | "AVATAR_NOT_FOUND" | "AVATAR_TOO_LARGE" | "BOT_PROTECTION_FAILED" | "BOT_PROTECTION_REQUIRED" | "BOT_PROTECTION_UNAVAILABLE" | "CUSTOM_DOMAIN_EXISTS" | "CUSTOM_DOMAIN_NOT_ACTIVE" | "CUSTOM_DOMAIN_NOT_FOUND" | "CUSTOM_DOMAIN_OAUTH_ONLY" | "DNS_CONFLICTS" | "EMAIL_SENDER_NOT_VERIFIED" | "ENVOI_APP_NOT_BOUND_TO_WORKSPACE" | "ENVOI_NOT_ENABLED" | "ENVOI_NOT_WIRED" | "ENVOI_SENDER_NOT_CONFIGURED" | "ENVOI_SENDER_NOT_READY" | "ENVOI_TEST_SENDER_MEMBERS_ONLY" | "ENVOI_TEMPLATE_NOT_CONFIGURED" | "FEATURE_NOT_ENABLED" | "HOSTNAME_RESERVED" | "HOSTNAME_TAKEN" | "INSUFFICIENT_PERMISSIONS" | "INVALID_CLIENT_IP" | "INVALID_HOSTNAME" | "INVALID_PROVIDER" | "INVALID_ZONE" | "MAIL_UNREACHABLE" | "MICROSOFT_TENANT_NOT_FOUND" | "OIDC_DISCOVERY_FAILED" | "PAK_WORKSPACE_MISMATCH" | "PASSWORD_BREACHED" | "PASSWORD_TOO_COMMON" | "PASSWORDLESS_CODE_INVALID" | "PASSWORDLESS_DISABLED" | "PASSWORDLESS_LINK_OTHER_BROWSER" | "PASSWORDLESS_RATE_LIMITED" | "PASSWORDLESS_RETURN_TO_NOT_ALLOWED" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "RECIPIENT_RATE_LIMITED" | "ROLE_IN_USE" | "SENDER_ADDRESS_REQUIRED" | "SESSION_EXPIRED" | "USAGE_LIMIT_REACHED" | "SIGNUP_DOMAIN_RATE_LIMITED" | "SIGN_IN_TEST_INVALID" | "SLUG_TAKEN" | "SLUG_UUID_SHAPED" | "STEP_UP_REQUIRED" | "TENANT_API_KEYS_APP_PROXY_ONLY" | "TENANT_API_KEYS_FORBIDDEN" | "TENANT_API_KEYS_NOT_ENABLED" | "TENANT_API_KEYS_NO_SCOPES" | "TENANT_API_KEYS_SCOPE_INVALID" | "TENANT_API_KEYS_SUSPENDED" | "TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE" | "TENANT_API_KEYS_UNKNOWN_ROLE" | "TENANT_API_KEY_EXPIRY_INVALID" | "TENANT_API_KEY_LIMIT" | "TENANT_API_KEY_NOT_ACTIVE" | "TENANT_API_KEY_NOT_FOUND" | "TENANT_API_KEY_SCOPE_ABOVE_CEILING" | "TENANT_API_KEY_SCOPE_NOT_GRANTABLE" | "TENANT_CONTEXT_REQUIRED" | "TENANT_MEMBERSHIP_REQUIRED" | "TENANT_NOT_ACTIVE" | "TEST_MODE_PRODUCTION_APP" | "TOKEN_EXPIRED" | "TOKEN_INVALID" | "TOKEN_REVOKED" | "USERNAME_TAKEN" | "account_exists_with_different_provider" | "idempotency_secret_not_replayable" | "link_required" | "step_up_required") | string;
         AuthStatsAppDto: {
             active_users_30d: number;
             app_id: string;
@@ -2097,11 +2109,15 @@ export type components = {
             site_key: string;
         };
         ConsumerEmailSignInConfigDto: {
+            accent: string | null;
             app_id: string;
             app_name: string;
             bot_protection: components["schemas"]["ConsumerEmailSignInBotProtectionDto"] | null;
             delivery: components["schemas"]["PasswordlessDelivery"] | null;
             enabled: boolean;
+            logo_url: string | null;
+            privacy_url: string | null;
+            terms_url: string | null;
             ttl_minutes: number | null;
         };
         ConsumerEmailSignInRedirectResponseDto: {
@@ -3647,6 +3663,12 @@ export type components = {
             deleted_last_30_days: number;
             ttl_days: number | null;
         };
+        UpdateAppBrandingDto: {
+            accent?: string | null;
+            logo_url?: string | null;
+            privacy_url?: string | null;
+            terms_url?: string | null;
+        };
         UpdateAppDto: {
             audit_retention_days?: number;
             display_name?: string;
@@ -4708,6 +4730,22 @@ export type paths = {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/apps/{app_id}/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppBrandingController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AppBrandingController_update"];
         trace?: never;
     };
     "/v1/apps/{app_id}/clone": {

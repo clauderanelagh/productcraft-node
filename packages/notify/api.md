@@ -697,6 +697,30 @@ const notificationType = await notify.notificationTypes.create({
 
 [HTTP reference](https://productcraft.co/docs/notify/api-reference#post-v1-workspaces-workspace-id-notification-types)
 
+### `notify.notificationTypes.delete(typeId, options?)`
+
+`DELETE /v1/workspaces/{workspace_id}/notification-types/{type_id}` → `void`
+
+Delete a notification type.
+
+Deletes an archived type with nothing in flight, with its templates, template versions and recipients' type preferences. Sent notifications keep their `type` key in the message log. Archive the type first; after its types are deleted, a category can be deleted too. Repeating the call answers 404 `NOTIFICATION_TYPE_NOT_FOUND` (the type is gone).
+
+- Credential: [`bearer`](#bearer)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 401 | `AuthenticationError` | `UNAUTHORIZED`, `RECIPIENT_TOKEN_INVALID` | Missing, expired, revoked or invalid bearer token (`UNAUTHORIZED`): send a workspace API key or a console session as `Authorization: Bearer <token>`. A recipient token is refused here with `RECIPIENT_TOKEN_INVALID`: it works only on the client API (`/v1/client/…`). |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `SERVICE_NOT_ENABLED` | The caller lacks the action, or the workspace has not enabled Notify (`SERVICE_NOT_ENABLED`). Also `FORBIDDEN` when the credential belongs to another workspace than the URL names, or the URL uses the workspace slug instead of its id (a UUID). |
+| 404 | `NotFoundError` | `NOT_FOUND`, `NOTIFICATION_TYPE_NOT_FOUND` | `NOTIFICATION_TYPE_NOT_FOUND`: no notification type with this id in this workspace. |
+| 409 | `ConflictError` | `CONFLICT`, `NOTIFICATION_TYPE_ACTIVE`, `NOTIFICATION_TYPE_IN_FLIGHT` | `NOTIFICATION_TYPE_ACTIVE`: the type is not archived; `NOTIFICATION_TYPE_IN_FLIGHT`: deliveries are pending, scheduled or retrying, a batch is open or an approval request is pending. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+await notify.notificationTypes.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/notify/api-reference#delete-v1-workspaces-workspace-id-notification-types-type-id)
+
 ### `notify.notificationTypes.list(params?, options?)`
 
 `GET /v1/workspaces/{workspace_id}/notification-types` → `PagePromise<Notify.NotificationType>`
@@ -960,7 +984,7 @@ const templateVersionList = await notify.notificationTypes.templates.versions("3
 
 Cancel a notification.
 
-Deliveries still pending, scheduled or retrying end `skipped: cancelled`, and recipients not planned yet are never notified. Delivered messages stay (retract inbox items with `…/retract`). Safe to repeat.
+Deliveries still pending, scheduled or retrying end `skipped: cancelled`, and recipients not planned yet are never notified. Delivered messages stay (retract inbox items with `…/retract`). A notification whose deliveries all finished is not cancelled: the call answers 409 `NOTIFICATION_NOT_CANCELLABLE` and the notification is unchanged, so its status keeps showing what was sent. Safe to repeat on a cancelled notification (200, unchanged).
 
 - Credential: [`bearer`](#bearer)
 
@@ -969,6 +993,7 @@ Deliveries still pending, scheduled or retrying end `skipped: cancelled`, and re
 | 401 | `AuthenticationError` | `UNAUTHORIZED`, `RECIPIENT_TOKEN_INVALID` | Missing, expired, revoked or invalid bearer token (`UNAUTHORIZED`): send a workspace API key or a console session as `Authorization: Bearer <token>`. A recipient token is refused here with `RECIPIENT_TOKEN_INVALID`: it works only on the client API (`/v1/client/…`). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `SERVICE_NOT_ENABLED` | The caller lacks the action, or the workspace has not enabled Notify (`SERVICE_NOT_ENABLED`). Also `FORBIDDEN` when the credential belongs to another workspace than the URL names, or the URL uses the workspace slug instead of its id (a UUID). |
 | 404 | `NotFoundError` | `NOT_FOUND`, `NOTIFICATION_NOT_FOUND` | `NOTIFICATION_NOT_FOUND`: no notification with this id in this workspace. |
+| 409 | `ConflictError` | `CONFLICT`, `NOTIFICATION_NOT_CANCELLABLE` | `NOTIFICATION_NOT_CANCELLABLE`: every delivery already finished (sent, delivered, skipped or failed); nothing was changed. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -983,7 +1008,7 @@ const notification = await notify.notifications.cancel("0193a5f2-7c1e-7b3a-9f10-
 
 Cancel notifications by cancellation key.
 
-Cancels every live notification sent with this `cancellation_key`: deliveries still pending, scheduled or retrying end `skipped: cancelled`. Already delivered messages stay delivered (retract inbox items with `…/retract`). Safe to repeat.
+Cancels every live notification sent with this `cancellation_key`: deliveries still pending, scheduled or retrying end `skipped: cancelled`. Already delivered messages stay delivered (retract inbox items with `…/retract`). Notifications whose deliveries all finished are left as they are and not listed in `cancelled`. Safe to repeat.
 
 - Params: `Notify.NotificationCancelByKeyParams`
 - Credential: [`bearer`](#bearer)
@@ -2343,9 +2368,12 @@ A recipient token minted by your backend with `POST /v1/workspaces/{workspace_id
 | `UNSAFE_URL` | A URL field does not use https (http is accepted only for localhost). |
 | `AUTH_USER_ALREADY_LINKED` | The Auth end user is already linked to another recipient in this workspace. |
 | `DEVICE_NOT_FOUND` | The recipient has no device with this id. |
+| `NOTIFICATION_NOT_CANCELLABLE` | Every delivery of the notification already finished, so there is nothing left to cancel. |
 | `CATEGORY_NOT_FOUND` | No category with this id or key in this workspace. |
 | `CATEGORY_KEY_TAKEN` | A category with this key already exists in the workspace. |
 | `CATEGORY_IN_USE` | The category is used by notification types; move them to another category first. |
+| `NOTIFICATION_TYPE_ACTIVE` | The notification type is not archived; archive it before deleting it. |
+| `NOTIFICATION_TYPE_IN_FLIGHT` | The notification type still has deliveries pending, scheduled or retrying, an open batch or a pending approval request. |
 | `NOTIFICATION_TYPE_KEY_TAKEN` | A notification type with this key already exists in the workspace. |
 | `TEMPLATE_NOT_FOUND` | The notification type has no template for this channel and locale. |
 | `TEMPLATE_VERSION_NOT_FOUND` | That version of the template is not kept (the last 20 are). |
