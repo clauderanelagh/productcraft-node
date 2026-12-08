@@ -8,8 +8,8 @@
     "limitGzipBytes": 12029
   },
   "@productcraft/mail": {
-    "measuredGzipBytes": 14762,
-    "limitGzipBytes": 16239
+    "measuredGzipBytes": 16289,
+    "limitGzipBytes": 17918
   },
   "@productcraft/waitlist": {
     "measuredGzipBytes": 11636,

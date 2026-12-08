@@ -234,7 +234,8 @@
         "x-pc-sdk-model": "CreditLedgerEntry"
       },
       "CreditsLowEvent": {
-        "description": "Your Trawl balance dropped below 10% of your last top-up (at least 100 steps). Sent once; it comes again after your next top-up. New jobs are refused when the balance reaches zero. Job events also carry the keys of the previous webhook body (`event`, `occurred_at`, `job`) until its sunset; read `type`, `created_at` and `data` instead.",
+        "deprecated": true,
+        "description": "Deprecated, no longer sent. It warned about the old Trawl credit balance; Trawl usage is now limited by your plan's monthly agent steps (https://productcraft.co/pricing). Existing subscriptions stay valid. Job events also carry the keys of the previous webhook body (`event`, `occurred_at`, `job`) until its sunset; read `type`, `created_at` and `data` instead.",
         "example": {
           "created_at": "2026-11-05T09:00:00.000Z",
           "data": {
@@ -274,7 +275,7 @@
             "type": "string"
           },
           "workspace_id": {
-            "description": "The workspace the event belongs to, so you can route without opening `data`. Absent on \"Send test\" deliveries.",
+            "description": "The workspace the event belongs to, so you can route without opening `data`.",
             "format": "uuid",
             "type": "string"
           }
@@ -318,7 +319,7 @@
       "CreditsResponseDto": {
         "properties": {
           "balance_steps": {
-            "description": "Remaining steps. One agent step uses one credit; new jobs are refused (402) at zero. Can dip slightly below zero, because a running job is always allowed to finish.",
+            "description": "Remaining steps in the old credit ledger. It no longer limits anything: new jobs are limited by the plan's monthly agent steps (429 `USAGE_LIMIT_REACHED`).",
             "example": 8420,
             "type": "number"
           },
@@ -330,7 +331,7 @@
             "type": "array"
           },
           "low_balance": {
-            "description": "True when the balance is under `low_balance_threshold_steps`. The `credits.low` webhook fires once when this turns true, and again only after the next top-up.",
+            "description": "True when the balance is under `low_balance_threshold_steps`. Informational only; the deprecated `credits.low` webhook is no longer sent.",
             "example": false,
             "type": "boolean"
           },
@@ -504,7 +505,7 @@
             "type": "string"
           },
           "workspace_id": {
-            "description": "The workspace the event belongs to, so you can route without opening `data`. Absent on \"Send test\" deliveries.",
+            "description": "The workspace the event belongs to, so you can route without opening `data`.",
             "format": "uuid",
             "type": "string"
           }
@@ -625,6 +626,12 @@
             "nullable": true,
             "type": "string"
           },
+          "completion_tokens": {
+            "description": "Model output tokens used; null until it finishes.",
+            "example": 940,
+            "nullable": true,
+            "type": "number"
+          },
           "created_at": {
             "description": "When the job was created.",
             "format": "date-time",
@@ -662,6 +669,12 @@
             "description": "Model tier the worker uses (e.g. `standard`, `pro`).",
             "type": "string"
           },
+          "prompt_tokens": {
+            "description": "Model input tokens used; null until it finishes.",
+            "example": 18250,
+            "nullable": true,
+            "type": "number"
+          },
           "result": {
             "additionalProperties": true,
             "description": "The extracted data, shaped by `json_schema`. Null until the job succeeds.",
@@ -682,6 +695,12 @@
             ],
             "description": "`queued` until a worker picks it up, then `running`; it ends `succeeded` (the result is in `result`), `failed` (see `error`) or `cancelled`."
           },
+          "steps_used": {
+            "description": "Browser steps the job used (what it is billed in); null until it finishes.",
+            "example": 7,
+            "nullable": true,
+            "type": "number"
+          },
           "suggested_urls": {
             "description": "Seed URLs the worker starts from; null when none were given.",
             "items": {
@@ -693,6 +712,12 @@
           "timeout_s": {
             "description": "Wall-clock timeout for the job, in seconds.",
             "type": "integer"
+          },
+          "total_tokens": {
+            "description": "Prompt plus completion tokens; null until it finishes.",
+            "example": 19190,
+            "nullable": true,
+            "type": "number"
           },
           "webhook_id": {
             "description": "The webhook endpoint named at creation to notify when the job ends; null when none.",
@@ -723,7 +748,11 @@
           "enqueued_at",
           "started_at",
           "completed_at",
-          "created_at"
+          "created_at",
+          "steps_used",
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens"
         ],
         "type": "object",
         "x-pc-sdk-model": "Job"
@@ -785,7 +814,7 @@
             "type": "string"
           },
           "workspace_id": {
-            "description": "The workspace the event belongs to, so you can route without opening `data`. Absent on \"Send test\" deliveries.",
+            "description": "The workspace the event belongs to, so you can route without opening `data`.",
             "format": "uuid",
             "type": "string"
           }
@@ -981,12 +1010,18 @@
               "IDEMPOTENCY_KEY_REUSE",
               "IDEMPOTENCY_KEY_REQUIRED",
               "IDEMPOTENCY_IN_PROGRESS",
+              "INVALID_CURSOR",
+              "INVALID_FORMAT",
+              "INVALID_IDENTIFIER",
+              "REFERENCE_NOT_FOUND",
+              "RESOURCE_IN_USE",
               "WEBHOOK_ENDPOINT_LIMIT",
               "WEBHOOK_ENDPOINT_NOT_FOUND",
               "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED",
               "WEBHOOK_EVENT_NOT_FOUND",
               "WEBHOOK_EVENT_TYPE_UNKNOWN",
               "TOO_MANY_ACTIVE_JOBS",
+              "USAGE_LIMIT_REACHED",
               "TRAWL_CREDITS_EXHAUSTED"
             ],
             "type": "string"
@@ -1010,6 +1045,9 @@
           "IDEMPOTENCY_KEY_REUSE": "The `Idempotency-Key` was already used with a different body or route.",
           "INTERNAL_SERVER_ERROR": "An unexpected server error. Retrying is safe for idempotent requests; quote `request_id` to support.",
           "INVALID_CREDENTIALS": "The credentials were not accepted.",
+          "INVALID_CURSOR": "The cursor is invalid; restart from the first page.",
+          "INVALID_FORMAT": "A path or query value is not in the expected format.",
+          "INVALID_IDENTIFIER": "An id in the path or query is not in the format the resource uses (for example, not a valid UUID).",
           "MCP_NOT_PERMITTED": "An MCP (agent) token cannot call this route.",
           "MCP_WORKSPACE_MISMATCH": "The MCP token was issued for a different workspace.",
           "METHOD_NOT_ALLOWED": "The route does not accept this HTTP method.",
@@ -1022,15 +1060,18 @@
           "PRECONDITION_FAILED": "A precondition header did not match.",
           "PRECONDITION_REQUIRED": "The route requires a precondition header.",
           "RATE_LIMITED": "Too many requests; retry after the `Retry-After` header.",
+          "REFERENCE_NOT_FOUND": "A resource the request refers to does not exist.",
           "REQUEST_TIMEOUT": "The request took too long to arrive.",
-          "SERVICE_NOT_ENABLED": "The workspace has not enabled this product.",
+          "RESOURCE_IN_USE": "Other records still reference this resource, so it cannot be deleted or changed yet.",
+          "SERVICE_NOT_ENABLED": "The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on.",
           "SERVICE_UNAVAILABLE": "The service or one of its dependencies is temporarily unavailable; retry.",
           "SESSION_REVOKED": "The session behind this token was signed out or revoked.",
           "TOO_MANY_ACTIVE_JOBS": "The workspace has the maximum number of active jobs; wait or cancel some.",
-          "TRAWL_CREDITS_EXHAUSTED": "The workspace has no Trawl credits left.",
+          "TRAWL_CREDITS_EXHAUSTED": "Deprecated, no longer returned. Trawl's limit is the plan's monthly agent steps (`USAGE_LIMIT_REACHED`).",
           "UNAUTHORIZED": "No credentials, or the token or API key is invalid, expired or revoked.",
           "UNPROCESSABLE_ENTITY": "The request is well-formed but cannot be carried out.",
           "UNSUPPORTED_MEDIA_TYPE": "The request body is not in a content type the route accepts.",
+          "USAGE_LIMIT_REACHED": "The workspace used its plan's monthly Trawl steps; new jobs start again when the allowance resets or when the plan is upgraded.",
           "VALIDATION_ERROR": "One or more request fields are invalid; `errors` lists each field (`param`, `message`, `code`).",
           "WEBHOOK_ENDPOINT_LIMIT": "The workspace has the maximum number of webhook endpoints.",
           "WEBHOOK_ENDPOINT_NOT_FOUND": "No webhook endpoint with this id in this workspace.",
@@ -1148,7 +1189,8 @@
       "TrawlStatsTotalsDto": {
         "properties": {
           "balance_steps": {
-            "description": "Remaining Trawl steps: the sum of the credit ledger, the same number `GET /v1/workspaces/{workspaceId}/credits` returns. Zero before the first job; can be slightly negative after the last job of a budget.",
+            "deprecated": true,
+            "description": "Deprecated: the old credit ledger balance, the same number the deprecated `GET /v1/workspaces/{workspaceId}/credits` returns. It no longer limits anything. Trawl usage is limited by the workspace plan's monthly agent steps (https://productcraft.co/pricing); read `in_window.steps_used` for usage.",
             "example": 8650,
             "type": "number"
           },
@@ -1205,7 +1247,7 @@
                 "$ref": "#/components/schemas/TrawlStatsTotalsDto"
               }
             ],
-            "description": "All-time counts and the credit balance."
+            "description": "All-time counts (and the deprecated credit balance)."
           },
           "window": {
             "allOf": [
@@ -2198,7 +2240,8 @@
   "paths": {
     "/v1/workspaces/{workspace_id}/credits": {
       "get": {
-        "description": "The balance in steps (one agent step uses one credit), whether it is under the low-balance line the `credits.low` webhook uses, and the 50 most recent ledger entries behind it, newest first.",
+        "deprecated": true,
+        "description": "Deprecated: this credit balance no longer limits anything. Trawl usage is limited by the workspace plan's monthly agent steps (https://productcraft.co/pricing): usage and the allowance are under Workspace > Billing, and a new job answers 429 `USAGE_LIMIT_REACHED` once the allowance is used. Still served for existing callers: the old ledger balance in steps, whether it is under the old low-balance line, and the 50 most recent ledger entries, newest first.",
         "operationId": "CreditsController_get",
         "parameters": [
           {
@@ -2324,6 +2367,7 @@
           "bind": [
             "workspace_id"
           ],
+          "deprecated": "The credit balance no longer limits anything; Trawl usage is limited by the plan's monthly agent steps (see https://productcraft.co/pricing).",
           "method": "retrieve",
           "paginated": false,
           "resource": "credits"
@@ -2495,7 +2539,7 @@
             }
           },
           {
-            "description": "Pass a key (1..256 chars, [A-Za-z0-9_\\-:]) to make retries safe — replays return the original response for 24h.",
+            "description": "Pass a key (1..256 chars, [A-Za-z0-9._:-]) to make retries safe — replays return the original response for 24h.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -2576,25 +2620,6 @@
               "VALIDATION_ERROR"
             ]
           },
-          "402": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                }
-              }
-            },
-            "description": "`TRAWL_CREDITS_EXHAUSTED`: the workspace has no Trawl credits left (`GET /credits` shows the balance). Add credits, then retry.",
-            "headers": {
-              "X-Request-Id": {
-                "$ref": "#/components/headers/RequestId"
-              }
-            },
-            "x-pc-error-codes": [
-              "PAYMENT_REQUIRED",
-              "TRAWL_CREDITS_EXHAUSTED"
-            ]
-          },
           "403": {
             "content": {
               "application/json": {
@@ -2647,7 +2672,7 @@
                 }
               }
             },
-            "description": "Rate limited. `RATE_LIMITED` — submission window exceeded (default 10/min per workspace); the `Retry-After` header gives the seconds until the window resets. `TOO_MANY_ACTIVE_JOBS` — too many queued/running jobs (default 25); retry once some finish. Per-IP limit: more than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds.",
+            "description": "Rate limited. `RATE_LIMITED` — submission window exceeded (default 10/min per workspace); the `Retry-After` header gives the seconds until the window resets. `TOO_MANY_ACTIVE_JOBS` — too many queued/running jobs (default 25); retry once some finish. `USAGE_LIMIT_REACHED` — the workspace used its plan's monthly Trawl steps (`details: { meter, used, included, resets_at, retry_after_seconds, upgrade_url }`; `Retry-After` is the seconds until the allowance resets). Jobs already running always finish. Per-IP limit: more than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds.",
             "headers": {
               "Retry-After": {
                 "$ref": "#/components/headers/Retry-After"
@@ -2664,7 +2689,8 @@
             },
             "x-pc-error-codes": [
               "RATE_LIMITED",
-              "TOO_MANY_ACTIVE_JOBS"
+              "TOO_MANY_ACTIVE_JOBS",
+              "USAGE_LIMIT_REACHED"
             ]
           }
         },
@@ -3598,7 +3624,7 @@
             }
           },
           {
-            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9_-:]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
+            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9._:-]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -4194,7 +4220,7 @@
             }
           },
           {
-            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9_-:]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
+            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9._:-]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -4450,7 +4476,7 @@
             }
           },
           {
-            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9_-:]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
+            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9._:-]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -4688,7 +4714,7 @@
             }
           },
           {
-            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9_-:]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
+            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9._:-]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -5496,7 +5522,7 @@
             }
           },
           {
-            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9_-:]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
+            "description": "Opaque client-generated string (1-256 chars, `[A-Za-z0-9._:-]`) that makes a retry of this request safe for 24 hours. The same key with a different body returns 409 `IDEMPOTENCY_KEY_REUSE`.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": false,
@@ -6544,7 +6570,7 @@
   ],
   "tags": [
     {
-      "description": "The workspace's Trawl credit balance and recent ledger entries.",
+      "description": "Deprecated: the old Trawl credit balance, which no longer limits anything. Trawl usage is limited by the workspace plan's monthly agent steps.",
       "name": "credits"
     },
     {
@@ -6556,7 +6582,7 @@
       "name": "stats"
     },
     {
-      "description": "Webhook endpoints that receive `job.succeeded`, `job.failed` and `credits.low` events, their delivery log and replays. The legacy single-webhook routes are deprecated.",
+      "description": "Webhook endpoints that receive `job.succeeded` and `job.failed` events, their delivery log and replays. `credits.low` is deprecated and no longer sent. The legacy single-webhook routes are deprecated.",
       "name": "webhooks"
     }
   ],
@@ -6586,6 +6612,7 @@
   "x-webhooks": {
     "credits.low": {
       "post": {
+        "deprecated": true,
         "description": "A `credits.low` event (Credits), POSTed as JSON to every enabled endpoint subscribed to it and signed with the Standard Webhooks headers. Answer with any 2xx within 15 s to acknowledge it; anything else, or no answer, is retried after 1 min, 5 min, 30 min, 2 h, 6 h, 24 h.",
         "parameters": [
           {
@@ -6648,7 +6675,7 @@
             "description": "Any 2xx acknowledges the event. Answer with any 2xx within 15 s to acknowledge it; anything else, or no answer, is retried after 1 min, 5 min, 30 min, 2 h, 6 h, 24 h."
           }
         },
-        "summary": "Your Trawl balance dropped below 10% of your last top-up (at least 100 steps). Sent once; it comes again after your next top-up. New jobs are refused when the balance reaches zero.",
+        "summary": "Deprecated, no longer sent. It warned about the old Trawl credit balance; Trawl usage is now limited by your plan's monthly agent steps (https://productcraft.co/pricing). Existing subscriptions stay valid.",
         "tags": [
           "webhooks"
         ],
