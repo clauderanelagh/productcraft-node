@@ -4,7 +4,7 @@ import { Trawl } from "@productcraft/trawl";
 
 const trawl = new Trawl();
 
-// credits.retrieve: Remaining Trawl steps for this workspace, whether the balance is low, and recent ledger entries
+// credits.retrieve: Remaining Trawl steps for this workspace, whether the balance is low, and recent ledger entries (deprecated)
 {
   const credits = await trawl.credits.retrieve();
 }

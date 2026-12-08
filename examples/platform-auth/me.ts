@@ -14,6 +14,26 @@ const platform = new PlatformAuth();
   const avatarUrl = await platform.me.avatar.upload({ file: new File(["…"], "image.png", { type: "image/png" }) });
 }
 
+// me.emailNotifications.resetForWorkspace: Drop a workspace's own setting for a group of emails.
+{
+  const emailNotifications = await platform.me.emailNotifications.resetForWorkspace("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "mail_domain_alerts");
+}
+
+// me.emailNotifications.retrieve: Get your email notification settings.
+{
+  const emailNotifications = await platform.me.emailNotifications.retrieve();
+}
+
+// me.emailNotifications.set: Turn a group of emails on or off for all your workspaces.
+{
+  const emailNotifications = await platform.me.emailNotifications.set("mail_domain_alerts", { enabled: true });
+}
+
+// me.emailNotifications.setForWorkspace: Turn a group of emails on or off for one workspace.
+{
+  const emailNotifications = await platform.me.emailNotifications.setForWorkspace("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "mail_domain_alerts", { enabled: true });
+}
+
 // me.hiddenGuides.hide: Hide a getting-started guide for the caller.
 {
   const hiddenGuide = await platform.me.hiddenGuides.hide("dashboard");
@@ -32,6 +52,51 @@ const platform = new PlatformAuth();
 // me.hiddenGuides.unhide: Show a hidden getting-started guide again.
 {
   await platform.me.hiddenGuides.unhide("dashboard");
+}
+
+// me.mfa.email.confirm: Turn on pending email codes
+{
+  const factorActivated = await platform.me.mfa.email.confirm("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { code: "string" });
+}
+
+// me.mfa.email.start: Start adding email codes
+{
+  const emailEnrollment = await platform.me.mfa.email.start({ label: "string" });
+}
+
+// me.mfa.factors.delete: Remove a factor
+{
+  await platform.me.mfa.factors.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+}
+
+// me.mfa.factors.update: Rename a factor
+{
+  const mfaFactor = await platform.me.mfa.factors.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { label: "string" });
+}
+
+// me.mfa.recoveryCodes.regenerate: Replace the recovery codes
+{
+  const recoveryCodes = await platform.me.mfa.recoveryCodes.regenerate();
+}
+
+// me.mfa.retrieve: Get the caller's two-step sign-in methods
+{
+  const mfaOverview = await platform.me.mfa.retrieve();
+}
+
+// me.mfa.totp.confirm: Turn on a pending authenticator app
+{
+  const factorActivated = await platform.me.mfa.totp.confirm("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { code: "string" });
+}
+
+// me.mfa.totp.start: Start adding an authenticator app
+{
+  const totpEnrollment = await platform.me.mfa.totp.start({ label: "string" });
+}
+
+// me.password.change: Change the password while signed in
+{
+  await platform.me.password.change({ current_password: "string", new_password: "string" });
 }
 
 // me.profile.update: Update the caller's profile. Currently only `displayName` is editable. An empty body is a no-op that returns the current profile. Cookie/JWT only — this is a human-self-service surface, not a PAK-mutation surface.

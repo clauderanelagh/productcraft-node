@@ -9,9 +9,25 @@ const mail = new Mail();
   const suppressionEntry = await mail.suppression.create({ email: "bounced@example.com" });
 }
 
+// suppression.createBatch: Add up to 100 addresses to the suppression list
+{
+  const suppressionBatchAdd = await mail.suppression.createBatch({ emails: ["bounced@example.com", "old-customer@example.com"] });
+}
+
 // suppression.delete: Remove an address from the workspace suppression list.
 {
   await mail.suppression.delete("email");
+}
+
+// suppression.deleteBatch: Remove up to 100 addresses from the suppression list
+{
+  const suppressionBatchRemove = await mail.suppression.deleteBatch({ emails: ["bounced@example.com"] });
+}
+
+// suppression.export: Download the whole suppression list as CSV
+{
+  const response = await mail.suppression.export();
+  const text = await response.text();
 }
 
 // suppression.list: List suppressed recipients in the workspace (most-recent first), cursor-paginated.
@@ -20,6 +36,11 @@ const mail = new Mail();
     console.log(suppression);
   }
   const page = await mail.suppression.list({}, { timeout: 5_000 });
+}
+
+// suppression.retrieve: Check whether one address is on the suppression list
+{
+  const suppressionEntry = await mail.suppression.retrieve("email");
 }
 
 export {};

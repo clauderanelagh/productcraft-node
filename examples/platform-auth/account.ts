@@ -4,7 +4,12 @@ import { PlatformAuth } from "@productcraft/platform-auth";
 
 const platform = new PlatformAuth();
 
-// account.erase: Delete the calling account. Auto-promotes the oldest admin (or oldest non-self member) to owner in any workspace where the departing account is the sole owner. Linked provider grants that require server-side revocation (Sign in with Apple) are revoked with the provider.
+// account.deletionCheck: Check whether your account can be deleted
+{
+  const accountDeletionCheck = await platform.account.deletionCheck();
+}
+
+// account.erase: Delete the calling account. Refused (409) while a workspace other members keep has a subscription that would keep charging you; a workspace you are the only member of is deleted with the account and its subscription cancelled immediately. Auto-promotes the oldest admin (or oldest non-self member) to owner in any workspace where the departing account is the sole owner. Linked provider grants that require server-side revocation (Sign in with Apple) are revoked with the provider.
 {
   await platform.account.erase();
 }

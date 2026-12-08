@@ -259,7 +259,7 @@ Mint a new hdk_live_* API key with an explicit permission scope. The raw key is 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.create` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `Idempotency-Key` reused with a different request body. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `idempotency_secret_not_replayable`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: `Idempotency-Key` reused with a different request body. `idempotency_secret_not_replayable`: a retry of a create that already succeeded; `details.key_id` names that key, whose secret is not shown again. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -327,7 +327,7 @@ Mint a replacement for an existing key, carrying its name and permissions over. 
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No such key in this app. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | The key is revoked or already expired. There is nothing to roll over from — mint a new key instead. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `idempotency_secret_not_replayable`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | The key is revoked or already expired, so there is nothing to roll over from: mint a new key instead. Or `idempotency_secret_not_replayable`: a retry of a rotation that already succeeded; `details.key_id` names the replacement, whose secret is not shown again. Or `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was used with a different body. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -591,7 +591,7 @@ Update the per-app auth config. Only fields you pass are changed.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `TEST_MODE_PRODUCTION_APP` | Validation failure — a value out of range (password length, token/session lifetimes, lockout threshold, max sessions, MFA grace days, unverified-account window), an unknown enum value, a `signup_default_role` that does not exist in this app, or a `bot_protection` change that cannot stand: no provider or site key on first setup, a hostname that is not a hostname, or `enabled: true` with no secret stored or sent; or a `passwordless_email` value out of range or a `link_url` whose origin is not in `allowed_redirect_origins` (also refused when removing that origin); or `TEST_MODE_PRODUCTION_APP`: test mode switched on in a production app without `allow_in_production: true`. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `TEST_MODE_PRODUCTION_APP` | Validation failure — a value out of range (password length, token/session lifetimes, lockout threshold, max sessions, MFA grace days, unverified-account window, per-address email limits, per-domain sign-up limit), an unknown enum value, a `signup_default_role` that does not exist in this app, or a `bot_protection` change that cannot stand: no provider or site key on first setup, a hostname that is not a hostname, or `enabled: true` with no secret stored or sent; or a `passwordless_email` value out of range or a `link_url` whose origin is not in `allowed_redirect_origins` (also refused when removing that origin); or `TEST_MODE_PRODUCTION_APP`: test mode switched on in a production app without `allow_in_production: true`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
@@ -1173,9 +1173,10 @@ Deletes every matched account in one transaction. Each deleted account gets an `
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid `selection` body, or an unfiltered selection without `confirm_all_in_app: true` (including more than 5,000 ids). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.delete` on this app, or the app is suspended or archived. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.delete` on this app, or the app is suspended or archived. Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
 const bulkAffectedUsers = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.bulkDelete({ selection: { mode: "ids" } });
@@ -1219,9 +1220,10 @@ Bulk-assign a role across a selection.
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid `selection` body or empty `roleName`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.assign` on this app, cannot grant every permission the role carries, or the app is suspended or archived. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.assign` on this app, cannot grant every permission the role carries, or the app is suspended or archived. Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App or role not found. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
 const bulkAffectedUsers = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.bulkUpdateRole({ role_name: "member", selection: { mode: "ids" } });
@@ -1242,9 +1244,10 @@ Bulk-update status across a selection.
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid `selection` body, or `status` is not one of active, suspended, deactivated. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.update` on this app, or the app is suspended or archived. Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
 const bulkAffectedUsers = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.bulkUpdateStatus({ selection: { mode: "ids" }, status: "suspended" });
@@ -1290,10 +1293,11 @@ Streamed in keyset batches — neither the service nor the client holds the whol
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown `format`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.export`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.user.export`. Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | More than 1,000,000 end-users match. Narrow the filters. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
 const response = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.export();
@@ -1341,7 +1345,7 @@ Resend verification to the primary email contact.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such end-user in this app. |
 | 409 | `ConflictError` | `CONFLICT` | End-user has no primary email contact, or it is already verified. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED`, `RECIPIENT_RATE_LIMITED` | `RECIPIENT_RATE_LIMITED`: this address already got its verification emails for today (the app's `verification_email_daily_limit`, or 10 a day across all apps), or one in the last minute. No code is minted. `Retry-After` says when to try again. |
 
 ```ts
 const issuedVerificationCode = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.resendVerification("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1545,7 +1549,7 @@ Reissue a verification code for a contact.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App, end-user or contact not found. |
 | 409 | `ConflictError` | `CONFLICT` | Contact is already verified. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED`, `RECIPIENT_RATE_LIMITED` | `RECIPIENT_RATE_LIMITED`: this address already got its verification emails for today (the app's `verification_email_daily_limit`, or 10 a day across all apps), or one in the last minute. No code is minted. `Retry-After` says when to try again. |
 
 ```ts
 const issuedVerificationCode = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.contacts.resendVerification("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1570,14 +1574,15 @@ Import end users from CSV or NDJSON. Returns 202 with a job (poll `GET .../impor
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; invalid UTF-8 (the message names windows-1252); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; invalid UTF-8 (the message names windows-1252); `passwords_forbidden` (`passwords=forbid` and the file or mapping carries a password hash); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the file assigns a role carrying permissions the caller does not hold (the message names the role). |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.user.import`, or the file assigns a role carrying permissions the caller does not hold (the message names the role). Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. A dry run (`dry_run=true`) is never asked. A refused call stores nothing, so retrying with the same `Idempotency-Key` is safe. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or `mapping_id` is not a mapping of this app. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | Body exceeds 20 MiB or 50,000 rows. Split and retry. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | Content-Type is not `text/csv` or `application/x-ndjson` (`text/plain`, `multipart/form-data` and `application/json` are refused), an unsupported charset, or a `Content-Encoding`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
 const importJob = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.create({
@@ -1602,14 +1607,15 @@ Validate and count without writing or keeping anything. Returns 200 with aggrega
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; invalid UTF-8 (the message names windows-1252); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; invalid UTF-8 (the message names windows-1252); `passwords_forbidden` (`passwords=forbid` and the file or mapping carries a password hash); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the file assigns a role carrying permissions the caller does not hold (the message names the role). |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.user.import`, or the file assigns a role carrying permissions the caller does not hold (the message names the role). Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. A dry run (`dry_run=true`) is never asked. A refused call stores nothing, so retrying with the same `Idempotency-Key` is safe. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or `mapping_id` is not a mapping of this app. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | Body exceeds 20 MiB or 50,000 rows. Split and retry. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | Content-Type is not `text/csv` or `application/x-ndjson` (`text/plain`, `multipart/form-data` and `application/json` are refused), an unsupported charset, or a `Content-Encoding`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
 const importDryRun = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.dryRun({
@@ -3495,7 +3501,7 @@ Same shape as `send-verification-email` but for the reset slot. PAK perm: `auth.
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` in the path matches no app (or no live rename alias for one). This is about the **app**, not the account — it is decided before any identifier, code or credential in the body is looked at, so it is never a signal about whether an account or a contact exists. |
 | 412 | `APIError` | `PRECONDITION_FAILED` | Mail precondition not met (see error code in the response body). |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | The request body was sent as `application/x-www-form-urlencoded` (`UNSUPPORTED_MEDIA_TYPE`). This API is JSON-only: a form body is a CORS-simple request that skips preflight, so accepting one would widen the CSRF surface. Send `application/json`. Rejected in `main.ts` before routing, on every non-GET request. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED`, `RECIPIENT_RATE_LIMITED` | `RECIPIENT_RATE_LIMITED`: this address already got its password-reset emails for today (the app's `password_reset_email_daily_limit`, default 3, or 10 auth emails a day across all apps), or one in the last minute. Checked only after the silent `{}` branches, so it never reveals an address with no account; no code is minted. Also: Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE` | Mail dispatch failed or client not wired. |
 
 ```ts
@@ -3538,7 +3544,7 @@ Issuing a code invalidates any previously issued, unconsumed code for the same c
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` in the path matches no app (or no live rename alias for one). This is about the **app**, not the account — it is decided before any identifier, code or credential in the body is looked at, so it is never a signal about whether an account or a contact exists. |
 | 412 | `APIError` | `PRECONDITION_FAILED` | Mail precondition not met (see error code in the response body). |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | The request body was sent as `application/x-www-form-urlencoded` (`UNSUPPORTED_MEDIA_TYPE`). This API is JSON-only: a form body is a CORS-simple request that skips preflight, so accepting one would widen the CSRF surface. Send `application/json`. Rejected in `main.ts` before routing, on every non-GET request. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED`, `RECIPIENT_RATE_LIMITED` | `RECIPIENT_RATE_LIMITED`: this address already got its verification emails for today (the app's `verification_email_daily_limit`, default 3, or 10 auth emails a day across all apps), or one in the last minute. Checked only after the silent `{}` branches, so it never reveals an address with no account; no code is minted, so the code the user has stays valid. Also: Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE` | Mail dispatch failed or client not wired. |
 
 ```ts
@@ -3623,7 +3629,7 @@ When the app has bot protection on (`auth_config.bot_protection`, Cloudflare Tur
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` in the path matches no app (or no live rename alias for one). This is about the **app**, not the account — it is decided before any identifier, code or credential in the body is looked at, so it is never a signal about whether an account or a contact exists. |
 | 409 | `ConflictError` | `CONFLICT` | Email or username already in use in this app, or the app has no workspace binding and therefore cannot accept a PAK signup. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | The request body was sent as `application/x-www-form-urlencoded` (`UNSUPPORTED_MEDIA_TYPE`). This API is JSON-only: a form body is a CORS-simple request that skips preflight, so accepting one would widen the CSRF surface. Send `application/json`. Rejected in `main.ts` before routing, on every non-GET request. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED`, `SIGNUP_DOMAIN_RATE_LIMITED` | `SIGNUP_DOMAIN_RATE_LIMITED`: the app's `unverified_signups_per_domain_daily_limit` (default 20) accounts created in the last 24 h with this email domain are still unverified. Also: Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `BOT_PROTECTION_UNAVAILABLE` | `BOT_PROTECTION_UNAVAILABLE`: the app has bot protection on and the token could not be checked (the provider timed out or failed, or the app's bot-protection secret is missing or was refused by the provider). Sign-up fails closed: no account was created. Retry shortly. Otherwise: The service is momentarily busy (`SERVICE_UNAVAILABLE`): too many password hashes or verifications are already running or queued on the instance that took the request. Nothing was changed and no attempt was counted. Retry after the number of seconds in the `Retry-After` header (also in `details.retry_after_seconds`). Decided by instance load only, never by the identifier or the account, so it reveals nothing about whether an account exists. |
 
 ```ts
@@ -6091,6 +6097,7 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `HOSTNAME_RESERVED` | That host name is reserved and cannot be used. |
 | `HOSTNAME_TAKEN` | That host name is already used by another app. |
 | `INSUFFICIENT_PERMISSIONS` | The token does not grant the permission this route needs. |
+| `INVALID_CLIENT_IP` | X-ProductCraft-Client-IP is not one public IPv4 or IPv6 address (sent by a key allowed to forward client IPs). |
 | `INVALID_HOSTNAME` | The host name is not valid; use a name such as `auth.example.com`. |
 | `INVALID_PROVIDER` | Unsupported DNS provider. |
 | `INVALID_ZONE` | The DNS zone is not one this domain belongs to. |
@@ -6110,12 +6117,15 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `PROVIDER_TOKEN_REJECTED` | The DNS provider rejected the token. |
 | `PROVIDER_UNAVAILABLE` | The DNS provider is unavailable; try again later. |
 | `PROVIDER_ZONE_NOT_FOUND` | The DNS provider has no zone for this domain. |
+| `RECIPIENT_RATE_LIMITED` | This address already got its limit of this email today (the app's daily limit, or 10 a day across all apps), or one in the last minute; no code was minted. `details.retry_after_seconds` says when to try again. |
 | `ROLE_IN_USE` | Role is in use. |
 | `SENDER_ADDRESS_REQUIRED` | A sender address is required for these notification settings. |
 | `SESSION_EXPIRED` | Session expired. |
+| `SIGNUP_DOMAIN_RATE_LIMITED` | Too many unverified sign-ups with this email domain in the last 24 hours (the app's `unverified_signups_per_domain_daily_limit`); try again later. |
 | `SIGN_IN_TEST_INVALID` | This sign-in test link is unknown, already used or expired. Start a new test from the console. |
 | `SLUG_TAKEN` | The clone needs a slug of its own. |
 | `SLUG_UUID_SHAPED` | A slug cannot look like a UUID. |
+| `STEP_UP_REQUIRED` | A person's ProductCraft session must confirm it is them (a fresh two-step check or password, `POST /v1/auth/step-up` on the Platform API) before a bulk change, import or export of end users; `details.methods` lists how. Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | `TENANT_API_KEYS_APP_PROXY_ONLY` | Tenant API keys for this app are managed through the app, not directly. |
 | `TENANT_API_KEYS_FORBIDDEN` | Your tenant role cannot manage API keys. |
 | `TENANT_API_KEYS_NOT_ENABLED` | Tenant API keys are not enabled for this app. |
@@ -6141,4 +6151,4 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `account_exists_with_different_provider` | An account with this email exists and signs in with a different method. |
 | `idempotency_secret_not_replayable` | A repeat of a key-creating request: the secret is never replayed (`details.key_id`). |
 | `link_required` | An account with this email exists; confirm the link to sign in with this provider. |
-| `step_up_required` | Recent MFA is required; verify a factor and retry (`details.max_age_minutes`). |
+| `step_up_required` | End-user lane (lowercase): the END USER must verify an MFA factor recently and retry (`details.max_age_minutes`). Not the console/session check, which is `STEP_UP_REQUIRED`. |
