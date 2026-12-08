@@ -1,5 +1,11 @@
 # @productcraft/platform-auth
 
+## 1.5.0
+
+### Minor Changes
+
+- c981f9c: Refresh platform-auth OpenAPI types from production.
+
 ## 1.4.0
 
 ### Minor Changes

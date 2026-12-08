@@ -1,5 +1,30 @@
 # productcraft
 
+## 1.4.9
+
+### Patch Changes
+
+- Updated dependencies [c981f9c]
+- Updated dependencies [02f5acc]
+- Updated dependencies [c981f9c]
+- Updated dependencies [c981f9c]
+- Updated dependencies [02f5acc]
+- Updated dependencies [c981f9c]
+- Updated dependencies [02f5acc]
+- Updated dependencies [c981f9c]
+- Updated dependencies [c981f9c]
+- Updated dependencies [c981f9c]
+- Updated dependencies [02f5acc]
+- Updated dependencies [c981f9c]
+  - @productcraft/auth@1.9.0
+  - @productcraft/flags@0.7.0
+  - @productcraft/mail@2.0.0
+  - @productcraft/notify@1.0.0
+  - @productcraft/platform-auth@1.5.0
+  - @productcraft/social@1.7.0
+  - @productcraft/trawl@1.5.0
+  - @productcraft/waitlist@2.7.0
+
 ## 1.4.8
 
 ### Patch Changes
