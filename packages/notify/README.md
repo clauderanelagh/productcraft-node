@@ -79,7 +79,7 @@ Full reference: [api.md](./api.md).
 - `notify.client(…).webpush`: `vapidPublicKey`
 - `notify.deliveries`: `list`, `retrieve`
 - `notify.export`: `retrieve`
-- `notify.notificationTypes`: `archive`, `create`, `list`, `preview`, `replaceByKey`, `retrieve`, `templates.delete`, `templates.retrieve`, `templates.revert`, `templates.update`, `templates.versions`, `update`
+- `notify.notificationTypes`: `archive`, `create`, `delete`, `list`, `preview`, `replaceByKey`, `retrieve`, `templates.delete`, `templates.retrieve`, `templates.revert`, `templates.update`, `templates.versions`, `update`
 - `notify.notifications`: `cancel`, `cancelByKey`, `list`, `retract`, `retrieve`, `send`
 - `notify.recipientTokens`: `mint`
 - `notify.recipients`: `bulkIdentify`, `createPreferenceLink`, `delete`, `devices.create`, `devices.delete`, `devices.list`, `identify`, `inbox.list`, `list`, `preferences.replace`, `preferences.retrieve`, `preferences.update`, `retrieve`, `revokeTokens`, `timeline`, `update`

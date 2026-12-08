@@ -55,7 +55,7 @@ Pass `apiKey` (a workspace key, `pcft_live_…`), or omit it and the client read
 Full reference: [api.md](./api.md).
 
 - `trawl.credits`: `retrieve`
-- `trawl.jobs`: `cancel`, `create`, `list`, `retrieve`
+- `trawl.jobs`: `cancel`, `create`, `delete`, `list`, `retrieve`
 - `trawl.stats`: `retrieve`
 - `trawl.webhooks`: `endpoints.create`, `endpoints.delete`, `endpoints.list`, `endpoints.retrieve`, `endpoints.rotateSecret`, `endpoints.test`, `endpoints.update`, `eventTypes.list`, `events.list`, `events.replay`, `events.retrieve`
 

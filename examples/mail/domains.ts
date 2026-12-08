@@ -4,6 +4,26 @@ import { Mail } from "@productcraft/mail";
 
 const mail = new Mail();
 
+// domains.claims.cancel: Cancel an open domain claim
+{
+  const domainClaim = await mail.domains.claims.cancel("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+}
+
+// domains.claims.create: Claim a domain another workspace registered
+{
+  const domainClaim = await mail.domains.claims.create({ fqdn: "mail.example.com" });
+}
+
+// domains.claims.retrieve: Get a domain claim
+{
+  const domainClaim = await mail.domains.claims.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+}
+
+// domains.claims.verify: Check the claim record and take the domain
+{
+  const domainClaim = await mail.domains.claims.verify("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+}
+
 // domains.create: Register a domain for a workspace
 {
   const domain = await mail.domains.create({ capabilities: { receiving: "enabled", sending: "enabled" } });

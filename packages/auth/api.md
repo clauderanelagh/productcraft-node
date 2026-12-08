@@ -766,6 +766,54 @@ const providerDetail = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#patch-v1-apps-app-id-auth-config-providers-provider)
 
+## admin.app(…).branding
+
+### `auth.admin.app(…).branding.retrieve(options?)`
+
+`GET /v1/apps/{app_id}/branding` → `Auth.AppBranding`
+
+Get the hosted sign-in branding (logo, accent colour, terms and privacy links).
+
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const appBranding = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").branding.retrieve();
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#get-v1-apps-app-id-branding)
+
+### `auth.admin.app(…).branding.update(params?, options?)`
+
+`PATCH /v1/apps/{app_id}/branding` → `Auth.AppBranding`
+
+Update the hosted sign-in branding. Only the fields you send change; null clears a field.
+
+Shown on the hosted sign-in pages (`auth.productcraft.co/a/{app_slug}/…`): the logo replaces the generated app icon, the accent colours the primary button, and the terms and privacy links appear in the footer. Every URL must be https. Idempotent: sending the same body twice leaves the same state.
+
+- Params: `Auth.BrandingUpdateParams`
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `VALIDATION_ERROR`: a URL that is not https or is longer than 512 characters, an accent that is not `#rrggbb`, or an unknown field. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const appBranding = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").branding.update({ accent: "string" });
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#patch-v1-apps-app-id-branding)
+
 ## admin.app(…).credentials
 
 ### `auth.admin.app(…).credentials.create(params, options?)`
@@ -3629,7 +3677,7 @@ When the app has bot protection on (`auth_config.bot_protection`, Cloudflare Tur
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` in the path matches no app (or no live rename alias for one). This is about the **app**, not the account — it is decided before any identifier, code or credential in the body is looked at, so it is never a signal about whether an account or a contact exists. |
 | 409 | `ConflictError` | `CONFLICT` | Email or username already in use in this app, or the app has no workspace binding and therefore cannot accept a PAK signup. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | The request body was sent as `application/x-www-form-urlencoded` (`UNSUPPORTED_MEDIA_TYPE`). This API is JSON-only: a form body is a CORS-simple request that skips preflight, so accepting one would widen the CSRF surface. Send `application/json`. Rejected in `main.ts` before routing, on every non-GET request. |
-| 429 | `RateLimitError` | `RATE_LIMITED`, `SIGNUP_DOMAIN_RATE_LIMITED` | `SIGNUP_DOMAIN_RATE_LIMITED`: the app's `unverified_signups_per_domain_daily_limit` (default 20) accounts created in the last 24 h with this email domain are still unverified. Also: Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED`, `SIGNUP_DOMAIN_RATE_LIMITED`, `USAGE_LIMIT_REACHED` | `SIGNUP_DOMAIN_RATE_LIMITED`: the app's `unverified_signups_per_domain_daily_limit` (default 20) accounts created in the last 24 h with this email domain are still unverified. `USAGE_LIMIT_REACHED` (users-api/101): the app takes no new sign-ups because its workspace, on the Free plan, has been over its Auth monthly active user allowance for two months in a row; existing users can still sign in. `details: { meter: 'auth_mau', used, included, resets_at, retry_after_seconds, upgrade_url }`. Also: Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `BOT_PROTECTION_UNAVAILABLE` | `BOT_PROTECTION_UNAVAILABLE`: the app has bot protection on and the token could not be checked (the provider timed out or failed, or the app's bot-protection secret is missing or was refused by the provider). Sign-up fails closed: no account was created. Retry shortly. Otherwise: The service is momentarily busy (`SERVICE_UNAVAILABLE`): too many password hashes or verifications are already running or queued on the instance that took the request. Nothing was changed and no attempt was counted. Retry after the number of seconds in the `Retry-After` header (also in `details.retry_after_seconds`). Decided by instance load only, never by the identifier or the account, so it reveals nothing about whether an account exists. |
 
 ```ts
@@ -3978,7 +4026,7 @@ A flow dies after 5 wrong codes. Every failure is the same 401, so a wrong code,
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` in the path matches no app (or no live rename alias for one). This is about the **app**, not the account — it is decided before any identifier, code or credential in the body is looked at, so it is never a signal about whether an account or a contact exists. |
 | 409 | `ConflictError` | `CONFLICT`, `PASSWORDLESS_LINK_OTHER_BROWSER` | `PASSWORDLESS_LINK_OTHER_BROWSER`: a live link opened in a browser other than the one that asked, while the app keeps links to that browser. Nothing is consumed. `details.code_available` says whether the email also carries a code the person can type instead. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | The request body was sent as `application/x-www-form-urlencoded` (`UNSUPPORTED_MEDIA_TYPE`). This API is JSON-only: a form body is a CORS-simple request that skips preflight, so accepting one would widen the CSRF surface. Send `application/json`. Rejected in `main.ts` before routing, on every non-GET request. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Per-IP burst limit on code consumption. Per-IP rate limit (`RATE_LIMITED`): this path is in the `verify_code` bucket — 5 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED`, `USAGE_LIMIT_REACHED` | Per-IP burst limit on code consumption. For a first sign-in that would create the user: `USAGE_LIMIT_REACHED` (users-api/101): the app takes no new sign-ups because its workspace, on the Free plan, has been over its Auth monthly active user allowance for two months in a row; existing users can still sign in. `details: { meter: 'auth_mau', used, included, resets_at, retry_after_seconds, upgrade_url }`. Also: Per-IP rate limit (`RATE_LIMITED`): this path is in the `verify_code` bucket — 5 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
 
 ```ts
 const result = await auth.consumer("my-app").email.verify({ code: "482913" });
@@ -6121,6 +6169,7 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `ROLE_IN_USE` | Role is in use. |
 | `SENDER_ADDRESS_REQUIRED` | A sender address is required for these notification settings. |
 | `SESSION_EXPIRED` | Session expired. |
+| `USAGE_LIMIT_REACHED` | The app takes no new sign-ups: its workspace, on the Free plan, has been over its Auth monthly active user allowance for two months in a row. Existing users can still sign in. `details` names the meter, usage, allowance and when it resets. |
 | `SIGNUP_DOMAIN_RATE_LIMITED` | Too many unverified sign-ups with this email domain in the last 24 hours (the app's `unverified_signups_per_domain_daily_limit`); try again later. |
 | `SIGN_IN_TEST_INVALID` | This sign-in test link is unknown, already used or expired. Start a new test from the console. |
 | `SLUG_TAKEN` | The clone needs a slug of its own. |
