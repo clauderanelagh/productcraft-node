@@ -2,7 +2,7 @@
 
 Node.js / TypeScript client for **ProductCraft Mail**: transactional email (raw HTML or templates), sending domains with DKIM, the per-recipient delivery log, contacts, segments, broadcasts, suppression lists and signed webhooks.
 
-Every method, type, error class and mock is generated from the production OpenAPI spec. Upgrading from 0.x? See the [1.0 migration guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/mail-1.0.0.md).
+Every method, type, error class and mock is generated from the production OpenAPI spec. Upgrading from 1.x? See the [2.0 migration guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/mail-2.0.0.md) (from 0.x: [1.0](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/mail-1.0.0.md)).
 
 ## Install
 
