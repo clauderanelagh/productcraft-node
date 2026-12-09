@@ -15887,7 +15887,7 @@
     },
     "/v1/workspaces/{workspace_id}/deliveries": {
       "get": {
-        "description": "Newest first. Filter by `notification_id`, `recipient` (external id), `state` or `channel`. Every skip, retry and failure carries a `reason` with an `explanation`.",
+        "description": "Newest first. Filter by `notification_id`, `recipient` (external id), `state` or `channel`, and by time with `created_after` (inclusive) / `created_before` (exclusive). Every skip, retry and failure carries a `reason` with an `explanation`.",
         "operationId": "DeliveriesController_list",
         "parameters": [
           {
@@ -15941,6 +15941,30 @@
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/NotifyChannel"
+            }
+          },
+          {
+            "description": "Only deliveries created at or after this instant (UTC, ISO 8601). Must be before `created_before`.",
+            "example": "2026-12-01T00:00:00Z",
+            "in": "query",
+            "name": "created_after",
+            "required": false,
+            "schema": {
+              "example": "2026-12-01T00:00:00Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only deliveries created before this instant (UTC, ISO 8601).",
+            "example": "2026-12-08T00:00:00Z",
+            "in": "query",
+            "name": "created_before",
+            "required": false,
+            "schema": {
+              "example": "2026-12-08T00:00:00Z",
+              "format": "date-time",
+              "type": "string"
             }
           },
           {
@@ -16009,7 +16033,7 @@
                 }
               }
             },
-            "description": "`VALIDATION_ERROR` on a bad filter, or `BAD_REQUEST`: invalid cursor.",
+            "description": "`VALIDATION_ERROR` on a bad filter (also when `created_after` is not before `created_before`), or `BAD_REQUEST`: invalid cursor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -19118,7 +19142,7 @@
     },
     "/v1/workspaces/{workspace_id}/notifications": {
       "get": {
-        "description": "Newest first. Filter by `type`, `tag` (`key:value` or `key`), `tenant` or `cancellation_key`. Pass `next_cursor` as `cursor` until `has_more` is false.",
+        "description": "Newest first. Filter by `type`, `tag` (`key:value` or `key`), `tenant` or `cancellation_key`, and by time with `created_after` (inclusive) / `created_before` (exclusive). Pass `next_cursor` as `cursor` until `has_more` is false.",
         "operationId": "NotificationsController_list",
         "parameters": [
           {
@@ -19171,6 +19195,30 @@
             "name": "cancellation_key",
             "required": false,
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only notifications created at or after this instant (UTC, ISO 8601). Must be before `created_before`.",
+            "example": "2026-12-01T00:00:00Z",
+            "in": "query",
+            "name": "created_after",
+            "required": false,
+            "schema": {
+              "example": "2026-12-01T00:00:00Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only notifications created before this instant (UTC, ISO 8601).",
+            "example": "2026-12-08T00:00:00Z",
+            "in": "query",
+            "name": "created_before",
+            "required": false,
+            "schema": {
+              "example": "2026-12-08T00:00:00Z",
+              "format": "date-time",
               "type": "string"
             }
           },
@@ -19240,7 +19288,7 @@
                 }
               }
             },
-            "description": "`VALIDATION_ERROR` on a bad filter, or `BAD_REQUEST`: invalid cursor.",
+            "description": "`VALIDATION_ERROR` on a bad filter (also when `created_after` is not before `created_before`), or `BAD_REQUEST`: invalid cursor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
