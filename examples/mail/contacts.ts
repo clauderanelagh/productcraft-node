@@ -68,7 +68,7 @@ const mail = new Mail();
 
 // contacts.properties.update: Change a contact property's fallback value
 {
-  const contactProperty = await mail.contacts.properties.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { fallback_value: "string" });
+  const contactProperty = await mail.contacts.properties.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { fallback_value: "Acme" });
 }
 
 // contacts.retrieve: Get a contact by id or email

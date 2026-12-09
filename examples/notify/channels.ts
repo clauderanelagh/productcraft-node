@@ -15,7 +15,7 @@ const notify = new Notify();
     bundle_id: "com.example.app",
     environment: "sandbox",
     key_id: "ABC123DEFG",
-    p8: "string",
+    p8: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg...\n-----END PRIVATE KEY-----",
     team_id: "DEF123GHIJ",
   });
 }
@@ -27,7 +27,9 @@ const notify = new Notify();
 
 // channels.fcm.uploadCredential: Upload an FCM service account
 {
-  const fcmCredential = await notify.channels.fcm.uploadCredential({ service_account: "string" });
+  const fcmCredential = await notify.channels.fcm.uploadCredential({
+    service_account: "{\"type\":\"service_account\",\"project_id\":\"my-app\",\"private_key_id\":\"…\",\"client_email\":\"firebase-adminsdk@my-app.iam.gserviceaccount.com\"}",
+  });
 }
 
 // channels.list: List channels
@@ -43,7 +45,7 @@ const notify = new Notify();
 // channels.webpush.importVapidKeys: Import a web push VAPID key
 {
   const vapidKey = await notify.channels.webpush.importVapidKeys({
-    private_key: "string",
+    private_key: "UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls",
     public_key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
   });
 }

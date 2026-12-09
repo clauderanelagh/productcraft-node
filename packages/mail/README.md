@@ -74,7 +74,7 @@ Full reference: [api.md](./api.md).
 - `mail.smtpConfig`: `list`, `reset`, `retrieve`, `update`, `verify`, `verifySaved`
 - `mail.stats`: `retrieve`
 - `mail.suppression`: `create`, `createBatch`, `delete`, `deleteBatch`, `export`, `list`, `retrieve`
-- `mail.templates`: `attach`, `create`, `delete`, `detach`, `draft.delete`, `draft.update`, `lint`, `list`, `preview`, `publish`, `render`, `retrieve`, `send`, `sendBatch`, `tags.list`, `testSend`, `variables.list`, `versions.list`, `versions.restore`, `versions.retrieve`
+- `mail.templates`: `attach`, `create`, `delete`, `detach`, `draft.delete`, `draft.update`, `duplicate`, `lint`, `list`, `preview`, `publish`, `render`, `retrieve`, `send`, `sendBatch`, `tags.list`, `testSend`, `variables.list`, `versions.list`, `versions.restore`, `versions.retrieve`
 - `mail.testSender`: `retrieve`, `sendTest`
 - `mail.threads`: `bulkUpdate`, `drafts.create`, `forward`, `labels.add`, `labels.delete`, `list`, `reply`, `retrieve`, `update`
 - `mail.topics`: `create`, `delete`, `list`, `retrieve`, `update`

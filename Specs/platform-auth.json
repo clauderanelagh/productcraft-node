@@ -467,12 +467,14 @@
         "properties": {
           "current_password": {
             "description": "The password the account signs in with today.",
+            "example": "correct horse battery staple",
             "format": "password",
             "maxLength": 128,
             "type": "string"
           },
           "new_password": {
             "description": "The new password: at least 10 characters with a digit or symbol, not a common password, and not the current one (the platform password policy).",
+            "example": "Tr0ub4dor&3-and-more",
             "format": "password",
             "maxLength": 128,
             "minLength": 10,
@@ -8942,10 +8944,12 @@
         "parameters": [
           {
             "description": "The signed token from the email. It names one group of emails for one workspace and one person, and is valid for a year.",
+            "example": "eyJ3IjoiMjRmYWI5NzgiLCJnIjoibWFya2V0aW5nIn0.5hKq2vXr7mLw",
             "in": "query",
             "name": "token",
             "required": true,
             "schema": {
+              "example": "eyJ3IjoiMjRmYWI5NzgiLCJnIjoibWFya2V0aW5nIn0.5hKq2vXr7mLw",
               "type": "string"
             }
           }
@@ -9042,10 +9046,12 @@
         "parameters": [
           {
             "description": "The signed token from the email. It names one group of emails for one workspace and one person, and is valid for a year.",
+            "example": "eyJ3IjoiMjRmYWI5NzgiLCJnIjoibWFya2V0aW5nIn0.5hKq2vXr7mLw",
             "in": "query",
             "name": "token",
             "required": true,
             "schema": {
+              "example": "eyJ3IjoiMjRmYWI5NzgiLCJnIjoibWFya2V0aW5nIn0.5hKq2vXr7mLw",
               "type": "string"
             }
           }
@@ -9151,10 +9157,12 @@
         "parameters": [
           {
             "description": "The signed token from the email. It names one group of emails for one workspace and one person, and is valid for a year.",
+            "example": "eyJ3IjoiMjRmYWI5NzgiLCJnIjoibWFya2V0aW5nIn0.5hKq2vXr7mLw",
             "in": "query",
             "name": "token",
             "required": true,
             "schema": {
+              "example": "eyJ3IjoiMjRmYWI5NzgiLCJnIjoibWFya2V0aW5nIn0.5hKq2vXr7mLw",
               "type": "string"
             }
           }

@@ -6,7 +6,7 @@ const platform = new PlatformAuth();
 
 // emailNotifications.unsubscribe: Turn off one group of emails from an email link (one-click).
 {
-  const unsubscribeResult = await platform.emailNotifications.unsubscribe({ token: "string" });
+  const unsubscribeResult = await platform.emailNotifications.unsubscribe({ token: "eyJ3IjoiMjRmYWI5NzgiLCJnIjoibWFya2V0aW5nIn0.5hKq2vXr7mLw" });
 }
 
 export {};

@@ -16,7 +16,7 @@ const flags = new Flags();
 
 // settings.update: Update a setting
 {
-  const settingDetail = await flags.settings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+  const settingDetail = await flags.settings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Turns on the new checkout." });
 }
 
 // settings.values.changeRequests.create: Propose a change

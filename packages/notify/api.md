@@ -343,7 +343,7 @@ Changes the fields you send. `defaults` merges per channel. The key cannot chang
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const category = await notify.categories.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { android_channel_id: "string" });
+const category = await notify.categories.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { android_channel_id: "orders" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/notify/api-reference#patch-v1-workspaces-workspace-id-categories-category-id)
@@ -424,7 +424,7 @@ const apnsCredential = await notify.channels.apns.uploadCredential({
   bundle_id: "com.example.app",
   environment: "sandbox",
   key_id: "ABC123DEFG",
-  p8: "string",
+  p8: "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg...\n-----END PRIVATE KEY-----",
   team_id: "DEF123GHIJ",
 });
 ```
@@ -479,7 +479,9 @@ Uploads the JSON key of a Google service account for one Firebase project (FCM H
 | 502 | `InternalServerError` | `BAD_GATEWAY` | `BAD_GATEWAY`: Google could not be reached or is throttling; nothing was stored, retry. |
 
 ```ts
-const fcmCredential = await notify.channels.fcm.uploadCredential({ service_account: "string" });
+const fcmCredential = await notify.channels.fcm.uploadCredential({
+  service_account: "{\"type\":\"service_account\",\"project_id\":\"my-app\",\"private_key_id\":\"…\",\"client_email\":\"firebase-adminsdk@my-app.iam.gserviceaccount.com\"}",
+});
 ```
 
 [HTTP reference](https://productcraft.co/docs/notify/api-reference#put-v1-workspaces-workspace-id-channels-fcm-credentials)
@@ -534,7 +536,7 @@ Imports an existing VAPID key pair (for example from another push provider) so s
 
 ```ts
 const vapidKey = await notify.channels.webpush.importVapidKeys({
-  private_key: "string",
+  private_key: "UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls",
   public_key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
 });
 ```
@@ -795,10 +797,10 @@ Types as code: sets the type and its complete template set in one transaction (t
 
 ```ts
 const notificationType = await notify.notificationTypes.replaceByKey("invoice.paid", {
-  category_key: "string",
-  name: "string",
+  category_key: "orders",
+  name: "Order shipped",
   routing: { always: ["inbox"], fallback: [{ channel: "inbox" }] },
-  templates: [{ body: {}, channel: "inbox", locale: "string" }],
+  templates: [{ body: {}, channel: "inbox", locale: "en" }],
 });
 ```
 
@@ -2317,14 +2319,10 @@ A recipient token minted by your backend with `POST /v1/workspaces/{workspace_id
 | `SERVICE_UNAVAILABLE` | The service or one of its dependencies is temporarily unavailable; retry. |
 | `GATEWAY_TIMEOUT` | An upstream service did not answer in time; retry. |
 | `SERVICE_NOT_ENABLED` | The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on. |
-| `INVALID_CREDENTIALS` | The credentials were not accepted. |
-| `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `MCP_NOT_PERMITTED` | An MCP (agent) token cannot call this route. |
 | `MCP_WORKSPACE_MISMATCH` | The MCP token was issued for a different workspace. |
 | `PAK_NOT_PERMITTED` | A workspace API key cannot call this route. |
-| `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
 | `IDEMPOTENCY_KEY_REUSE` | The `Idempotency-Key` was already used with a different body or route. |
-| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `IDEMPOTENCY_IN_PROGRESS` | A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response. |
 | `INVALID_CURSOR` | The cursor is invalid; restart from the first page. |
 | `INVALID_FORMAT` | A path or query value is not in the expected format. |
@@ -2336,6 +2334,7 @@ A recipient token minted by your backend with `POST /v1/workspaces/{workspace_id
 | `WEBHOOK_ENDPOINT_NOT_SUBSCRIBED` | The endpoint is not subscribed to this event type. |
 | `WEBHOOK_EVENT_NOT_FOUND` | No webhook event with this id in this workspace. |
 | `WEBHOOK_EVENT_TYPE_UNKNOWN` | The event type is not one this product sends. |
+| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `NOTIFICATION_TYPE_NOT_FOUND` | No notification type with this id or key in this workspace. |
 | `NOTIFICATION_TYPE_ARCHIVED` | The notification type is archived and cannot be sent. |
 | `RECIPIENT_NOT_FOUND` | No recipient with this external id in this workspace (on a send: none of the recipients is usable). |

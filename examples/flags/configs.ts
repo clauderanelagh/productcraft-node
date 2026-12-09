@@ -92,7 +92,7 @@ const flags = new Flags();
 
 // configs.update: Update a config
 {
-  const config = await flags.configs.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+  const config = await flags.configs.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Production config." });
 }
 
 export {};

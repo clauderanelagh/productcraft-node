@@ -376,7 +376,7 @@ The `List-Unsubscribe-Post` target of every optional platform notification email
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const unsubscribeResult = await platform.emailNotifications.unsubscribe({ token: "string" });
+const unsubscribeResult = await platform.emailNotifications.unsubscribe({ token: "eyJ3IjoiMjRmYWI5NzgiLCJnIjoibWFya2V0aW5nIn0.5hKq2vXr7mLw" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-email-notifications-unsubscribe)
@@ -881,7 +881,7 @@ Checks the current password (it counts towards the same lockout as sign-in), app
 | 429 | `RateLimitError` | `RATE_LIMITED`, `TOO_MANY_ATTEMPTS` | Too many wrong passwords for this account; sign-in is locked by the same counter (`TOO_MANY_ATTEMPTS`, `details.retry_after_seconds`). Or the per-IP rate limit (`RATE_LIMITED`). |
 
 ```ts
-await platform.me.password.change({ current_password: "string", new_password: "string" });
+await platform.me.password.change({ current_password: "correct horse battery staple", new_password: "Tr0ub4dor&3-and-more" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-me-password)

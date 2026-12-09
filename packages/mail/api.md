@@ -726,7 +726,7 @@ The key and type are fixed once created.
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const contactProperty = await mail.contacts.properties.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { fallback_value: "string" });
+const contactProperty = await mail.contacts.properties.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { fallback_value: "Acme" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#patch-v1-workspaces-workspace-id-contact-properties-property-id)
@@ -3951,6 +3951,32 @@ const template = await mail.templates.detach("welcome");
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-templates-name-detach)
 
+### `mail.templates.duplicate(name, params, options?)`
+
+`POST /v1/workspaces/{workspace_id}/templates/{name}/duplicate` → `Mail.Template`
+
+Duplicate a template, layout, or partial under a new name.
+
+The copy holds the published content (not the unpublished draft), kind, tags and variables schema of the source, starts at version 1 and is created in Mail (`source: manual`), also when the source is synced from GitHub.
+
+- Params: `Mail.TemplateDuplicateParams`
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `TEMPLATE_NOT_FOUND` | `TEMPLATE_NOT_FOUND`: no source template with this name in this workspace. |
+| 409 | `ConflictError` | `CONFLICT`, `TEMPLATE_EXISTS`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `TEMPLATE_EXISTS`: a template, layout or partial with the new name exists; or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const template = await mail.templates.duplicate("welcome", { name: "order-confirmation-copy" });
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-templates-name-duplicate)
+
 ### `mail.templates.lint(params, options?)`
 
 `POST /v1/workspaces/{workspace_id}/templates/lint` → `Mail.LintResult`
@@ -5251,6 +5277,7 @@ const webhookEventDetail = await mail.webhooks.events.retrieve("3f0c1a2b-4c5d-4e
 | `SMTP_PASSWORD_REQUIRED` | An SMTP password is required. |
 | `SUPPRESSION_NOT_FOUND` | The address is not on this workspace's suppression list. |
 | `TEMPLATE_DATA_INVALID` | The render data does not match the template schema. |
+| `TEMPLATE_EXISTS` | A template, layout or partial with this name already exists in this workspace. |
 | `TEMPLATE_KIND_NOT_SENDABLE` | This template kind (a partial or layout) cannot be sent on its own. |
 | `TEMPLATE_MANAGED_IN_GITHUB` | This template is synced from GitHub: change the file in the repository, or detach it to edit it in Mail. |
 | `TEMPLATE_NO_DRAFT` | This template has no unpublished draft. |

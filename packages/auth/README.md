@@ -108,7 +108,7 @@ Full reference: [api.md](./api.md).
 - `auth.admin.app(…).credentials`: `create`, `delete`, `list`, `retrieve`, `rotate`, `update`, `updateScopes`
 - `auth.admin.app(…).customDomains`: `apply`, `check`, `create`, `delete`, `export`, `list`, `retrieve`
 - `auth.admin.app(…).endUserInsights`: `retrieve`, `users.retrieve`
-- `auth.admin.app(…).endUsers`: `bulkDelete`, `bulkRevokeSessions`, `bulkUpdateRole`, `bulkUpdateStatus`, `contacts.create`, `contacts.delete`, `contacts.list`, `contacts.promote`, `contacts.resendVerification`, `delete`, `export`, `imports.create`, `imports.dryRun`, `imports.list`, `imports.mappings.create`, `imports.mappings.delete`, `imports.mappings.list`, `imports.mappings.retrieve`, `imports.mappings.suggest`, `imports.mappings.update`, `imports.retrieve`, `invites.create`, `invites.delete`, `invites.list`, `list`, `mfa.requireReenrollment`, `resendVerification`, `retrieve`, `sessions.revokeAll`, `update`, `updateRole`, `updateStatus`
+- `auth.admin.app(…).endUsers`: `bulkDelete`, `bulkRevokeSessions`, `bulkUpdateRole`, `bulkUpdateStatus`, `contacts.create`, `contacts.delete`, `contacts.list`, `contacts.promote`, `contacts.resendVerification`, `delete`, `export`, `imports.create`, `imports.dryRun`, `imports.list`, `imports.mappings.create`, `imports.mappings.delete`, `imports.mappings.list`, `imports.mappings.retrieve`, `imports.mappings.suggest`, `imports.mappings.update`, `imports.retrieve`, `imports.uploads.create`, `imports.uploads.retrieve`, `invites.create`, `invites.delete`, `invites.list`, `list`, `mfa.requireReenrollment`, `resendVerification`, `retrieve`, `sessions.revokeAll`, `update`, `updateRole`, `updateStatus`
 - `auth.admin.app(…).members`: `delete`, `list`
 - `auth.admin.app(…).notificationSettings`: `retrieve`, `update`
 - `auth.admin.app(…).notifications`: `test`
@@ -136,6 +136,7 @@ Full reference: [api.md](./api.md).
 - `auth.consumer(…).users`: `create`, `delete`, `factors.create`, `factors.delete`, `factors.list`, `list`, `retrieve`, `update`, `updateRole`, `updateStatus`
 - `auth.consumer(…).verify`: `authorize`, `authorizeBatch`, `token`
 - `auth.consumer(…).wellKnown`: `jwks`, `openidConfiguration`
+- `auth.endUsers`: `imports.uploads.send`
 - `auth.stats`: `me`, `retrieve`
 
 ## Pagination
