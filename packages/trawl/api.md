@@ -488,14 +488,10 @@ const webhookEventDetail = await trawl.webhooks.events.retrieve("evt_3f0c3c1e-8a
 | `SERVICE_UNAVAILABLE` | The service or one of its dependencies is temporarily unavailable; retry. |
 | `GATEWAY_TIMEOUT` | An upstream service did not answer in time; retry. |
 | `SERVICE_NOT_ENABLED` | The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on. |
-| `INVALID_CREDENTIALS` | The credentials were not accepted. |
-| `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `MCP_NOT_PERMITTED` | An MCP (agent) token cannot call this route. |
 | `MCP_WORKSPACE_MISMATCH` | The MCP token was issued for a different workspace. |
 | `PAK_NOT_PERMITTED` | A workspace API key cannot call this route. |
-| `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
 | `IDEMPOTENCY_KEY_REUSE` | The `Idempotency-Key` was already used with a different body or route. |
-| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `IDEMPOTENCY_IN_PROGRESS` | A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response. |
 | `INVALID_CURSOR` | The cursor is invalid; restart from the first page. |
 | `INVALID_FORMAT` | A path or query value is not in the expected format. |

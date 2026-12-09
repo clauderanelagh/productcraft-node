@@ -132,7 +132,7 @@ const social = new Social();
 
 // communities.update: Update community display name, description, settings, or status. Status transitions are unrestricted (active ↔ suspended; archived is terminal in v1).
 {
-  const community = await social.communities.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+  const community = await social.communities.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Builders sharing what they ship." });
 }
 
 // communities.webhooks.endpoints.create: Add a webhook endpoint. Returns its signing secret once. (deprecated)

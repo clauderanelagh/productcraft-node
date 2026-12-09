@@ -190,6 +190,7 @@
           },
           "note": {
             "description": "A note for the author, kept with the decision.",
+            "example": "Looks good, ship it.",
             "maxLength": 2000,
             "type": "string"
           },
@@ -780,6 +781,7 @@
           },
           "token": {
             "description": "The token from the confirmation link.",
+            "example": "fwd_7Jq2xR9vLm4TnB8c",
             "maxLength": 43,
             "minLength": 43,
             "type": "string"
@@ -1637,6 +1639,7 @@
           },
           "html": {
             "description": "Inline HTML body (Handlebars), instead of `template_name`. Rendered per recipient with the contact as data (`{{first_name}}`, `{{email}}`, property keys, or `{{contact.plan}}`). Must contain `{{{unsubscribe_url}}}` before the broadcast can be sent.",
+            "example": "<p>Our spring release is out.</p>",
             "maxLength": 100000,
             "nullable": true,
             "type": "string"
@@ -1669,6 +1672,7 @@
           },
           "subject": {
             "description": "Subject (Handlebars). Required with `html`; with `template_name`, overrides the template subject.",
+            "example": "What's new this spring",
             "maxLength": 998,
             "nullable": true,
             "type": "string"
@@ -1681,6 +1685,7 @@
           },
           "text": {
             "description": "Optional plain-text part (Handlebars). Derived from the HTML when omitted. When given, it must contain `{{{unsubscribe_url}}}` too.",
+            "example": "Our spring release is out.",
             "maxLength": 100000,
             "nullable": true,
             "type": "string"
@@ -1929,6 +1934,7 @@
             "type": "string"
           },
           "tracking_subdomain": {
+            "deprecated": true,
             "description": "Not offered: tracking uses track.productcraft.co, so any value is refused with 422 `TRACKING_NOT_AVAILABLE`.",
             "maxLength": 63,
             "type": "string"
@@ -2141,6 +2147,7 @@
         "properties": {
           "display_name": {
             "description": "Human-readable display name",
+            "example": "Acme Support",
             "type": "string"
           },
           "domain_id": {
@@ -2459,6 +2466,7 @@
           },
           "description": {
             "description": "One line under the name on the unsubscribe page.",
+            "example": "Product news, about once a month.",
             "maxLength": 200,
             "nullable": true,
             "type": "string"
@@ -9189,7 +9197,10 @@
           "data"
         ],
         "type": "object",
-        "x-pc-sdk-model": "GetSmtpConfig"
+        "x-pc-sdk-model": "WorkspaceSmtpConfig",
+        "x-pc-sdk-model-aliases": [
+          "GetSmtpConfig"
+        ]
       },
       "GitHubAppInstallResponseDto": {
         "properties": {
@@ -9721,6 +9732,7 @@
         "properties": {
           "body_html": {
             "description": "HTML body to render (Handlebars).",
+            "example": "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>",
             "type": "string"
           },
           "data": {
@@ -9730,6 +9742,7 @@
           },
           "subject": {
             "description": "Subject template (Handlebars).",
+            "example": "Your order {{order_id}} has shipped",
             "type": "string"
           }
         },
@@ -10589,14 +10602,10 @@
               "SERVICE_UNAVAILABLE",
               "GATEWAY_TIMEOUT",
               "SERVICE_NOT_ENABLED",
-              "INVALID_CREDENTIALS",
-              "SESSION_REVOKED",
               "MCP_NOT_PERMITTED",
               "MCP_WORKSPACE_MISMATCH",
               "PAK_NOT_PERMITTED",
-              "ACTIONS_NOT_GRANTABLE",
               "IDEMPOTENCY_KEY_REUSE",
-              "IDEMPOTENCY_KEY_REQUIRED",
               "IDEMPOTENCY_IN_PROGRESS",
               "INVALID_CURSOR",
               "INVALID_FORMAT",
@@ -10608,6 +10617,7 @@
               "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED",
               "WEBHOOK_EVENT_NOT_FOUND",
               "WEBHOOK_EVENT_TYPE_UNKNOWN",
+              "IDEMPOTENCY_KEY_REQUIRED",
               "APPROVAL_REQUIRED",
               "ATTACHMENT_NOT_FOUND",
               "AUDIENCE_REQUIRED",
@@ -10769,7 +10779,6 @@
         ],
         "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://productcraft.co/docs/errors#<code>.",
         "x-enum-descriptions": {
-          "ACTIONS_NOT_GRANTABLE": "The policy grants actions the caller does not hold.",
           "APPROVAL_REQUIRED": "An agent (an MCP grant, or an OAuth client acting for a user) cannot send from a mailbox, and a mailbox with `reply_approval: everyone` sends only approved drafts: create a draft, submit it, and a person approves it.",
           "ATTACHMENT_NOT_FOUND": "No attachment at this position, or it is no longer stored (attachments are kept 30 days).",
           "AUDIENCE_REQUIRED": "Pass segment_id, topic_id, or both.",
@@ -10837,7 +10846,6 @@
           "INTERNAL_SERVER_ERROR": "An unexpected server error. Retrying is safe for idempotent requests; quote `request_id` to support.",
           "INVALID_CAPABILITIES": "At least one capability (sending or receiving) must be enabled.",
           "INVALID_CONTACT_PROPERTY_VALUE": "A contact property value does not match the property type.",
-          "INVALID_CREDENTIALS": "The credentials were not accepted.",
           "INVALID_CSV": "The first line must be a header with an \"email\" column.",
           "INVALID_CURSOR": "The cursor is invalid; restart from the first page.",
           "INVALID_DATE": "A date is not valid ISO 8601.",
@@ -10922,7 +10930,6 @@
           "SEGMENT_TYPE_FIXED": "A static segment cannot take a rule: create a rule segment instead.",
           "SERVICE_NOT_ENABLED": "The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on.",
           "SERVICE_UNAVAILABLE": "The service or one of its dependencies is temporarily unavailable; retry.",
-          "SESSION_REVOKED": "The session behind this token was signed out or revoked.",
           "SES_IDENTITY_DELETE_FAILED": "The sending identity could not be removed from the email provider; retry.",
           "SHARE_LINK_NOT_FOUND": "This setup link does not exist, has expired or was revoked.",
           "SMTP_AUTH_PARTIAL": "SMTP username and password must be set together.",
@@ -10964,6 +10971,29 @@
           "sender_domain_not_in_workspace": "The address is not on a sending domain of this workspace (`details.fqdn`)."
         },
         "x-pc-error-docs": "https://productcraft.co/docs/errors#{code}",
+        "x-pc-error-status": {
+          "GITHUB_APP_ALREADY_CONFIGURED": 409,
+          "GITHUB_APP_INSTALLATION_FORBIDDEN": 403,
+          "GITHUB_APP_OWNER_REJECTED": 403,
+          "GITHUB_APP_SETUP_EXPIRED": 400,
+          "GITHUB_APP_SETUP_FAILED": 502,
+          "GITHUB_APP_VERIFY_FAILED": 502,
+          "GITHUB_WEBHOOK_MALFORMED": 400,
+          "GITHUB_WEBHOOK_SIGNATURE_INVALID": 401,
+          "IDEMPOTENCY_IN_PROGRESS": 409,
+          "IDEMPOTENCY_KEY_REQUIRED": 400,
+          "IDEMPOTENCY_KEY_REUSE": 409,
+          "INVALID_CURSOR": 400,
+          "INVALID_EMAIL": 200,
+          "INVALID_FORMAT": 400,
+          "INVALID_IDENTIFIER": 400,
+          "MCP_NOT_PERMITTED": 403,
+          "MCP_WORKSPACE_MISMATCH": 403,
+          "PAK_NOT_PERMITTED": 403,
+          "REFERENCE_NOT_FOUND": 422,
+          "RESOURCE_IN_USE": 409,
+          "SERVICE_NOT_ENABLED": 403
+        },
         "x-pc-open-enum": true
       },
       "MailStatsInWindowDto": {
@@ -12904,6 +12934,7 @@
         "properties": {
           "body_html": {
             "description": "HTML body to render (Handlebars).",
+            "example": "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>",
             "type": "string"
           },
           "data": {
@@ -12913,6 +12944,7 @@
           },
           "subject": {
             "description": "Subject template (Handlebars).",
+            "example": "Your order {{order_id}} has shipped",
             "type": "string"
           }
         },
@@ -14278,15 +14310,18 @@
         "properties": {
           "body_html": {
             "description": "HTML body (Handlebars).",
+            "example": "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>",
             "type": "string"
           },
           "body_text": {
             "description": "Plain-text body (Handlebars); omit or null to derive it from the HTML.",
+            "example": "Hi {{first_name}}, your order {{order_id}} has shipped.",
             "nullable": true,
             "type": "string"
           },
           "subject": {
             "description": "Subject line (Handlebars). Ignored for layouts and partials.",
+            "example": "Your order {{order_id}} has shipped",
             "maxLength": 255,
             "type": "string"
           },
@@ -14719,6 +14754,7 @@
           },
           "idempotency_key": {
             "description": "Optional per-row idempotency key. Same dedupe namespace as the `Idempotency-Key` request header.",
+            "example": "order-1042-shipped",
             "maxLength": 256,
             "type": "string"
           },
@@ -14743,6 +14779,7 @@
           },
           "subject": {
             "description": "Optional override for the rendered subject. Falls back to the template subject.",
+            "example": "Your order has shipped",
             "maxLength": 998,
             "type": "string"
           },
@@ -15590,6 +15627,7 @@
           },
           "subject": {
             "description": "Subject override (optional; uses template subject otherwise)",
+            "example": "Your order has shipped",
             "type": "string"
           },
           "tags": {
@@ -16180,7 +16218,10 @@
           "started_at"
         ],
         "type": "object",
-        "x-pc-sdk-model": "StartSync"
+        "x-pc-sdk-model": "SyncRun",
+        "x-pc-sdk-model-aliases": [
+          "StartSync"
+        ]
       },
       "StatsGranularity": {
         "enum": [
@@ -17079,6 +17120,7 @@
           },
           "to": {
             "description": "To and Cc addresses to test with (default: the route address).",
+            "example": "support@inbound.acme.com",
             "items": {
               "type": "string"
             },
@@ -17909,22 +17951,27 @@
         "properties": {
           "background_color": {
             "description": "Page background — the area outside the email card.",
+            "example": "#f4f4f7",
             "type": "string"
           },
           "brand_name": {
             "description": "Display name shown in the email header (falls back to your workspace display name if not set).",
+            "example": "Acme",
             "type": "string"
           },
           "button_radius": {
             "description": "CSS length value for button border-radius (e.g. \"6px\", \"0\", \"9999px\" for fully round).",
+            "example": "6px",
             "type": "string"
           },
           "card_background_color": {
             "description": "Email card background.",
+            "example": "#ffffff",
             "type": "string"
           },
           "container_max_width": {
             "description": "Maximum width of the email card. Bulletproof tables max-out at this.",
+            "example": "600px",
             "type": "string"
           },
           "extras": {
@@ -17939,14 +17986,17 @@
           },
           "font_stack": {
             "description": "CSS font-family stack. Email clients can't use webfonts reliably — list system fonts in fallback order.",
+            "example": "-apple-system, 'Segoe UI', Roboto, sans-serif",
             "type": "string"
           },
           "footer_address": {
             "description": "Postal address line for compliance footers (CAN-SPAM, etc.). Plain text, displayed verbatim.",
+            "example": "Acme Inc., 1 Main St, Springfield",
             "type": "string"
           },
           "footer_html": {
             "description": "Custom HTML to render in the email footer. Inline styles only — no <style> tags. Used by templates that opt into `{{> bp.footer}}`.",
+            "example": "<p>Acme Inc., 1 Main St, Springfield</p>",
             "type": "string"
           },
           "logo_url": {
@@ -17957,14 +18007,17 @@
           },
           "muted_text_color": {
             "description": "Muted text color for footers + secondary copy.",
+            "example": "#6b7280",
             "type": "string"
           },
           "primary_color": {
             "description": "Primary brand color. Used for buttons, links, and accent strokes. Hex string (e.g. #2d29d7).",
+            "example": "#4f46e5",
             "type": "string"
           },
           "secondary_color": {
             "description": "Secondary brand color, typically darker than primary. Used for hover states + secondary accents.",
+            "example": "#0ea5e9",
             "type": "string"
           },
           "social_links": {
@@ -17976,6 +18029,7 @@
           },
           "text_color": {
             "description": "Body text color (default: near-black).",
+            "example": "#111827",
             "type": "string"
           }
         },
@@ -17985,18 +18039,21 @@
         "properties": {
           "from": {
             "description": "Sender: `ada@example.com` or `Ada <ada@example.com>`, on an active sending domain of this workspace. Omit to use the workspace default sender (resolved and fixed when the broadcast is sent).",
+            "example": "Acme <news@acme.com>",
             "maxLength": 320,
             "nullable": true,
             "type": "string"
           },
           "html": {
             "description": "Inline HTML body (Handlebars), instead of `template_name`. Rendered per recipient with the contact as data (`{{first_name}}`, `{{email}}`, property keys, or `{{contact.plan}}`). Must contain `{{{unsubscribe_url}}}` before the broadcast can be sent.",
+            "example": "<p>Our spring release is out.</p>",
             "maxLength": 100000,
             "nullable": true,
             "type": "string"
           },
           "name": {
             "description": "New internal name.",
+            "example": "Spring release",
             "maxLength": 100,
             "minLength": 1,
             "type": "string"
@@ -18022,17 +18079,20 @@
           },
           "subject": {
             "description": "New subject line; null clears it.",
+            "example": "What's new this spring",
             "maxLength": 998,
             "nullable": true,
             "type": "string"
           },
           "template_name": {
             "description": "Set to null to switch to inline `html`.",
+            "example": "spring-release",
             "nullable": true,
             "type": "string"
           },
           "text": {
             "description": "Optional plain-text part (Handlebars). Derived from the HTML when omitted. When given, it must contain `{{{unsubscribe_url}}}` too.",
+            "example": "Our spring release is out.",
             "maxLength": 100000,
             "nullable": true,
             "type": "string"
@@ -18074,12 +18134,14 @@
           },
           "first_name": {
             "description": "New first name; null clears it.",
+            "example": "Ada",
             "maxLength": 255,
             "nullable": true,
             "type": "string"
           },
           "last_name": {
             "description": "New last name; null clears it.",
+            "example": "Lovelace",
             "maxLength": 255,
             "nullable": true,
             "type": "string"
@@ -18163,6 +18225,7 @@
           },
           "dns_provider": {
             "description": "Identifier from the wizard's provider list. Free-form so we can ship new entries without a migration. NULL clears the choice.",
+            "example": "cloudflare",
             "nullable": true,
             "type": "string"
           },
@@ -18197,6 +18260,7 @@
             "type": "string"
           },
           "tracking_subdomain": {
+            "deprecated": true,
             "description": "Not offered: tracking uses track.productcraft.co, so any value is refused with 422 `TRACKING_NOT_AVAILABLE`.",
             "maxLength": 63,
             "type": "string"
@@ -18379,6 +18443,7 @@
         "properties": {
           "color": {
             "description": "New colour as `#rrggbb`; null removes it.",
+            "example": "#4f46e5",
             "nullable": true,
             "pattern": "^#[0-9a-fA-F]{6}$",
             "type": "string"
@@ -18398,6 +18463,7 @@
         "properties": {
           "display_name": {
             "description": "Display name",
+            "example": "Acme Support",
             "type": "string"
           },
           "reply_approval": {
@@ -18444,12 +18510,14 @@
         "properties": {
           "description": {
             "description": "New description; null clears it.",
+            "example": "Customers on a paid plan.",
             "maxLength": 300,
             "nullable": true,
             "type": "string"
           },
           "name": {
             "description": "New name of the segment.",
+            "example": "Paid customers",
             "maxLength": 100,
             "minLength": 1,
             "type": "string"
@@ -18493,12 +18561,14 @@
         "properties": {
           "description": {
             "description": "New description; null clears it.",
+            "example": "Product news, about once a month.",
             "maxLength": 200,
             "nullable": true,
             "type": "string"
           },
           "name": {
             "description": "New display name of the topic.",
+            "example": "Product news",
             "maxLength": 50,
             "type": "string"
           },
@@ -18713,6 +18783,7 @@
           },
           "password": {
             "description": "SMTP password. Stored encrypted at rest; never returned by GET endpoints.",
+            "example": "smtp-app-password",
             "maxLength": 1024,
             "minLength": 1,
             "type": "string"
@@ -18731,6 +18802,7 @@
           },
           "username": {
             "description": "SMTP username. May be omitted alongside password for anonymous SMTP (e.g. postfix on a private network); otherwise both are required.",
+            "example": "apikey",
             "maxLength": 255,
             "minLength": 1,
             "type": "string"
@@ -18749,10 +18821,12 @@
         "properties": {
           "body_html": {
             "description": "HTML body (Handlebars)",
+            "example": "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>",
             "type": "string"
           },
           "body_text": {
             "description": "Plain-text body (Handlebars). Auto-derived if omitted.",
+            "example": "Hi {{first_name}}, your order {{order_id}} has shipped.",
             "type": "string"
           },
           "kind": {
@@ -18772,11 +18846,15 @@
           },
           "subject": {
             "description": "Subject line (Handlebars). Layouts and partials ignore this field — they are not standalone-sendable. Pass an empty string for those.",
+            "example": "Your order {{order_id}} has shipped",
             "maxLength": 255,
             "type": "string"
           },
           "tags": {
             "description": "Workspace-scoped labels for organizing templates. Free-form strings; the editor surfaces existing tags as autocomplete.",
+            "example": [
+              "orders"
+            ],
             "items": {
               "type": "string"
             },
@@ -18790,6 +18868,7 @@
           },
           "version_note": {
             "description": "Note stored on the version this write publishes (tasks/mail-api/087), e.g. \"Shorter subject\". A write that changes the subject, a body or the variables schema publishes the next version at once; one that changes only tags publishes nothing. To edit without publishing, use `PUT /templates/{name}/draft`.",
+            "example": "Add the tracking link",
             "maxLength": 500,
             "type": "string"
           }
@@ -18827,6 +18906,7 @@
           },
           "password": {
             "description": "SMTP password. Stored encrypted at rest; never returned by GET endpoints.",
+            "example": "smtp-app-password",
             "maxLength": 1024,
             "minLength": 1,
             "type": "string"
@@ -18845,6 +18925,7 @@
           },
           "username": {
             "description": "SMTP username. May be omitted alongside password for anonymous SMTP (e.g. postfix on a private network); otherwise both are required.",
+            "example": "apikey",
             "maxLength": 255,
             "minLength": 1,
             "type": "string"
@@ -28366,7 +28447,7 @@
                 }
               }
             },
-            "description": "`IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
+            "description": "`DOMAIN_NOT_CLAIMABLE`: no workspace holds the domain (`details.reason: not_registered`; add it with `POST /domains`) or this workspace already does (`already_yours`). `DOMAIN_CLAIM_EXISTS`: this workspace already has an open claim for it (`details.id`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying with the same key (sent with `IDEMPOTENCY_IN_PROGRESS`).",
@@ -28380,6 +28461,8 @@
             },
             "x-pc-error-codes": [
               "CONFLICT",
+              "DOMAIN_NOT_CLAIMABLE",
+              "DOMAIN_CLAIM_EXISTS",
               "IDEMPOTENCY_KEY_REUSE",
               "IDEMPOTENCY_IN_PROGRESS"
             ]
@@ -32051,14 +32134,15 @@
                 }
               }
             },
-            "description": "No per-domain override to delete",
+            "description": "No per-domain override to delete (`SMTP_CONFIG_NOT_FOUND`).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "NOT_FOUND"
+              "NOT_FOUND",
+              "SMTP_CONFIG_NOT_FOUND"
             ]
           },
           "429": {
@@ -32382,7 +32466,7 @@
                 }
               }
             },
-            "description": "Validation failure or username/password mismatch.",
+            "description": "Validation failure, a password without a username (`SMTP_AUTH_PARTIAL`), or a username with no password given or stored (`SMTP_PASSWORD_REQUIRED`).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -32390,7 +32474,9 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "SMTP_AUTH_PARTIAL",
+              "SMTP_PASSWORD_REQUIRED"
             ]
           },
           "401": {
@@ -32644,14 +32730,15 @@
                 }
               }
             },
-            "description": "No per-domain override saved",
+            "description": "No per-domain override saved (`SMTP_CONFIG_NOT_FOUND`).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "NOT_FOUND"
+              "NOT_FOUND",
+              "SMTP_CONFIG_NOT_FOUND"
             ]
           },
           "429": {
@@ -35434,7 +35521,7 @@
                 }
               }
             },
-            "description": "`IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
+            "description": "`TEMPLATE_KIND_NOT_SENDABLE`: the named template is a layout or partial. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying with the same key (sent with `IDEMPOTENCY_IN_PROGRESS`).",
@@ -35448,6 +35535,7 @@
             },
             "x-pc-error-codes": [
               "CONFLICT",
+              "TEMPLATE_KIND_NOT_SENDABLE",
               "IDEMPOTENCY_KEY_REUSE",
               "IDEMPOTENCY_IN_PROGRESS"
             ]
@@ -35994,7 +36082,7 @@
                 }
               }
             },
-            "description": "A parameter is invalid: `domain_id` or `api_key_id` is not a UUID; more than 100 `domain_id`; an unknown `timezone`, `granularity`, `source` or dimension; a date that does not parse; `end_date` not after `start_date`; a range longer than 30 days or starting before the 30-day retention; or `granularity=hourly` over more than 7 days. The reason is in `message`.",
+            "description": "A parameter is invalid: `domain_id` or `api_key_id` is not a UUID; more than 100 `domain_id`; an unknown `timezone` (`INVALID_TIMEZONE`), `granularity`, `source` or dimension; a date that does not parse (`INVALID_DATE`); `end_date` not after `start_date` (`INVALID_DATE_RANGE`); a range longer than 30 days (`DATE_RANGE_TOO_WIDE`) or starting before the 30-day retention (`DATE_RANGE_BEYOND_RETENTION`); or `granularity=hourly` over more than 7 days. The reason is in `message`.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -36002,7 +36090,12 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_TIMEZONE",
+              "INVALID_DATE",
+              "INVALID_DATE_RANGE",
+              "DATE_RANGE_TOO_WIDE",
+              "DATE_RANGE_BEYOND_RETENTION"
             ]
           },
           "401": {
@@ -36462,7 +36555,7 @@
                 }
               }
             },
-            "description": "`IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
+            "description": "`MAIL_EMAIL_NOT_SCHEDULED`: it was already sent, is going out right now, or was canceled. Or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying with the same key (sent with `IDEMPOTENCY_IN_PROGRESS`).",
@@ -36476,6 +36569,7 @@
             },
             "x-pc-error-codes": [
               "CONFLICT",
+              "MAIL_EMAIL_NOT_SCHEDULED",
               "IDEMPOTENCY_KEY_REUSE",
               "IDEMPOTENCY_IN_PROGRESS"
             ]
@@ -40024,6 +40118,26 @@
             "x-pc-error-codes": [
               "RATE_LIMITED"
             ]
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`GITHUB_APP_NOT_INSTALLED`: the GitHub App was uninstalled from the account; install it again. `GITHUB_APP_SUSPENDED`: the installation is suspended or lost access to the repository.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "SERVICE_UNAVAILABLE",
+              "GITHUB_APP_NOT_INSTALLED",
+              "GITHUB_APP_SUSPENDED"
+            ]
           }
         },
         "security": [
@@ -40181,14 +40295,15 @@
                 }
               }
             },
-            "description": "Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing.",
+            "description": "Workspace not found (`NOT_FOUND`), or `GITHUB_REPO_NOT_INSTALLED`: the repository is not one the GitHub App is installed on.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "NOT_FOUND"
+              "NOT_FOUND",
+              "GITHUB_REPO_NOT_INSTALLED"
             ]
           },
           "429": {
@@ -40216,6 +40331,26 @@
             },
             "x-pc-error-codes": [
               "RATE_LIMITED"
+            ]
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`GITHUB_APP_NOT_INSTALLED`: the GitHub App was uninstalled from the account; install it again. `GITHUB_APP_SUSPENDED`: the installation is suspended or lost access to the repository.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "SERVICE_UNAVAILABLE",
+              "GITHUB_APP_NOT_INSTALLED",
+              "GITHUB_APP_SUSPENDED"
             ]
           }
         },
@@ -40379,14 +40514,15 @@
                 }
               }
             },
-            "description": "Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing.",
+            "description": "Workspace not found (`NOT_FOUND`), or `GITHUB_REPO_NOT_INSTALLED`: the repository is not one the GitHub App is installed on.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "NOT_FOUND"
+              "NOT_FOUND",
+              "GITHUB_REPO_NOT_INSTALLED"
             ]
           },
           "409": {
@@ -40440,6 +40576,26 @@
             },
             "x-pc-error-codes": [
               "RATE_LIMITED"
+            ]
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`GITHUB_APP_NOT_INSTALLED`: the GitHub App was uninstalled from the account; install it again. `GITHUB_APP_SUSPENDED`: the installation is suspended or lost access to the repository.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "SERVICE_UNAVAILABLE",
+              "GITHUB_APP_NOT_INSTALLED",
+              "GITHUB_APP_SUSPENDED"
             ]
           }
         },
@@ -45655,7 +45811,7 @@
                 }
               }
             },
-            "description": "Invalid filter or cursor: an unknown status or source, a malformed uuid or date-time, `q` over 200 characters, `created_after` not earlier than `created_before`, or a window wider than 30 days. The reason is in `message`.",
+            "description": "Invalid filter or cursor: an unknown status or source, a malformed uuid or date-time, `q` over 200 characters, `created_after` not earlier than `created_before` (`INVALID_DATE_WINDOW`), or a window wider than 30 days (`DATE_WINDOW_TOO_WIDE`). The reason is in `message`.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -45663,7 +45819,9 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_DATE_WINDOW",
+              "DATE_WINDOW_TOO_WIDE"
             ]
           },
           "401": {
@@ -45971,7 +46129,7 @@
                 }
               }
             },
-            "description": "Invalid filter: an unknown status or source, a malformed uuid or date-time, `q` over 200 characters, `created_after` not earlier than `created_before`, or a window wider than 30 days. The reason is in `message`.",
+            "description": "Invalid filter: an unknown status or source, a malformed uuid or date-time, `q` over 200 characters, `created_after` not earlier than `created_before` (`INVALID_DATE_WINDOW`), or a window wider than 30 days (`DATE_WINDOW_TOO_WIDE`). The reason is in `message`.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -45979,7 +46137,9 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_DATE_WINDOW",
+              "DATE_WINDOW_TOO_WIDE"
             ]
           },
           "401": {
@@ -47238,7 +47398,7 @@
                 }
               }
             },
-            "description": "Invalid filter or cursor: a malformed uuid, boolean or date-time, `q` over 200 characters, `received_after` not earlier than `received_before`, or a window wider than 30 days. The reason is in `message`.",
+            "description": "Invalid filter or cursor: a malformed uuid, boolean or date-time, `q` over 200 characters, `received_after` not earlier than `received_before` (`INVALID_DATE_WINDOW`), or a window wider than 30 days (`DATE_WINDOW_TOO_WIDE`). The reason is in `message`.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -47246,7 +47406,9 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_DATE_WINDOW",
+              "DATE_WINDOW_TOO_WIDE"
             ]
           },
           "401": {
@@ -47502,7 +47664,7 @@
                 }
               }
             },
-            "description": "Invalid filter or cursor: a malformed uuid, boolean or date-time, `q` over 200 characters, `received_after` not earlier than `received_before`, or a window wider than 30 days. The reason is in `message`.",
+            "description": "Invalid filter or cursor: a malformed uuid, boolean or date-time, `q` over 200 characters, `received_after` not earlier than `received_before` (`INVALID_DATE_WINDOW`), or a window wider than 30 days (`DATE_WINDOW_TOO_WIDE`). The reason is in `message`.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -47510,7 +47672,9 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_DATE_WINDOW",
+              "DATE_WINDOW_TOO_WIDE"
             ]
           },
           "401": {
@@ -50662,14 +50826,15 @@
                 }
               }
             },
-            "description": "No SMTP config to delete",
+            "description": "No SMTP config to delete (`SMTP_CONFIG_NOT_FOUND`).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "NOT_FOUND"
+              "NOT_FOUND",
+              "SMTP_CONFIG_NOT_FOUND"
             ]
           },
           "429": {
@@ -50971,7 +51136,7 @@
                 }
               }
             },
-            "description": "Validation failure or username/password mismatch.",
+            "description": "Validation failure, a password without a username (`SMTP_AUTH_PARTIAL`), or a username with no password given or stored (`SMTP_PASSWORD_REQUIRED`).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -50979,7 +51144,9 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "SMTP_AUTH_PARTIAL",
+              "SMTP_PASSWORD_REQUIRED"
             ]
           },
           "401": {
@@ -51402,14 +51569,15 @@
                 }
               }
             },
-            "description": "No SMTP config saved",
+            "description": "No SMTP config saved (`SMTP_CONFIG_NOT_FOUND`).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "NOT_FOUND"
+              "NOT_FOUND",
+              "SMTP_CONFIG_NOT_FOUND"
             ]
           },
           "429": {
@@ -53634,7 +53802,7 @@
                 }
               }
             },
-            "description": "`IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
+            "description": "`TEMPLATE_MANAGED_IN_GITHUB`: the template is synced from GitHub; change the file in the repository or detach it first. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying with the same key (sent with `IDEMPOTENCY_IN_PROGRESS`).",
@@ -53648,6 +53816,7 @@
             },
             "x-pc-error-codes": [
               "CONFLICT",
+              "TEMPLATE_MANAGED_IN_GITHUB",
               "IDEMPOTENCY_KEY_REUSE",
               "IDEMPOTENCY_IN_PROGRESS"
             ]
@@ -54794,7 +54963,7 @@
                 }
               }
             },
-            "description": "`IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
+            "description": "`TEMPLATE_NOT_SYNCED`: the template was created in Mail, not synced from GitHub. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying with the same key (sent with `IDEMPOTENCY_IN_PROGRESS`).",
@@ -54808,6 +54977,7 @@
             },
             "x-pc-error-codes": [
               "CONFLICT",
+              "TEMPLATE_NOT_SYNCED",
               "IDEMPOTENCY_KEY_REUSE",
               "IDEMPOTENCY_IN_PROGRESS"
             ]
@@ -55018,7 +55188,7 @@
                 }
               }
             },
-            "description": "`IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
+            "description": "`TEMPLATE_NOT_SYNCED`: the template is not synced from GitHub. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying with the same key (sent with `IDEMPOTENCY_IN_PROGRESS`).",
@@ -55032,6 +55202,7 @@
             },
             "x-pc-error-codes": [
               "CONFLICT",
+              "TEMPLATE_NOT_SYNCED",
               "IDEMPOTENCY_KEY_REUSE",
               "IDEMPOTENCY_IN_PROGRESS"
             ]
@@ -58114,7 +58285,7 @@
     },
     "/v1/workspaces/{workspace_id}/threads": {
       "get": {
-        "description": "Conversations across every mailbox you may list (`mail.list` on `pcft:envoi:mailbox/<id>`), or the ones in `mailbox_id`; newest message first. Filter by `status` (default `open`, the inbox), `unread`, `assignee`, `label` and the search `q`. Words in `q` match message bodies only when you hold `mail.message.body.read`; otherwise only subjects and addresses, and `snippet` is null.",
+        "description": "Conversations across every mailbox you may list (`mail.list` on `pcft:mail:mailbox/<id>`), or the ones in `mailbox_id`; newest message first. Filter by `status` (default `open`, the inbox), `unread`, `assignee`, `label` and the search `q`. Words in `q` match message bodies only when you hold `mail.message.body.read`; otherwise only subjects and addresses, and `snippet` is null.",
         "operationId": "InboxController_list",
         "parameters": [
           {
@@ -58129,7 +58300,7 @@
             }
           },
           {
-            "description": "Only these mailboxes (repeat the parameter, or comma-separate). Omit for every mailbox you may list (`mail.list` on `pcft:envoi:mailbox/<id>`). A mailbox you may not list is 403.",
+            "description": "Only these mailboxes (repeat the parameter, or comma-separate). Omit for every mailbox you may list (`mail.list` on `pcft:mail:mailbox/<id>`). A mailbox you may not list is 403.",
             "example": [
               "5c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
             ],

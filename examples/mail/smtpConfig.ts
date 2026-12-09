@@ -16,7 +16,7 @@ const mail = new Mail();
 
 // smtpConfig.retrieve: Get the workspace-default SMTP config (returns null if unset). Per-domain overrides live under /workspaces/:id/domains/:domainId/smtp-config.
 {
-  const getSmtpConfig = await mail.smtpConfig.retrieve();
+  const workspaceSmtpConfig = await mail.smtpConfig.retrieve();
 }
 
 // smtpConfig.update: Create or update the workspace-default SMTP config (resets verification)

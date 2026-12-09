@@ -188,10 +188,12 @@
         "properties": {
           "action": {
             "description": "Action to decide, `<service>.<resource>.<verb>`.",
+            "example": "mail.send",
             "type": "string"
           },
           "resource": {
             "description": "URN the action targets. Omitted means `*`, the strict reading.",
+            "example": "pcft:mail:domain/5e1f3a2b-8c4d-4e6f-9a0b-1c2d3e4f5a6b",
             "type": "string"
           }
         },
@@ -433,21 +435,25 @@
         "properties": {
           "code": {
             "description": "OAuth authorization code returned by the IdP. Optional — either `idToken` or `code` must be supplied.",
+            "example": "c8d1f0a2e4b6",
             "maxLength": 2048,
             "type": "string"
           },
           "id_token": {
             "description": "JWT id_token from the IdP (OIDC providers; Apple form_post). Optional — either `idToken` or `code` must be supplied.",
+            "example": "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxMjMifQ.sig",
             "maxLength": 8192,
             "type": "string"
           },
           "state": {
             "description": "Opaque state token returned by the IdP, minted at `/start`. Single-use; binds the callback to a specific browser session.",
+            "example": "st_8KqP2vXr7mLw",
             "maxLength": 512,
             "type": "string"
           },
           "user": {
             "description": "Apple-only first-signin payload: JSON-encoded `{ name, email }`. Apple returns this only the first time a user signs in. Not signed — treated as untrusted input by the controller's payload parser.",
+            "example": "{\"name\":{\"firstName\":\"Ada\",\"lastName\":\"Lovelace\"}}",
             "maxLength": 4096,
             "type": "string"
           }
@@ -555,6 +561,7 @@
           },
           "client_uri": {
             "description": "Absolute https homepage for the client.",
+            "example": "https://agent.example.com",
             "nullable": true,
             "type": "string"
           },
@@ -571,6 +578,7 @@
           },
           "logo_uri": {
             "description": "Absolute https logo URL. Stored but deliberately never rendered on the consent screen — a client-supplied image is client-supplied display text by another name.",
+            "example": "https://agent.example.com/logo.png",
             "nullable": true,
             "type": "string"
           },
@@ -709,6 +717,7 @@
         "properties": {
           "code": {
             "description": "The 6-digit code from the app or the email.",
+            "example": "482913",
             "pattern": "^\\d{6}$",
             "type": "string"
           }
@@ -1459,7 +1468,7 @@
           },
           "resource": {
             "description": "Resource URN every action is decided against. Omitted means `*`, which the human’s URN-narrowed denies still constrain.",
-            "example": "pcft:envoi:domain/8f14e45f-ceea-467a-9c1a-2b8a4f2a11c3",
+            "example": "pcft:mail:domain/8f14e45f-ceea-467a-9c1a-2b8a4f2a11c3",
             "maxLength": 500,
             "type": "string"
           }
@@ -1500,7 +1509,7 @@
           },
           "resource": {
             "description": "Resource URN the action targets. Omitted means `*`, which the human’s URN-narrowed denies still constrain.",
-            "example": "pcft:envoi:domain/8f14e45f-ceea-467a-9c1a-2b8a4f2a11c3",
+            "example": "pcft:mail:domain/8f14e45f-ceea-467a-9c1a-2b8a4f2a11c3",
             "maxLength": 500,
             "type": "string"
           }
@@ -2261,13 +2270,16 @@
       "IntrospectionRequestDto": {
         "properties": {
           "client_id": {
+            "example": "pcft_client_9Xc2Lq7R",
             "type": "string"
           },
           "client_secret": {
+            "example": "pcft_cs_4Tn8Vb2Lm6",
             "type": "string"
           },
           "token": {
             "description": "The access token to introspect.",
+            "example": "pcft_live_3kTq9vXr2mLw8NpB",
             "type": "string"
           }
         },
@@ -3149,6 +3161,7 @@
           },
           "mfa_token": {
             "description": "`mfa_token` from the sign-in answer.",
+            "example": "mfa_9Xc2Lq7Rt4Vb",
             "maxLength": 256,
             "type": "string"
           }
@@ -3163,6 +3176,7 @@
         "properties": {
           "mfa_token": {
             "description": "`mfa_token` from the sign-in answer.",
+            "example": "mfa_9Xc2Lq7Rt4Vb",
             "maxLength": 256,
             "type": "string"
           }
@@ -3176,6 +3190,7 @@
         "properties": {
           "code": {
             "description": "6-digit TOTP or email code.",
+            "example": "482913",
             "pattern": "^\\d{6}$",
             "type": "string"
           },
@@ -3186,11 +3201,13 @@
           },
           "mfa_token": {
             "description": "`mfa_token` from the sign-in answer.",
+            "example": "mfa_9Xc2Lq7Rt4Vb",
             "maxLength": 256,
             "type": "string"
           },
           "recovery_code": {
             "description": "A recovery code (`abcd-efgh-jk`, case-insensitive, dashes optional). Works once.",
+            "example": "a1b2-c3d4-e5f6",
             "type": "string"
           },
           "webauthn": {
@@ -3495,20 +3512,19 @@
               "SERVICE_UNAVAILABLE",
               "GATEWAY_TIMEOUT",
               "SERVICE_NOT_ENABLED",
-              "INVALID_CREDENTIALS",
-              "SESSION_REVOKED",
               "MCP_NOT_PERMITTED",
               "MCP_WORKSPACE_MISMATCH",
               "PAK_NOT_PERMITTED",
-              "ACTIONS_NOT_GRANTABLE",
               "IDEMPOTENCY_KEY_REUSE",
-              "IDEMPOTENCY_KEY_REQUIRED",
               "IDEMPOTENCY_IN_PROGRESS",
               "INVALID_CURSOR",
               "INVALID_FORMAT",
               "INVALID_IDENTIFIER",
               "REFERENCE_NOT_FOUND",
               "RESOURCE_IN_USE",
+              "INVALID_CREDENTIALS",
+              "SESSION_REVOKED",
+              "ACTIONS_NOT_GRANTABLE",
               "ACCOUNT_DEACTIVATED",
               "ACCOUNT_SUSPENDED",
               "ACTIVE_SUBSCRIPTION_ON_SHARED_WORKSPACE",
@@ -3590,7 +3606,6 @@
           "GONE": "The resource existed but has been removed for good.",
           "HUMAN_SESSION_REQUIRED": "This route needs a person's own session; workspace API keys and OAuth/MCP tokens cannot use it.",
           "IDEMPOTENCY_IN_PROGRESS": "A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response.",
-          "IDEMPOTENCY_KEY_REQUIRED": "This operation requires an `Idempotency-Key` header.",
           "IDEMPOTENCY_KEY_REUSE": "The `Idempotency-Key` was already used with a different body or route.",
           "INTERNAL_SERVER_ERROR": "An unexpected server error. Retrying is safe for idempotent requests; quote `request_id` to support.",
           "INVALID_CREDENTIALS": "The credentials were not accepted.",
@@ -3666,6 +3681,22 @@
           "WORKSPACE_NOT_FOUND": "No workspace with this id or slug that you belong to."
         },
         "x-pc-error-docs": "https://productcraft.co/docs/errors#{code}",
+        "x-pc-error-status": {
+          "ACTIONS_NOT_GRANTABLE": 403,
+          "IDEMPOTENCY_IN_PROGRESS": 409,
+          "IDEMPOTENCY_KEY_REUSE": 409,
+          "INVALID_CREDENTIALS": 401,
+          "INVALID_CURSOR": 400,
+          "INVALID_FORMAT": 400,
+          "INVALID_IDENTIFIER": 400,
+          "MCP_NOT_PERMITTED": 403,
+          "MCP_WORKSPACE_MISMATCH": 403,
+          "PAK_NOT_PERMITTED": 403,
+          "REFERENCE_NOT_FOUND": 422,
+          "RESOURCE_IN_USE": 409,
+          "SERVICE_NOT_ENABLED": 403,
+          "SESSION_REVOKED": 401
+        },
         "x-pc-open-enum": true
       },
       "PolicyActionAccess": {
@@ -3727,7 +3758,7 @@
             "example": "allow"
           },
           "resources": {
-            "description": "Resource URNs the statement applies to. Use `[\"*\"]` for workspace-wide. Per-resource scoping (e.g. `pcft:agora:community/<uuid>`) is supported by the PAK lane today; custom roles accept only `[\"*\"]` for now.",
+            "description": "Resource URNs the statement applies to. Use `[\"*\"]` for workspace-wide. Per-resource scoping (e.g. `pcft:social:community/<uuid>`) is supported by the PAK lane today; custom roles accept only `[\"*\"]` for now.",
             "example": [
               "*"
             ],
@@ -4041,6 +4072,7 @@
         "properties": {
           "label": {
             "description": "New name (1-64).",
+            "example": "Work laptop",
             "maxLength": 64,
             "minLength": 1,
             "type": "string"
@@ -4086,17 +4118,21 @@
       "RevocationRequestDto": {
         "properties": {
           "client_id": {
+            "example": "pcft_client_9Xc2Lq7R",
             "type": "string"
           },
           "client_secret": {
+            "example": "pcft_cs_4Tn8Vb2Lm6",
             "type": "string"
           },
           "token": {
             "description": "The access or refresh token to revoke.",
+            "example": "pcft_rt_7Hq2Lx9Vm3Tc",
             "type": "string"
           },
           "token_type_hint": {
             "description": "`access_token` or `refresh_token`. Advisory only.",
+            "example": "refresh_token",
             "type": "string"
           }
         },
@@ -4466,6 +4502,7 @@
         "properties": {
           "label": {
             "description": "Name for the factor (max 64).",
+            "example": "Work phone",
             "maxLength": 64,
             "type": "string"
           }
@@ -4591,6 +4628,7 @@
         "properties": {
           "code": {
             "description": "6-digit TOTP or email code.",
+            "example": "482913",
             "pattern": "^\\d{6}$",
             "type": "string"
           },
@@ -4601,11 +4639,13 @@
           },
           "password": {
             "description": "Only for an account WITHOUT factors: its password.",
+            "example": "correct horse battery staple",
             "maxLength": 1024,
             "type": "string"
           },
           "recovery_code": {
             "description": "A recovery code. Works once.",
+            "example": "a1b2-c3d4-e5f6",
             "type": "string"
           },
           "webauthn": {
@@ -4620,18 +4660,22 @@
         "properties": {
           "client_id": {
             "description": "Client identifier. Required for public clients; confidential clients may instead use HTTP Basic.",
+            "example": "pcft_client_9Xc2Lq7R",
             "type": "string"
           },
           "client_secret": {
             "description": "Client secret for `client_secret_post` authentication.",
+            "example": "pcft_cs_4Tn8Vb2Lm6",
             "type": "string"
           },
           "code": {
             "description": "The single-use authorization code. `authorization_code` grant only.",
+            "example": "ac_7Hq2Lx9Vm3Tc",
             "type": "string"
           },
           "code_verifier": {
             "description": "PKCE verifier. Required on the `authorization_code` grant — there is no non-PKCE path.",
+            "example": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
             "type": "string"
           },
           "grant_type": {
@@ -4641,18 +4685,22 @@
           },
           "redirect_uri": {
             "description": "Must be byte-identical to the `redirect_uri` used at `/authorize`. `authorization_code` grant only.",
+            "example": "https://agent.example.com/callback",
             "type": "string"
           },
           "refresh_token": {
             "description": "The rotating refresh token. `refresh_token` grant only.",
+            "example": "pcft_rt_7Hq2Lx9Vm3Tc",
             "type": "string"
           },
           "resource": {
             "description": "RFC 8707 resource indicator. Must match the one the grant was created for.",
+            "example": "https://api.mail.productcraft.co",
             "type": "string"
           },
           "scope": {
             "description": "Narrowed preset name(s) on the `refresh_token` grant. A preset the original grant did not carry is rejected; narrowing keeps every deny and only removes actions, so it can never widen.",
+            "example": "mail.send mail.read",
             "type": "string"
           }
         },

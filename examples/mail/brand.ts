@@ -16,7 +16,7 @@ const mail = new Mail();
 
 // brand.update: Replace the workspace brand. Any field omitted from the body is reset to the platform default for that field. To partially-update, send back what GET returned with the desired diff applied.
 {
-  const brand = await mail.brand.update({ background_color: "string" });
+  const brand = await mail.brand.update({ background_color: "#f4f4f7" });
 }
 
 export {};

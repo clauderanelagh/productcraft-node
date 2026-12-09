@@ -84,7 +84,7 @@ const mail = new Mail();
 
 // mailboxes.update: Update mailbox display name, retention, reply approval (`reply_approval`), or status. Status transitions are restricted (active ↔ suspended; archived is terminal).
 {
-  const mailbox = await mail.mailboxes.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { display_name: "string" });
+  const mailbox = await mail.mailboxes.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { display_name: "Acme Support" });
 }
 
 export {};

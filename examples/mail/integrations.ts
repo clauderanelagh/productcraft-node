@@ -36,7 +36,7 @@ const mail = new Mail();
 
 // integrations.github.sync.create: Trigger an immediate sync from GitHub. Returns a sync id to poll. The request and the result are written to the workspace audit log.
 {
-  const startSync = await mail.integrations.github.sync.create();
+  const syncRun = await mail.integrations.github.sync.create();
 }
 
 // integrations.github.sync.latest: The most recent sync that changed or rejected something (kept 30 days), with the per-file errors and skips. 404 when there is none.

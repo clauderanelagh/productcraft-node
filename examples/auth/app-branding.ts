@@ -11,7 +11,7 @@ const auth = new Auth();
 
 // branding.update: Update the hosted sign-in branding. Only the fields you send change; null clears a field.
 {
-  const appBranding = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").branding.update({ accent: "string" });
+  const appBranding = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").branding.update({ accent: "#4f46e5" });
 }
 
 export {};

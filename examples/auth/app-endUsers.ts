@@ -138,7 +138,7 @@ const auth = new Auth();
 
 // endUsers.imports.mappings.update: Rename, save or change an import mapping.
 {
-  const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { columns: ["string"] });
+  const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { columns: ["email", "first_name", "last_name"] });
 }
 
 // endUsers.imports.retrieve: Import job status and per-row error report. Never returns the uploaded file.

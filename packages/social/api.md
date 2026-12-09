@@ -78,7 +78,7 @@ List communities in a workspace, newest-first. Cursor-paginated as of task 008 /
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid `status`, over-length `q`, or a malformed cursor. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_SEARCH_QUERY` | Invalid `status`, over-length `q` (`INVALID_SEARCH_QUERY`), or a malformed cursor. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `social.list`, or the workspace has not enabled the `social` service. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
@@ -125,7 +125,7 @@ Update community display name, description, settings, or status. Status transiti
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const community = await social.communities.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+const community = await social.communities.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Builders sharing what they ship." });
 ```
 
 [HTTP reference](https://productcraft.co/docs/social/api-reference#patch-v1-workspaces-workspace-id-communities-community-id)
@@ -267,7 +267,7 @@ Append-only audit of moderator actions in this community. 50/page (max 200), cur
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid `action`, `actor_id`, `since`/`until`, or a malformed cursor. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_DATE_FILTER` | Invalid `action`, `actor_id`, `since`/`until` (`INVALID_DATE_FILTER`), or a malformed cursor. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `social.audit.read`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Community not found in this workspace. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -333,7 +333,7 @@ List the community hidden-words lexicon, newest-first. Cursor-paginated (50/page
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Over-length `q` or a malformed cursor. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_SEARCH_QUERY` | Over-length `q` (`INVALID_SEARCH_QUERY`) or a malformed cursor. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `social.config.read`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
@@ -461,7 +461,7 @@ List currently shadow-banned actors in this community. 50/page (max 200), cursor
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Over-length `q` or a malformed cursor. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_SEARCH_QUERY` | Over-length `q` (`INVALID_SEARCH_QUERY`) or a malformed cursor. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `social.audit.read`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Community not found. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -1280,7 +1280,7 @@ Update actor profile fields. Pass only the fields you want to change.
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const actor = await social.community("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").actors.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { avatar_url: "string" });
+const actor = await social.community("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").actors.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { avatar_url: "https://cdn.example.com/avatars/ada.png" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/social/api-reference#patch-v1-communities-community-id-actors-actor-id)
@@ -1528,7 +1528,7 @@ Feed for an actor: their own posts + posts from actors they follow, with blocks 
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | INVALID_ORDER (unknown `order` value) or INVALID_CURSOR (cursor shape mismatch). |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_ORDER`, `INVALID_CURSOR` | `INVALID_ORDER` (unknown `order` value) or `INVALID_CURSOR` (cursor shape mismatch). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK lacks `social.list`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Community or actor not found. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -1898,7 +1898,7 @@ Idempotent upsert. Pass `{ enabled: false }` to mute, `{ enabled: true }` to re-
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Body validation failed, or `kind` is not a known NotificationKind. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_NOTIFICATION_KIND` | Body validation failed, or `kind` is not a known NotificationKind (`INVALID_NOTIFICATION_KIND`). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK lacks `social.notify.update`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Community or actor not found (or belongs to a different community). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -2202,11 +2202,11 @@ Upload media. Images (multipart): processed synchronously, returns ready. Videos
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Missing/oversize/wrong-type file or declaration, or the bytes do not match the declared image type. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `ASSET_INVALID_SIZE`, `ASSET_INVALID_TYPE`, `ASSET_MAGIC_MISMATCH` | Missing/oversize (`ASSET_INVALID_SIZE`) or wrong-type (`ASSET_INVALID_TYPE`) file or declaration, or the bytes do not match the declared image type (`ASSET_MAGIC_MISMATCH`). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK lacks `social.assets.write`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Community or owner actor not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY` | The image could not be decoded/processed. |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `ASSET_PROCESSING_FAILED` | `ASSET_PROCESSING_FAILED`: the image could not be decoded/processed. |
 | 429 | `RateLimitError` | `RATE_LIMITED`, `TOO_MANY_ACTIVE_UPLOADS`, `USAGE_LIMIT_REACHED` | `TOO_MANY_ACTIVE_UPLOADS` — the community already has the max videos uploading/processing. `USAGE_LIMIT_REACHED` — the workspace has used its plan's media storage for this month (`details`: `meter`, `used`, `included`, `resets_at`, `retry_after_seconds`, `upgrade_url`); upgrade under Workspace > Billing. Reading, deleting and finishing an upload already started are never refused. Per-IP limit: more than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -2859,8 +2859,8 @@ Send a message in the conversation. Pass an `Idempotency-Key` header to make ret
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation failure (empty body for text, body too long, malformed Idempotency-Key). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK lacks `social.create`. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `TOO_MANY_ATTACHMENTS` | Validation failure (empty body for text, body too long, malformed Idempotency-Key), or `TOO_MANY_ATTACHMENTS` (over the attachment limit). |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `ASSET_NOT_OWNED` | PAK lacks `social.create`, or `ASSET_NOT_OWNED`: an attachment belongs to another actor. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Conversation, reply target, or sender not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | A block exists between the sender and another participant, or `IDEMPOTENCY_KEY_REUSE` (same Idempotency-Key, different body). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -3522,7 +3522,7 @@ List-scoped feed (task 018). Returns posts authored by members of the list, filt
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Missing/invalid actor_id, INVALID_ORDER, or INVALID_CURSOR. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_ORDER`, `INVALID_CURSOR` | Missing/invalid actor_id, `INVALID_ORDER`, or `INVALID_CURSOR`. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK lacks `social.list`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | List not found, or private and viewer is not owner. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -3690,11 +3690,11 @@ Create a post on behalf of an actor. Pass an `Idempotency-Key` header to make re
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation failure (missing actor_id; body/title/url all empty; bad URL; bad ISO timestamp; malformed Idempotency-Key). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK lacks `social.create`, or actor is suspended. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `QUOTE_REQUIRES_SOURCE`, `QUOTE_REQUIRES_BODY`, `SOURCE_POST_ID_REQUIRES_QUOTE`, `TOO_MANY_ATTACHMENTS` | Validation failure (missing actor_id; body/title/url all empty; bad URL; bad ISO timestamp; malformed Idempotency-Key). `QUOTE_REQUIRES_SOURCE` / `QUOTE_REQUIRES_BODY`: a quote needs `source_post_id` and a body; `SOURCE_POST_ID_REQUIRES_QUOTE`: `source_post_id` on a non-quote; `TOO_MANY_ATTACHMENTS` (over the attachment limit). |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `ASSET_NOT_OWNED` | PAK lacks `social.create`, or actor is suspended; `ASSET_NOT_OWNED`: an attachment belongs to another actor. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Community, actor, or quote source post not found in the PAK's workspace. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE` — the supplied Idempotency-Key was already used with a different request body. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `CANNOT_QUOTE_SELF`, `CANNOT_QUOTE_PRIVATE` | Quote rules: `CANNOT_QUOTE_SELF` (kind='quote' with your own post as source) or `CANNOT_QUOTE_PRIVATE` (source post is private). |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `CANNOT_QUOTE_SELF`, `CANNOT_QUOTE_PRIVATE`, `QUOTE_NOT_ALLOWED`, `ASSET_NOT_READY` | Quote rules: `CANNOT_QUOTE_SELF` (kind='quote' with your own post as source) or `CANNOT_QUOTE_PRIVATE` (source post is private), `QUOTE_NOT_ALLOWED` (the source author turned quotes off), or `ASSET_NOT_READY` (an attachment is still processing). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -3851,7 +3851,7 @@ Visibility is inherited from the source. The reposter must be allowed to read th
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation failure. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK lacks `social.create`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Community / source / actor not found, or source invisible to the actor. |
-| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY` | CANNOT_REPOST_SELF (reposting your own post) or CANNOT_REPOST_PRIVATE (source is visibility='private'). |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `CANNOT_REPOST_SELF`, `CANNOT_REPOST_PRIVATE`, `REPOST_NOT_ALLOWED` | `CANNOT_REPOST_SELF` (reposting your own post) or `CANNOT_REPOST_PRIVATE` (source is visibility='private'), or `REPOST_NOT_ALLOWED` (the source author turned reposts off). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -3986,10 +3986,10 @@ Add a comment on a post. Pass `parent_id` to reply; the depth is computed and ca
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation failure (missing actor_id, empty body, body too long, malformed Idempotency-Key). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK lacks `social.create`. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `TOO_MANY_ATTACHMENTS` | Validation failure (missing actor_id, empty body, body too long, malformed Idempotency-Key), or `TOO_MANY_ATTACHMENTS` (over the attachment limit). |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `COMMENTS_FOLLOWERS_ONLY`, `COMMENTS_MENTIONED_ONLY`, `ASSET_NOT_OWNED` | PAK lacks `social.create`; `COMMENTS_FOLLOWERS_ONLY` / `COMMENTS_MENTIONED_ONLY`: the post limits who can comment; `ASSET_NOT_OWNED`: an attachment belongs to another actor. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Community, post, or parent comment not found. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Block exists between commenter and post author, depth exceeds community.settings.max_comment_depth, or `IDEMPOTENCY_KEY_REUSE` (same Idempotency-Key, different body). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `COMMENTS_DISABLED`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `COMMENTS_DISABLED`: comments are off on the post. Block exists between commenter and post author, depth exceeds community.settings.max_comment_depth, or `IDEMPOTENCY_KEY_REUSE` (same Idempotency-Key, different body). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -4125,7 +4125,7 @@ Update a comment's body, status, or visibility.
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const comment = await social.community("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").posts.comments.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { body: "string" });
+const comment = await social.community("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").posts.comments.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { body: "Great write-up, thanks!" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/social/api-reference#patch-v1-communities-community-id-posts-post-id-comments-comment-id)
@@ -4966,14 +4966,10 @@ const webhookEventDetail = await social.community("3f0c3c1e-8a2b-4c55-9d3f-0a1b2
 | `SERVICE_UNAVAILABLE` | The service or one of its dependencies is temporarily unavailable; retry. |
 | `GATEWAY_TIMEOUT` | An upstream service did not answer in time; retry. |
 | `SERVICE_NOT_ENABLED` | The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on. |
-| `INVALID_CREDENTIALS` | The credentials were not accepted. |
-| `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `MCP_NOT_PERMITTED` | An MCP (agent) token cannot call this route. |
 | `MCP_WORKSPACE_MISMATCH` | The MCP token was issued for a different workspace. |
 | `PAK_NOT_PERMITTED` | A workspace API key cannot call this route. |
-| `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
 | `IDEMPOTENCY_KEY_REUSE` | The `Idempotency-Key` was already used with a different body or route. |
-| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `IDEMPOTENCY_IN_PROGRESS` | A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response. |
 | `INVALID_CURSOR` | The cursor is invalid; restart from the first page. |
 | `INVALID_FORMAT` | A path or query value is not in the expected format. |

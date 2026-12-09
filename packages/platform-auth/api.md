@@ -217,7 +217,7 @@ Sends a 6-digit code (valid 5 minutes) to the email factor. One send per 30 seco
 | 429 | `RateLimitError` | `RATE_LIMITED`, `TOO_MANY_ATTEMPTS` | Sent less than 30 seconds ago, or 3 codes already went out for this sign-in (`TOO_MANY_ATTEMPTS`). Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const codeSent = await platform.auth.mfa.sendCode({ factor_id: "9b2f6c1e-0d6a-4a63-9a43-2f1c3e4d5a6b", mfa_token: "string" });
+const codeSent = await platform.auth.mfa.sendCode({ factor_id: "9b2f6c1e-0d6a-4a63-9a43-2f1c3e4d5a6b", mfa_token: "mfa_9Xc2Lq7Rt4Vb" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-auth-mfa-send-code)
@@ -241,7 +241,7 @@ Send exactly one of `{factor_id, code}` (authenticator app or email), `{recovery
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const token = await platform.auth.mfa.verify({ mfa_token: "string" });
+const token = await platform.auth.mfa.verify({ mfa_token: "mfa_9Xc2Lq7Rt4Vb" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-auth-mfa-verify)
@@ -352,7 +352,7 @@ Send exactly one of `{factor_id, code}`, `{recovery_code}`, `{factor_id, webauth
 | 429 | `RateLimitError` | `RATE_LIMITED`, `TOO_MANY_ATTEMPTS` | 5 failed attempts on this session in 15 minutes (`TOO_MANY_ATTEMPTS`). Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const stepUpResult = await platform.auth.stepUp.verify({ code: "string" });
+const stepUpResult = await platform.auth.stepUp.verify({ code: "482913" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-auth-step-up)
@@ -714,7 +714,7 @@ Checks the emailed code. Not idempotent and takes no `Idempotency-Key`: the answ
 | 429 | `RateLimitError` | `RATE_LIMITED`, `TOO_MANY_ATTEMPTS` | Five wrong answers on this session in 15 minutes (`TOO_MANY_ATTEMPTS`). Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const factorActivated = await platform.me.mfa.email.confirm("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { code: "string" });
+const factorActivated = await platform.me.mfa.email.confirm("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { code: "482913" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-me-mfa-email-factor-id-confirm)
@@ -738,7 +738,7 @@ Creates a pending email factor bound to the account's verified primary email and
 | 429 | `RateLimitError` | `RATE_LIMITED`, `TOO_MANY_ATTEMPTS` | A code went out less than 30 seconds ago (`TOO_MANY_ATTEMPTS`). Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const emailEnrollment = await platform.me.mfa.email.start({ label: "string" });
+const emailEnrollment = await platform.me.mfa.email.start({ label: "Work phone" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-me-mfa-email)
@@ -784,7 +784,7 @@ Rename a factor.
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const mfaFactor = await platform.me.mfa.factors.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { label: "string" });
+const mfaFactor = await platform.me.mfa.factors.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { label: "Work laptop" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#patch-v1-me-mfa-factors-factor-id)
@@ -833,7 +833,7 @@ Checks one current code. When this is the account's first factor the answer carr
 | 429 | `RateLimitError` | `RATE_LIMITED`, `TOO_MANY_ATTEMPTS` | Five wrong answers on this session in 15 minutes (`TOO_MANY_ATTEMPTS`). Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const factorActivated = await platform.me.mfa.totp.confirm("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { code: "string" });
+const factorActivated = await platform.me.mfa.totp.confirm("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { code: "482913" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-me-mfa-totp-factor-id-confirm)
@@ -856,7 +856,7 @@ Creates a pending TOTP factor (SHA-1, 6 digits, 30 s) and returns its secret, `o
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const totpEnrollment = await platform.me.mfa.totp.start({ label: "string" });
+const totpEnrollment = await platform.me.mfa.totp.start({ label: "Work phone" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-me-mfa-totp)
@@ -2294,20 +2294,19 @@ const workspaceServiceState = await platform.workspaces.services.updateSettings(
 | `SERVICE_UNAVAILABLE` | The service or one of its dependencies is temporarily unavailable; retry. |
 | `GATEWAY_TIMEOUT` | An upstream service did not answer in time; retry. |
 | `SERVICE_NOT_ENABLED` | The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on. |
-| `INVALID_CREDENTIALS` | The credentials were not accepted. |
-| `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `MCP_NOT_PERMITTED` | An MCP (agent) token cannot call this route. |
 | `MCP_WORKSPACE_MISMATCH` | The MCP token was issued for a different workspace. |
 | `PAK_NOT_PERMITTED` | A workspace API key cannot call this route. |
-| `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
 | `IDEMPOTENCY_KEY_REUSE` | The `Idempotency-Key` was already used with a different body or route. |
-| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `IDEMPOTENCY_IN_PROGRESS` | A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response. |
 | `INVALID_CURSOR` | The cursor is invalid; restart from the first page. |
 | `INVALID_FORMAT` | A path or query value is not in the expected format. |
 | `INVALID_IDENTIFIER` | An id in the path or query is not in the format the resource uses (for example, not a valid UUID). |
 | `REFERENCE_NOT_FOUND` | A resource the request refers to does not exist. |
 | `RESOURCE_IN_USE` | Other records still reference this resource, so it cannot be deleted or changed yet. |
+| `INVALID_CREDENTIALS` | The credentials were not accepted. |
+| `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
+| `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
 | `ACCOUNT_DEACTIVATED` | Account deactivated. |
 | `ACCOUNT_SUSPENDED` | Account suspended. |
 | `ACTIVE_SUBSCRIPTION_ON_SHARED_WORKSPACE` | Deleting the account would leave a workspace other members keep with a subscription still charging you; `details.workspaces` lists them. Cancel each from Billing (it stays active until the end of the period), then delete. |

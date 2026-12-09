@@ -111,7 +111,7 @@ const mail = new Mail();
 
 // domains.smtpConfig.retrieve: Get the per-domain SMTP override (returns null if unset; the workspace default applies in that case).
 {
-  const getSmtpConfig = await mail.domains.smtpConfig.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+  const workspaceSmtpConfig = await mail.domains.smtpConfig.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
 }
 
 // domains.smtpConfig.update: Create or update the per-domain SMTP override (resets verification)

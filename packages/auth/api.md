@@ -23,7 +23,7 @@ The new app starts with emails to its users turned on: they go out from the work
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation failure (slug, display name, or workspaceId). |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `SLUG_UUID_SHAPED` | Validation failure (slug, display name, or workspaceId), or `SLUG_UUID_SHAPED`: the slug looks like a UUID. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller email not verified, or caller lacks `auth.create` on the target workspace. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Slug already taken. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
@@ -118,8 +118,9 @@ Update app display name, slug, metadata, and retention settings.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `AUTH_SETTINGS_IN_METADATA` | Validation failure — including a retention value outside 30-3650 days (audit) or 7-365 days (webhook attempts), or `AUTH_SETTINGS_IN_METADATA`: `metadata.auth` differs from the stored sign-in settings (change those with `PATCH /v1/apps/{appId}/auth-config`). |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `AUTH_SETTINGS_IN_METADATA`, `SLUG_UUID_SHAPED` | Validation failure — including a retention value outside 30-3650 days (audit) or 7-365 days (webhook attempts), or `AUTH_SETTINGS_IN_METADATA`: `metadata.auth` differs from the stored sign-in settings (change those with `PATCH /v1/apps/{appId}/auth-config`); or `SLUG_UUID_SHAPED`: the new slug looks like a UUID. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 409 | `ConflictError` | `CONFLICT`, `SLUG_TAKEN` | `SLUG_TAKEN`: the new slug is taken by another app or as a recent alias. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -205,11 +206,11 @@ Create a second app in the same workspace whose configuration matches this one �
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation failure, or the slug matches the source. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `SLUG_UUID_SHAPED`, `SLUG_TAKEN` | Validation failure, `SLUG_UUID_SHAPED` (the slug looks like a UUID), or `SLUG_TAKEN`: the slug matches the source. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.create` on the source app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Source app not found. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Slug already taken (including as a live rename alias). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `SLUG_TAKEN`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `SLUG_TAKEN`: the slug is already taken (including as a live rename alias). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -809,7 +810,7 @@ Shown on the hosted sign-in pages (`auth.productcraft.co/a/{app_slug}/…`): the
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const appBranding = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").branding.update({ accent: "string" });
+const appBranding = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").branding.update({ accent: "#4f46e5" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#patch-v1-apps-app-id-branding)
@@ -992,7 +993,7 @@ Reads the zone through the provider's API and plans both records: `create`, or `
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `IDEMPOTENCY_KEY_REQUIRED`, `INVALID_ZONE`, `PROVIDER_TOKEN_REJECTED`, `PROVIDER_PERMISSION_DENIED`, `PROVIDER_ZONE_NOT_FOUND`, `APEX_NOT_SUPPORTED` | Validation failure; `Idempotency-Key` missing (`IDEMPOTENCY_KEY_REQUIRED`); `zone` is not the host or a parent (`INVALID_ZONE`); the provider rejected the token (`PROVIDER_TOKEN_REJECTED`), it lacks DNS rights (`PROVIDER_PERMISSION_DENIED`), or it cannot see a zone for the host (`PROVIDER_ZONE_NOT_FOUND`); the host is a zone root (`APEX_NOT_SUPPORTED`). |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `IDEMPOTENCY_KEY_REQUIRED`, `INVALID_ZONE`, `PROVIDER_TOKEN_REJECTED`, `PROVIDER_PERMISSION_DENIED`, `PROVIDER_ZONE_NOT_FOUND`, `APEX_NOT_SUPPORTED`, `INVALID_PROVIDER` | Validation failure; `Idempotency-Key` missing (`IDEMPOTENCY_KEY_REQUIRED`); `zone` is not the host or a parent (`INVALID_ZONE`); the provider rejected the token (`PROVIDER_TOKEN_REJECTED`), it lacks DNS rights (`PROVIDER_PERMISSION_DENIED`), or it cannot see a zone for the host (`PROVIDER_ZONE_NOT_FOUND`); the host is a zone root (`APEX_NOT_SUPPORTED`); an unsupported `provider` (`INVALID_PROVIDER`). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `CUSTOM_DOMAIN_NOT_FOUND` | App or custom domain not found (`CUSTOM_DOMAIN_NOT_FOUND`). |
@@ -1901,7 +1902,7 @@ Naming a draft saves it (it then appears in the list). A changed `mapping` or `c
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { columns: ["string"] });
+const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { columns: ["email", "first_name", "last_name"] });
 ```
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#patch-v1-apps-app-id-end-users-import-mappings-mapping-id)
@@ -2315,7 +2316,7 @@ Delete a custom role.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.delete` on this app, or the app is suspended or archived, or the role is a system role. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such role in this app. |
-| 409 | `ConflictError` | `CONFLICT` | Role is still held (`code: ROLE_IN_USE`). The message names what holds it and `details` counts it: `{ app_members, tenant_members, pending_tenant_invites }`. |
+| 409 | `ConflictError` | `CONFLICT`, `ROLE_IN_USE` | Role is still held (`ROLE_IN_USE`). The message names what holds it and `details` counts it: `{ app_members, tenant_members, pending_tenant_invites }`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -3757,12 +3758,12 @@ For your resource server: is this agent token usable right now, for which user, 
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `VALIDATION_ERROR`: `token` missing. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.introspect` on `pcft:heimdall:app/<appId>`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.introspect` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `APP_NOT_FOUND` | `APP_NOT_FOUND`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | `RATE_LIMITED`: this app's introspect bucket is exhausted. `Retry-After` says when it refills. |
 
 ```ts
-const agentTokenIntrospection = await auth.consumer("my-app").agentAccess.introspect({ token: "string" });
+const agentTokenIntrospection = await auth.consumer("my-app").agentAccess.introspect({ token: "pcat_live_4f9c2b7e1a3d8f6c" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#post-app-slug-v1-agent-access-introspect)
@@ -3854,7 +3855,7 @@ Requires `auth.agent_access.configure` on the app.
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.configure` on `pcft:heimdall:app/<appId>`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.configure` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `APP_NOT_FOUND` | `APP_NOT_FOUND`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
@@ -3879,7 +3880,7 @@ Call it on boot: your code is the source of truth for the resources (your MCP se
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `AGENT_ACCESS_INVALID_CONFIG` | `AGENT_ACCESS_INVALID_CONFIG` (`details.field`), or `VALIDATION_ERROR`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.configure` on `pcft:heimdall:app/<appId>`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.configure` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `APP_NOT_FOUND` | `APP_NOT_FOUND`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
@@ -3908,7 +3909,7 @@ Revokes the connection at once (refresh stops, introspection answers `{"active":
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.grants.manage` on `pcft:heimdall:app/<appId>`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.grants.manage` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `AGENT_GRANT_NOT_FOUND`, `APP_NOT_FOUND` | `AGENT_GRANT_NOT_FOUND`: unknown or already revoked. Or `APP_NOT_FOUND`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
@@ -3934,7 +3935,7 @@ For your own admin views, e.g. a workspace owner's list of every member's connec
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `VALIDATION_ERROR`: `context` is not a JSON object, `account_id` is not a UUID, or a foreign `cursor`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.grants.manage` on `pcft:heimdall:app/<appId>`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.grants.manage` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `APP_NOT_FOUND` | `APP_NOT_FOUND`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
@@ -5056,7 +5057,7 @@ System roles (`owner`, `admin`, `member`) cannot be deleted — attempts return 
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Cannot delete a system role. |
-| 409 | `ConflictError` | `CONFLICT` | Role is in use by at least one member. |
+| 409 | `ConflictError` | `CONFLICT`, `ROLE_IN_USE` | `ROLE_IN_USE`: the role is held by at least one member. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -5231,7 +5232,7 @@ For your backend: is this `pctk_` key, presented to YOUR API, usable right now, 
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `key` missing or not a string. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.introspect` on `pcft:heimdall:app/<appId>`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.introspect` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT` | The app has no workspace binding, so no PAK can act on it. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | `RATE_LIMITED`: this app's introspect bucket is exhausted for the current minute. `Retry-After` says when it refills. |
@@ -5311,7 +5312,7 @@ For your own audit trail: record why a key you saw go inactive died (revoked in 
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.introspect` on `pcft:heimdall:app/<appId>`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.introspect` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `TENANT_API_KEY_NOT_FOUND` | `TENANT_API_KEY_NOT_FOUND`: no such key in this app (or app not found). |
 | 409 | `ConflictError` | `CONFLICT` | The app has no workspace binding, so no PAK can act on it. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -5337,7 +5338,7 @@ Requires `auth.tenant.api_keys.configure` on the app.
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.configure` on `pcft:heimdall:app/<appId>`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.configure` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT` | The app has no workspace binding, so no PAK can act on it. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -5364,7 +5365,7 @@ Call it on boot: your code is the source of truth for the scopes a key can carry
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `TENANT_API_KEYS_SCOPE_INVALID`, `TENANT_API_KEYS_UNKNOWN_ROLE`, `TENANT_API_KEY_EXPIRY_INVALID`, `TENANT_API_KEYS_NO_SCOPES`, `TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE` | `VALIDATION_ERROR`, `TENANT_API_KEYS_SCOPE_INVALID` (`details.scopes`), `TENANT_API_KEYS_UNKNOWN_ROLE` (`details.roles`: `manage_roles` names a role this app does not have), `TENANT_API_KEY_EXPIRY_INVALID`, `TENANT_API_KEYS_NO_SCOPES` (enabling with no scope), `TENANT_API_KEYS_SUSPENDED_NOT_WRITABLE` (the body carries `suspended`), or a malformed `Idempotency-Key`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.configure` on `pcft:heimdall:app/<appId>`. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.configure` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | The app has no workspace binding, so no PAK can act on it. Or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -6087,14 +6088,10 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `SERVICE_UNAVAILABLE` | The service or one of its dependencies is temporarily unavailable; retry. |
 | `GATEWAY_TIMEOUT` | An upstream service did not answer in time; retry. |
 | `SERVICE_NOT_ENABLED` | The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on. |
-| `INVALID_CREDENTIALS` | The credentials were not accepted. |
-| `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `MCP_NOT_PERMITTED` | An MCP (agent) token cannot call this route. |
 | `MCP_WORKSPACE_MISMATCH` | The MCP token was issued for a different workspace. |
 | `PAK_NOT_PERMITTED` | A workspace API key cannot call this route. |
-| `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
 | `IDEMPOTENCY_KEY_REUSE` | The `Idempotency-Key` was already used with a different body or route. |
-| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `IDEMPOTENCY_IN_PROGRESS` | A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response. |
 | `INVALID_CURSOR` | The cursor is invalid; restart from the first page. |
 | `INVALID_FORMAT` | A path or query value is not in the expected format. |
@@ -6106,6 +6103,7 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `WEBHOOK_ENDPOINT_NOT_SUBSCRIBED` | The endpoint is not subscribed to this event type. |
 | `WEBHOOK_EVENT_NOT_FOUND` | No webhook event with this id in this workspace. |
 | `WEBHOOK_EVENT_TYPE_UNKNOWN` | The event type is not one this product sends. |
+| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `ACCOUNT_EXISTS` | An account already exists for this address. Sign in and accept the invite from your account instead. |
 | `ACCOUNT_NOT_FOUND` | Account not found. |
 | `ACCOUNT_SUSPENDED` | Account suspended. |

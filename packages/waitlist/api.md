@@ -1134,7 +1134,7 @@ The sign-up your form posts. No API key, callable from a browser; a waitlist wit
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation or spam check failed |
-| 403 | `PermissionDeniedError` | `FORBIDDEN`, `SERVICE_NOT_ENABLED` | The request came from a web origin (`Origin` header) that is not on the waitlist's `allowed_origins` list. Requests without an `Origin` header (server-side calls) are not checked. A CORS preflight from such an origin gets the same 403. Code `SERVICE_NOT_ENABLED` instead: Waitlist is turned off for this workspace. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `ORIGIN_NOT_ALLOWED`, `SERVICE_NOT_ENABLED` | `ORIGIN_NOT_ALLOWED`: the request came from a web origin (`Origin` header) that is not on the waitlist's `allowed_origins` list. Requests without an `Origin` header (server-side calls) are not checked. A CORS preflight from such an origin gets the same 403. Code `SERVICE_NOT_ENABLED` instead: Waitlist is turned off for this workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `WAITLIST_NOT_FOUND` | Code `WAITLIST_NOT_FOUND`: no such waitlist, or its workspace was deleted. The answer is the same in both cases. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Email already on this waitlist Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `LIMIT_EXCEEDED`, `CONFIRMATION_EMAIL_MEMBERS_ONLY` | Waitlist is not active or is full. Code `LIMIT_EXCEEDED` instead: the workspace has as many sign-ups as its plan allows (Free: 1,000 across all its waitlists; `details`: `resource`, `max`, `current`). The owner can upgrade under Workspace > Billing; sign-ups already on the list are kept. Code `CONFIRMATION_EMAIL_MEMBERS_ONLY`: email confirmation is on and the workspace has no verified sender yet, so its email goes out from the shared ProductCraft test sender, which only emails members of the workspace; this address is not one. Nothing is stored; show the message to the visitor. |
@@ -1275,14 +1275,10 @@ const publicLeaderboard = await waitlist.public({ workspace: "acme", waitlist: "
 | `SERVICE_UNAVAILABLE` | The service or one of its dependencies is temporarily unavailable; retry. |
 | `GATEWAY_TIMEOUT` | An upstream service did not answer in time; retry. |
 | `SERVICE_NOT_ENABLED` | The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on. |
-| `INVALID_CREDENTIALS` | The credentials were not accepted. |
-| `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `MCP_NOT_PERMITTED` | An MCP (agent) token cannot call this route. |
 | `MCP_WORKSPACE_MISMATCH` | The MCP token was issued for a different workspace. |
 | `PAK_NOT_PERMITTED` | A workspace API key cannot call this route. |
-| `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
 | `IDEMPOTENCY_KEY_REUSE` | The `Idempotency-Key` was already used with a different body or route. |
-| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `IDEMPOTENCY_IN_PROGRESS` | A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response. |
 | `INVALID_CURSOR` | The cursor is invalid; restart from the first page. |
 | `INVALID_FORMAT` | A path or query value is not in the expected format. |

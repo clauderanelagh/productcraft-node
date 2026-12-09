@@ -48,7 +48,7 @@ const auth = new Auth();
 
 // agentAccess.introspect: Verify an agent access token (RFC 7662 shape)
 {
-  const agentTokenIntrospection = await auth.consumer("my-app").agentAccess.introspect({ token: "string" });
+  const agentTokenIntrospection = await auth.consumer("my-app").agentAccess.introspect({ token: "pcat_live_4f9c2b7e1a3d8f6c" });
 }
 
 export {};
