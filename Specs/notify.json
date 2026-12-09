@@ -1877,6 +1877,7 @@
           },
           "tenant": {
             "description": "Tenant for the inbox filter, like a send's `tenant`.",
+            "example": "acme-eu",
             "maxLength": 100,
             "type": "string"
           },
@@ -1911,6 +1912,7 @@
         "properties": {
           "android_channel_id": {
             "description": "Android notification channel id for FCM pushes of this category; null means the category key.",
+            "example": "orders",
             "maxLength": 100,
             "nullable": true,
             "type": "string"
@@ -1925,6 +1927,7 @@
           },
           "description": {
             "description": "What the category covers.",
+            "example": "Updates about your orders.",
             "maxLength": 1000,
             "nullable": true,
             "type": "string"
@@ -1995,6 +1998,7 @@
           },
           "description": {
             "description": "What the notification is for.",
+            "example": "Sent when an order ships.",
             "maxLength": 1000,
             "nullable": true,
             "type": "string"
@@ -2257,6 +2261,7 @@
           },
           "reason": {
             "description": "Why (required when the type says so).",
+            "example": "Copy checked with legal.",
             "maxLength": 1000,
             "type": "string"
           }
@@ -3682,7 +3687,8 @@
                   "type": "string"
                 },
                 "locale": {
-                  "description": "Locale.",
+                  "description": "Locale (BCP 47).",
+                  "example": "en",
                   "type": "string"
                 }
               },
@@ -3927,6 +3933,7 @@
           },
           "private_key": {
             "description": "The VAPID private key: the 32-byte P-256 scalar, base64url. Write-only: stored encrypted and never returned.",
+            "example": "UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls",
             "type": "string",
             "writeOnly": true
           },
@@ -5818,14 +5825,10 @@
               "SERVICE_UNAVAILABLE",
               "GATEWAY_TIMEOUT",
               "SERVICE_NOT_ENABLED",
-              "INVALID_CREDENTIALS",
-              "SESSION_REVOKED",
               "MCP_NOT_PERMITTED",
               "MCP_WORKSPACE_MISMATCH",
               "PAK_NOT_PERMITTED",
-              "ACTIONS_NOT_GRANTABLE",
               "IDEMPOTENCY_KEY_REUSE",
-              "IDEMPOTENCY_KEY_REQUIRED",
               "IDEMPOTENCY_IN_PROGRESS",
               "INVALID_CURSOR",
               "INVALID_FORMAT",
@@ -5837,6 +5840,7 @@
               "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED",
               "WEBHOOK_EVENT_NOT_FOUND",
               "WEBHOOK_EVENT_TYPE_UNKNOWN",
+              "IDEMPOTENCY_KEY_REQUIRED",
               "NOTIFICATION_TYPE_NOT_FOUND",
               "NOTIFICATION_TYPE_ARCHIVED",
               "RECIPIENT_NOT_FOUND",
@@ -5896,7 +5900,6 @@
         ],
         "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://productcraft.co/docs/errors#<code>.",
         "x-enum-descriptions": {
-          "ACTIONS_NOT_GRANTABLE": "The policy grants actions the caller does not hold.",
           "APPROVAL_NOT_FOUND": "No approval request with this id in this workspace (or, on the client API, not one this recipient was asked).",
           "APPROVAL_NOT_PENDING": "The approval request was already answered, expired or cancelled: the first answer decides.",
           "APPROVAL_REASON_REQUIRED": "The approval type requires a reason for this answer.",
@@ -5929,7 +5932,6 @@
           "IDEMPOTENCY_KEY_REUSE": "The `Idempotency-Key` was already used with a different body or route.",
           "INBOX_ITEM_NOT_FOUND": "The recipient has no inbox item with this id (or the sender retracted it).",
           "INTERNAL_SERVER_ERROR": "An unexpected server error. Retrying is safe for idempotent requests; quote `request_id` to support.",
-          "INVALID_CREDENTIALS": "The credentials were not accepted.",
           "INVALID_CURSOR": "The cursor is invalid; restart from the first page.",
           "INVALID_FORMAT": "A path or query value is not in the expected format.",
           "INVALID_IDENTIFIER": "An id in the path or query is not in the format the resource uses (for example, not a valid UUID).",
@@ -5968,7 +5970,6 @@
           "SEND_AT_OUT_OF_RANGE": "`send_at` or `delay_seconds` is in the past or beyond the type TTL.",
           "SERVICE_NOT_ENABLED": "The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on.",
           "SERVICE_UNAVAILABLE": "The service or one of its dependencies is temporarily unavailable; retry.",
-          "SESSION_REVOKED": "The session behind this token was signed out or revoked.",
           "STREAM_LIMIT": "The recipient has the maximum number of open real-time streams.",
           "TEMPLATE_INVALID": "The template does not parse, uses an unsupported construct or has an invalid field.",
           "TEMPLATE_MISSING": "The notification type has no template for any of the requested channels.",
@@ -5989,6 +5990,20 @@
           "WEBPUSH_ENDPOINT_NOT_ALLOWED": "The web push subscription endpoint is not a known push service."
         },
         "x-pc-error-docs": "https://productcraft.co/docs/errors#{code}",
+        "x-pc-error-status": {
+          "IDEMPOTENCY_IN_PROGRESS": 409,
+          "IDEMPOTENCY_KEY_REQUIRED": 400,
+          "IDEMPOTENCY_KEY_REUSE": 409,
+          "INVALID_CURSOR": 400,
+          "INVALID_FORMAT": 400,
+          "INVALID_IDENTIFIER": 400,
+          "MCP_NOT_PERMITTED": 403,
+          "MCP_WORKSPACE_MISMATCH": 403,
+          "PAK_NOT_PERMITTED": 403,
+          "REFERENCE_NOT_FOUND": 422,
+          "RESOURCE_IN_USE": 409,
+          "SERVICE_NOT_ENABLED": 403
+        },
         "x-pc-open-enum": true
       },
       "NotifyInboxItemEventDataDto": {
@@ -7335,6 +7350,7 @@
           },
           "reason": {
             "description": "Why (required when the type says so).",
+            "example": "Copy checked with legal.",
             "maxLength": 1000,
             "type": "string"
           }
@@ -7443,6 +7459,7 @@
           },
           "category_key": {
             "description": "Key of the category; it must exist (create categories first, or apply an export).",
+            "example": "orders",
             "type": "string"
           },
           "critical": {
@@ -7458,6 +7475,7 @@
           },
           "description": {
             "description": "What the notification is for.",
+            "example": "Sent when an order ships.",
             "maxLength": 1000,
             "nullable": true,
             "type": "string"
@@ -7469,6 +7487,7 @@
           },
           "name": {
             "description": "Display name.",
+            "example": "Order shipped",
             "maxLength": 200,
             "type": "string"
           },
@@ -7502,6 +7521,7 @@
                 },
                 "locale": {
                   "description": "Locale (BCP 47).",
+                  "example": "en",
                   "type": "string"
                 }
               },
@@ -8452,6 +8472,7 @@
         "properties": {
           "android_channel_id": {
             "description": "Android notification channel id for FCM pushes of this category; null means the category key.",
+            "example": "orders",
             "maxLength": 100,
             "nullable": true,
             "type": "string"
@@ -8466,6 +8487,7 @@
           },
           "description": {
             "description": "What the category covers.",
+            "example": "Updates about your orders.",
             "maxLength": 1000,
             "nullable": true,
             "type": "string"
@@ -8559,6 +8581,7 @@
           },
           "description": {
             "description": "What the notification is for.",
+            "example": "Sent when an order ships.",
             "maxLength": 1000,
             "nullable": true,
             "type": "string"
@@ -8824,6 +8847,7 @@
           },
           "p8": {
             "description": "The full contents of the `.p8` file, including the `-----BEGIN PRIVATE KEY-----` lines (`\\n` escapes are accepted). Write-only: validated with Apple, stored encrypted and never returned; responses show a fingerprint.",
+            "example": "-----BEGIN PRIVATE KEY-----\nMIGTAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBHkwdwIBAQQg...\n-----END PRIVATE KEY-----",
             "maxLength": 2000,
             "type": "string",
             "writeOnly": true
@@ -8848,6 +8872,7 @@
         "properties": {
           "service_account": {
             "description": "The full text of the service-account JSON key file (Google Cloud console > IAM & Admin > Service Accounts > Keys > Add key > JSON). Use a dedicated service account with only the \"Firebase Cloud Messaging API Admin\" role. Write-only: validated with Google, the private key is stored encrypted and never returned; responses show the project id, the account email and a fingerprint.",
+            "example": "{\"type\":\"service_account\",\"project_id\":\"my-app\",\"private_key_id\":\"…\",\"client_email\":\"firebase-adminsdk@my-app.iam.gserviceaccount.com\"}",
             "maxLength": 10000,
             "type": "string",
             "writeOnly": true

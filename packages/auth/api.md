@@ -129,6 +129,35 @@ const app = await auth.apps.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { aud
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#patch-v1-apps-app-id)
 
+## endUsers.imports.uploads
+
+### `auth.endUsers.imports.uploads.send(token, params, options?)`
+
+`PUT /v1/import-uploads/{token}` → `Auth.ImportUploadReceipt`
+
+Send the file to a staged upload (the `upload_url`).
+
+The raw file as the body, once: `curl -T users.ndjson '<upload_url>'`. No `Authorization` header: the URL is the credential. `Content-Type` may be left out, `application/octet-stream`, or the type of the format the upload was created for (`text/csv`, `application/x-ndjson`). No `Content-Encoding`. At most 20 MiB. The bytes must be valid in the upload's character set. A refused body leaves the URL usable until it expires.
+
+- Params: `Auth.EndUserImportUploadSendParams`
+- Public: no API key, browser-safe
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body, or bytes that are not valid in the upload's character set (NDJSON: UTF-8). |
+| 404 | `NotFoundError` | `NOT_FOUND` | `upload_url_invalid`: no such upload URL. |
+| 409 | `ConflictError` | `CONFLICT` | `upload_url_used`: a file was already sent to this URL. |
+| 410 | `APIError` | `GONE` | `upload_url_expired`: the URL is older than 15 minutes. Create a new upload. |
+| 413 | `APIError` | `PAYLOAD_TOO_LARGE` | `body_too_large`: over 20 MiB. Split the file. |
+| 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | A `Content-Type` that is not the upload's format or `application/octet-stream`, or a `Content-Encoding`. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const importUploadReceipt = await auth.endUsers.imports.uploads.send("pciu_3q2-7wQx0bWc9n4bPz1yV8kq5sHn6dRt0aLm2uFe4gY", { body: "raw body", content_type: "application/octet-stream" });
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#put-v1-import-uploads-token)
+
 ## stats
 
 ### `auth.stats.me(params?, options?)`
@@ -1608,13 +1637,13 @@ const issuedVerificationCode = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1
 
 ## admin.app(…).endUsers.imports
 
-### `auth.admin.app(…).endUsers.imports.create(params, options?)`
+### `auth.admin.app(…).endUsers.imports.create(params?, options?)`
 
 `POST /v1/apps/{app_id}/end-users/import` → `Auth.ImportJob`
 
 Import end users from CSV or NDJSON. Returns 202 with a job (poll `GET .../import/{job_id}`), or 200 with a summary when `dry_run=true`.
 
-**Body.** `text/csv` (`charset=utf-8`, the default, or `windows-1252` for Excel-on-Windows files) or `application/x-ndjson` (one JSON object per line). No `Content-Encoding`. Limits: 20 MiB, 50,000 rows, 200 columns, 64 KiB per field.  **Columns.** Without `mapping_id`, CSV headers and NDJSON keys use the canonical names: `email` (required), `username`, `display_name`, `role`, `tenant_slugs` (CSV: `;`-separated), `external_id`, `email_verified`, `disabled`, `password_hash` + `password_hash_algorithm`, and `metadata.<key>` columns (NDJSON: a `metadata` object). With `mapping_id`, the saved mapping of this app is applied on the server.  **Passwords.** `argon2id` at any parameters and `bcrypt` (`$2a$`/`$2b$`/`$2y$`, cost 4-31) are verified at the user's first sign-in and upgraded to argon2id. Other hashes (Firebase scrypt, MD5, peppered bcrypt, …) follow `unsupported_hash`.  **Existing users** match on `external_id`, then email, and follow `on_existing`. An update never overwrites a password, never clears a verified address, keeps a member's role unless the row names one, and merges `metadata` keys. A user the import did not create is left untouched while their email is unverified (row error `existing_unverified`); otherwise the update never adds a password, an email address, an `external_id` or `email_verified` to them (reported as `protected_field`). `disabled: true` imports the user suspended. The `Idempotency-Key` is bound to the body bytes and the query: reusing it for another request is a 409.  **Roles.** Every role the file can assign must carry only permissions you hold, or the call is refused with 403 before anything is stored. Uploaded files are deleted when the job finishes (at the latest after 24 hours); error reports after 30 days.
+**Body.** `text/csv` (`charset=utf-8`, the default, or `windows-1252` for Excel-on-Windows files) or `application/x-ndjson` (one JSON object per line). No `Content-Encoding`. Limits: 20 MiB, 50,000 rows, 200 columns, 64 KiB per field. **Or `upload_id`** and no body: a file sent to a staged upload (`POST …/import/uploads`), with its format and charset. A dry run keeps the upload; a queued import uses it up.  **Columns.** Without `mapping_id`, CSV headers and NDJSON keys use the canonical names: `email` (required), `username`, `display_name`, `role`, `tenant_slugs` (CSV: `;`-separated), `external_id`, `email_verified`, `disabled`, `password_hash` + `password_hash_algorithm`, and `metadata.<key>` columns (NDJSON: a `metadata` object). With `mapping_id`, the saved mapping of this app is applied on the server.  **Passwords.** `argon2id` at any parameters and `bcrypt` (`$2a$`/`$2b$`/`$2y$`, cost 4-31) are verified at the user's first sign-in and upgraded to argon2id. Other hashes (Firebase scrypt, MD5, peppered bcrypt, …) follow `unsupported_hash`.  **Existing users** match on `external_id`, then email, and follow `on_existing`. An update never overwrites a password, never clears a verified address, keeps a member's role unless the row names one, and merges `metadata` keys. A user the import did not create is left untouched while their email is unverified (row error `existing_unverified`); otherwise the update never adds a password, an email address, an `external_id` or `email_verified` to them (reported as `protected_field`). `disabled: true` imports the user suspended. The `Idempotency-Key` is bound to the body bytes and the query: reusing it for another request is a 409.  **Roles.** Every role the file can assign must carry only permissions you hold, or the call is refused with 403 before anything is stored. Uploaded files are deleted when the job finishes (at the latest after 24 hours); error reports after 30 days.
 
 - Params: `Auth.EndUserImportCreateParams`
 - Dry run: `endUsers.imports.dryRun(…)` sends `dry_run=true` and returns the summary; this method never does
@@ -1623,11 +1652,11 @@ Import end users from CSV or NDJSON. Returns 202 with a job (poll `GET .../impor
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; invalid UTF-8 (the message names windows-1252); `passwords_forbidden` (`passwords=forbid` and the file or mapping carries a password hash); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; `upload_id_with_body` (a body together with `upload_id`); invalid UTF-8 (the message names windows-1252); `passwords_forbidden` (`passwords=forbid` and the file or mapping carries a password hash); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.user.import`, or the file assigns a role carrying permissions the caller does not hold (the message names the role). Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. A dry run (`dry_run=true`) is never asked. A refused call stores nothing, so retrying with the same `Idempotency-Key` is safe. |
-| 404 | `NotFoundError` | `NOT_FOUND` | App not found, or `mapping_id` is not a mapping of this app. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found, `mapping_id` is not a mapping of this app, or `upload_not_found`: `upload_id` is not an upload of this app made by you, was already imported, or expired. |
+| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `upload_pending`: nothing was sent to the upload yet. `upload_consumed`: another request imported it first. `IDEMPOTENCY_KEY_REUSE`: the key was used for another request. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | Body exceeds 20 MiB or 50,000 rows. Split and retry. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | Content-Type is not `text/csv` or `application/x-ndjson` (`text/plain`, `multipart/form-data` and `application/json` are refused), an unsupported charset, or a `Content-Encoding`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -1642,7 +1671,7 @@ const importJob = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").e
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#post-v1-apps-app-id-end-users-import)
 
-### `auth.admin.app(…).endUsers.imports.dryRun(params, options?)`
+### `auth.admin.app(…).endUsers.imports.dryRun(params?, options?)`
 
 `POST /v1/apps/{app_id}/end-users/import` → `Auth.ImportDryRun`
 
@@ -1656,11 +1685,11 @@ Validate and count without writing or keeping anything. Returns 200 with aggrega
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; invalid UTF-8 (the message names windows-1252); `passwords_forbidden` (`passwords=forbid` and the file or mapping carries a password hash); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Empty body or no rows; `upload_id_with_body` (a body together with `upload_id`); invalid UTF-8 (the message names windows-1252); `passwords_forbidden` (`passwords=forbid` and the file or mapping carries a password hash); a CSV with no `email` column and no `mapping_id`; a mapping that does not fit the file; an unreadable file (unterminated quote, too many columns, a field over 64 KiB); a bad query value. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.user.import`, or the file assigns a role carrying permissions the caller does not hold (the message names the role). Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. A dry run (`dry_run=true`) is never asked. A refused call stores nothing, so retrying with the same `Idempotency-Key` is safe. |
-| 404 | `NotFoundError` | `NOT_FOUND` | App not found, or `mapping_id` is not a mapping of this app. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found, `mapping_id` is not a mapping of this app, or `upload_not_found`: `upload_id` is not an upload of this app made by you, was already imported, or expired. |
+| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `upload_pending`: nothing was sent to the upload yet. `upload_consumed`: another request imported it first. `IDEMPOTENCY_KEY_REUSE`: the key was used for another request. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | Body exceeds 20 MiB or 50,000 rows. Split and retry. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | Content-Type is not `text/csv` or `application/x-ndjson` (`text/plain`, `multipart/form-data` and `application/json` are refused), an unsupported charset, or a `Content-Encoding`. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -1856,27 +1885,30 @@ const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#get-v1-apps-app-id-end-users-import-mappings-mapping-id)
 
-### `auth.admin.app(…).endUsers.imports.mappings.suggest(params, options?)`
+### `auth.admin.app(…).endUsers.imports.mappings.suggest(params?, options?)`
 
 `POST /v1/apps/{app_id}/end-users/import/mappings/suggest` → `Auth.ImportMappingSuggestion`
 
 Suggest a mapping for a file from its column descriptions (AI with a rule-based fallback).
 
-Send the output of `describeColumns` (`@repo/user-import`): header names, shape tags, fill rates and the values of categorical columns, never the rows. The server checks the payload again and refuses anything that looks like personal data (an email, a hash, a long number, a token) with 400, naming the column but never the value. The payload and this app's role names go to Google's Gemini API; the answer is verified (sources must be given columns, transforms from the closed set, no constants, value-map targets must be roles of this app) and anything failing a check is dropped. When no model is configured, it fails, or it takes longer than 15 seconds, the rule-based mapping is returned with `source: heuristic`. Limits: 30 suggestions an hour per app, 100 per workspace, and a service-wide daily cap. Audited as `users.import_mapping.suggested` (column count and source; never the payload).
+Send the output of `describeColumns` (`@repo/user-import`): header names, shape tags, fill rates and the values of categorical columns, never the rows. Or send `upload_id` of a staged upload (`POST …/import/uploads`) and the server describes the stored file the same way. The server checks the payload again and refuses anything that looks like personal data (an email, a hash, a long number, a token) with 400, naming the column but never the value. The payload and this app's role names go to Google's Gemini API; the answer is verified (sources must be given columns, transforms from the closed set, no constants, value-map targets must be roles of this app) and anything failing a check is dropped. When no model is configured, it fails, or it takes longer than 15 seconds, the rule-based mapping is returned with `source: heuristic`. Limits: 30 suggestions an hour per app, 100 per workspace, and a service-wide daily cap. Audited as `users.import_mapping.suggested` (column count and source; never the payload).
 
 - Params: `Auth.EndUserImportMappingSuggestParams`
 - Credential: [`workspace_key`](#workspace_key)
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `suggest_payload_pii` (with `details.path` and `details.kind`), or a body validation error (over 200 columns, 50 values, or 128 characters a value). |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `suggest_payload_pii` (with `details.path` and `details.kind`), `upload_id_with_body` (`upload_id` together with `format` or `columns`), an unreadable uploaded file, or a body validation error (neither `upload_id` nor `format` + `columns`, over 200 columns, 50 values, or 128 characters a value). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
-| 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found, or `upload_not_found` (`upload_id` is not an upload of this app made by you, or it was imported or expired). |
+| 409 | `ConflictError` | `CONFLICT` | `upload_pending`: nothing was sent to the upload yet. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | `RATE_LIMITED`: the per-app (30/hour), per-workspace (100/hour) or service-wide daily suggestion budget is spent, or the per-IP limit; wait `Retry-After` seconds or map the columns by hand. |
 
 ```ts
-const importMappingSuggestion = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.suggest({ columns: [{ fill_rate: 1, name: "Rôle", shape: "text" }], format: "csv" });
+const importMappingSuggestion = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.suggest({
+  columns: [{ fill_rate: 1, name: "Rôle", shape: "text", values: ["Admin", "Member", "Viewer"] }],
+});
 ```
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#post-v1-apps-app-id-end-users-import-mappings-suggest)
@@ -1906,6 +1938,56 @@ const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f
 ```
 
 [HTTP reference](https://productcraft.co/docs/auth/api-reference#patch-v1-apps-app-id-end-users-import-mappings-mapping-id)
+
+## admin.app(…).endUsers.imports.uploads
+
+### `auth.admin.app(…).endUsers.imports.uploads.create(params, options?)`
+
+`POST /v1/apps/{app_id}/end-users/import/uploads` → `Auth.ImportUploadTicket`
+
+Create a staged upload: a single-use URL to PUT an import file to.
+
+For files you do not want to send through the caller, such as an AI agent's context: up to 20 MiB and 50,000 rows, password hashes included. Send the file to `upload_url` with one `PUT` (`curl -T users.ndjson '<upload_url>'`; no `Authorization` header, the URL is the credential), then pass `upload_id` to `POST …/import` (`dry_run=true` first) and to `POST …/import/mappings/suggest`. Only you (and, through an AI connection, the same connection) can use the upload. The URL works once, for 15 minutes; the file is deleted when an import is queued from it, or after 24 hours. An app holds at most 10 uploads at a time. Not idempotent by design: a replayed response would have to keep the URL. A retried call leaves an unused URL that expires. Audited as `users.import_upload.created`, and `users.import_upload.received` (bytes and SHA-256) when the file arrives.
+
+- Params: `Auth.EndUserImportUploadCreateParams`
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Body validation failed: `format` missing or not `csv`/`ndjson`, or an unsupported `charset`. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
+| 409 | `ConflictError` | `CONFLICT` | `upload_limit_reached`: the app already holds 10 uploads; import them or wait for them to expire. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const importUploadTicket = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.uploads.create({ format: "csv" });
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#post-v1-apps-app-id-end-users-import-uploads)
+
+### `auth.admin.app(…).endUsers.imports.uploads.retrieve(uploadId, options?)`
+
+`GET /v1/apps/{app_id}/end-users/import/uploads/{upload_id}` → `Auth.ImportUpload`
+
+Status of a staged upload: pending or uploaded, size and SHA-256. Never the file or the URL.
+
+- Credential: [`workspace_key`](#workspace_key)
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `upload_id` is not a UUID. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
+| 404 | `NotFoundError` | `NOT_FOUND` | `upload_not_found`: no such upload of this app made by you, or it was imported or expired. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const importUpload = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.uploads.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/auth/api-reference#get-v1-apps-app-id-end-users-import-uploads-upload-id)
 
 ## admin.app(…).endUsers.invites
 

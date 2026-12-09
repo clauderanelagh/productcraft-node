@@ -159,6 +159,21 @@ describe("raw bodies and dry runs (Auth's end-user import)", () => {
     expect(files[`${g}/resources.ts`]).toContain('headers: { "Content-Type": params.content_type ?? "text/csv" }');
   });
 
+  it("a raw body the spec does not require is all or nothing, and params become optional (Auth's import by upload_id)", async () => {
+    const spec = fresh();
+    const op = importOp();
+    (op.post.requestBody as { required: boolean }).required = false;
+    spec.paths[`${W}/widgets/import`] = op;
+    const { files } = await generate("gen-fixture", spec);
+    const g = "packages/gen-fixture/src/_generated";
+    expect(files[`${g}/types.ts`]).toContain(
+      'content_type: "text/csv" | `text/csv; ${string}` | "application/x-ndjson" | `application/x-ndjson; ${string}` } | { /** No body. */ body?: undefined; content_type?: undefined });',
+    );
+    expect(files[`${g}/resources.ts`]).toContain("body: params?.body");
+    expect(files[`${g}/resources.ts`]).toContain('headers: { "Content-Type": params?.content_type }');
+    expect(files[`${g}/resources.ts`]).toMatch(/import\(params\?: T\.WidgetImportParams/);
+  });
+
   it("a raw-body operation cannot take a query parameter named body or content_type", async () => {
     const p = await problems((spec) => {
       const op = importOp();

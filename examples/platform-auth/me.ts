@@ -96,7 +96,7 @@ const platform = new PlatformAuth();
 
 // me.password.change: Change the password while signed in
 {
-  await platform.me.password.change({ current_password: "string", new_password: "string" });
+  await platform.me.password.change({ current_password: "correct horse battery staple", new_password: "Tr0ub4dor&3-and-more" });
 }
 
 // me.profile.update: Update the caller's profile. Currently only `displayName` is editable. An empty body is a no-op that returns the current profile. Cookie/JWT only — this is a human-self-service surface, not a PAK-mutation surface.

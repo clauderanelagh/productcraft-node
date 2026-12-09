@@ -125,6 +125,57 @@ describe("endUsers.imports.create", () => {
   });
 });
 
+describe("endUsers.imports by upload_id (staged upload)", () => {
+  const UPLOAD = "33333333-3333-4333-8333-333333333333";
+
+  it("sends no body and no Content-Type, with upload_id in the query", async () => {
+    const { calls, imports } = capture(202, JOB);
+    await imports.create({ upload_id: UPLOAD, on_existing: "skip" }, { idempotencyKey: "k-up" });
+    const call = calls[0]!;
+    expect(call.method).toBe("POST");
+    expect(call.body).toBeUndefined();
+    expect(call.headers.has("content-type")).toBe(false);
+    expect([...call.url.searchParams].sort()).toEqual([
+      ["on_existing", "skip"],
+      ["upload_id", UPLOAD],
+    ]);
+    expect(call.headers.get("idempotency-key")).toBe("k-up");
+  });
+
+  it("dry runs an upload the same way", async () => {
+    const { calls, imports } = capture(200, DRY_RUN);
+    await imports.dryRun({ upload_id: UPLOAD });
+    expect(calls[0]!.body).toBeUndefined();
+    expect(calls[0]!.url.searchParams.get("dry_run")).toBe("true");
+  });
+
+  it("types: a body still needs its content_type", () => {
+    const { imports } = capture(202, JOB);
+    // @ts-expect-error a body without its Content-Type
+    void imports.create({ upload_id: UPLOAD, body: CSV }).catch(() => {});
+    // @ts-expect-error a Content-Type without a body
+    void imports.create({ upload_id: UPLOAD, content_type: "text/csv" }).catch(() => {});
+  });
+});
+
+describe("endUsers.imports.uploads", () => {
+  it("send PUTs the bytes to the token path with no Authorization header", async () => {
+    const calls: Captured[] = [];
+    const fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const body = init?.body;
+      calls.push({ method: init?.method ?? "GET", url: new URL(String(input)), headers: new Headers(init?.headers), body, bytes: new Uint8Array(await new Response(body).arrayBuffer()), duplex: undefined });
+      return Response.json({ upload_id: "33333333-3333-4333-8333-333333333333", size_bytes: 3, sha256: "x" }, { status: 200 });
+    }) as unknown as typeof globalThis.fetch;
+    const auth = new Auth({ baseUrl: "https://api.auth.example", apiKey: "pcft_test_key", fetch });
+    await auth.endUsers.imports.uploads.send("pciu_token", { body: CSV, content_type: "text/csv" });
+    const call = calls[0]!;
+    expect(call.method).toBe("PUT");
+    expect(call.url.pathname).toBe("/v1/import-uploads/pciu_token");
+    expect(call.headers.has("authorization")).toBe(false);
+    expect(new TextDecoder().decode(call.bytes)).toBe(CSV);
+  });
+});
+
 describe("endUsers.imports.dryRun", () => {
   it("sends the same request with dry_run=true and resolves to the summary", async () => {
     const { calls, imports } = capture(200, DRY_RUN);

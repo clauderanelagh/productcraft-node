@@ -303,223 +303,231 @@ namespace Auth {
     // (undocumented)
     type AppCreateParams = __AppCreateParams;
     const // (undocumented)
+    ImportUploadCharset: {
+        values: readonly ["utf-8", "windows-1252"];
+    };
+    // (undocumented)
+    type AppEnvironment = __AppEnvironment;
+    const // (undocumented)
+    ImportUploadStatus: {
+        values: readonly ["pending", "uploaded"];
+    };
+    // (undocumented)
+    type AppList = __AppList;
+    const // (undocumented)
     IntrospectedTokenType: {
         values: readonly ["m2m", "end_user"];
     };
     // (undocumented)
-    type AppEnvironment = __AppEnvironment;
+    type AppListParams = __AppListParams;
     const // (undocumented)
     JwkUse: {
         values: readonly ["sig"];
     };
     // (undocumented)
-    type AppList = __AppList;
+    type ApplyConflict = __ApplyConflict;
     const // (undocumented)
     MfaPolicy: {
         values: readonly ["optional", "required"];
     };
     // (undocumented)
-    type AppListParams = __AppListParams;
+    type ApplyCounts = __ApplyCounts;
     const // (undocumented)
     OAuthLinkPolicy: {
         values: readonly ["auto", "confirm", "reject"];
     };
     // (undocumented)
-    type ApplyConflict = __ApplyConflict;
+    type ApplyPlanAction = __ApplyPlanAction;
     const // (undocumented)
     PasswordBreachCheck: {
         values: readonly ["off", "warn", "block"];
     };
     // (undocumented)
-    type ApplyCounts = __ApplyCounts;
+    type ApplyPlanItem = __ApplyPlanItem;
     const // (undocumented)
     PasswordlessDelivery: {
         values: readonly ["code", "link", "code_and_link"];
     };
     // (undocumented)
-    type ApplyPlanAction = __ApplyPlanAction;
+    type ApplyPlanResult = __ApplyPlanResult;
     const // (undocumented)
     ProviderBlockedReason: {
         values: readonly ["no_redirect_origins", "missing_credentials", "credentials_rejected", "discovery_failed"];
     };
     // (undocumented)
-    type ApplyPlanItem = __ApplyPlanItem;
+    type AppMemberList = __AppMemberList;
     const // (undocumented)
     ProviderCheckResult: {
         values: readonly ["credentials_valid", "credentials_rejected", "inconclusive"];
     };
     // (undocumented)
-    type ApplyPlanResult = __ApplyPlanResult;
+    type AppMembership = __AppMembership;
     const // (undocumented)
     ProviderStatus: {
         values: readonly ["ready", "blocked", "disabled", "not_configured"];
     };
     // (undocumented)
-    type AppMemberList = __AppMemberList;
+    type AppMemberSummary = __AppMemberSummary;
     const // (undocumented)
     SenderDomainStatus: {
         values: readonly ["not_started", "pending", "partially_verified", "verified", "temporary_failure", "failed", "disabled", "deleted", "not_found"];
     };
     // (undocumented)
-    type AppMembership = __AppMembership;
+    type AppNotificationSettings = __AppNotificationSettings;
     const // (undocumented)
     SenderSource: {
         values: readonly ["workspace", "custom"];
     };
     // (undocumented)
-    type AppMemberSummary = __AppMemberSummary;
+    type AppPermissionCatalogEntry = __AppPermissionCatalogEntry;
     const // (undocumented)
     SetupRowState: {
         values: readonly ["pass", "attention", "not_set", "blocked"];
     };
     // (undocumented)
-    type AppNotificationSettings = __AppNotificationSettings;
+    type AppScopedPermissionCreateParams = __AppScopedPermissionCreateParams;
     const // (undocumented)
     SignInResult: {
         values: readonly ["session", "mfa_required", "mfa_enrollment_required"];
     };
     // (undocumented)
-    type AppPermissionCatalogEntry = __AppPermissionCatalogEntry;
+    type AppScopedPermissionListResponse = __AppScopedPermissionListResponse;
     const // (undocumented)
     SignInTestEmailNoticeCode: {
         values: readonly ["emails_off", "email_sender_missing", "email_sender_not_ready", "email_test_sender_members_only", "email_template_missing", "email_workspace_missing", "email_unavailable", "email_send_failed", "email_recipient_limited"];
     };
     // (undocumented)
-    type AppScopedPermissionCreateParams = __AppScopedPermissionCreateParams;
+    type AppScopedRoleCreateParams = __AppScopedRoleCreateParams;
     const // (undocumented)
     SignInTestMethod: {
         values: readonly ["oauth", "password", "otp"];
     };
     // (undocumented)
-    type AppScopedPermissionListResponse = __AppScopedPermissionListResponse;
+    type AppScopedRoleListParams = __AppScopedRoleListParams;
     const // (undocumented)
     SignInTestOutcome: {
         values: readonly ["would_sign_in_existing", "would_create"];
     };
     // (undocumented)
-    type AppScopedRoleCreateParams = __AppScopedRoleCreateParams;
+    type AppScopedRoleUpdateParams = __AppScopedRoleUpdateParams;
     const // (undocumented)
     SignInTestState: {
         values: readonly ["pending", "succeeded", "failed"];
     };
     // (undocumented)
-    type AppScopedRoleListParams = __AppScopedRoleListParams;
+    type AppScopedRoleUpdatePermissionsParams = __AppScopedRoleUpdatePermissionsParams;
     const // (undocumented)
     StatsGranularity: {
         values: readonly ["day"];
     };
     // (undocumented)
-    type AppScopedRoleUpdateParams = __AppScopedRoleUpdateParams;
+    type AppScopedRoleUpdatePermissionsResponse = __AppScopedRoleUpdatePermissionsResponse;
     const // (undocumented)
     StatsWindow: {
         values: readonly ["1d", "7d", "30d"];
     };
     // (undocumented)
-    type AppScopedRoleUpdatePermissionsParams = __AppScopedRoleUpdatePermissionsParams;
+    type AppScopedTenantApiKeyConfigUpdateParams = __AppScopedTenantApiKeyConfigUpdateParams;
     const // (undocumented)
     TenantApiKeyAdminState: {
         values: readonly ["active", "expired", "revoked", "orphaned"];
     };
     // (undocumented)
-    type AppScopedRoleUpdatePermissionsResponse = __AppScopedRoleUpdatePermissionsResponse;
+    type AppScopedTenantApiKeyListParams = __AppScopedTenantApiKeyListParams;
     const // (undocumented)
     TenantApiKeyEffectiveStatus: {
         values: readonly ["active", "expired", "revoked", "orphaned", "suspended"];
     };
     // (undocumented)
-    type AppScopedTenantApiKeyConfigUpdateParams = __AppScopedTenantApiKeyConfigUpdateParams;
+    type AppScopedTenantCreateParams = __AppScopedTenantCreateParams;
     const // (undocumented)
     TenantApiKeyEnv: {
         values: readonly ["live", "test"];
     };
     // (undocumented)
-    type AppScopedTenantApiKeyListParams = __AppScopedTenantApiKeyListParams;
+    type AppScopedTenantInviteCreateParams = __AppScopedTenantInviteCreateParams;
     const // (undocumented)
     TenantApiKeyManagementLane: {
         values: readonly ["direct", "app_proxy_only"];
     };
     // (undocumented)
-    type AppScopedTenantCreateParams = __AppScopedTenantCreateParams;
+    type AppScopedTenantInviteListParams = __AppScopedTenantInviteListParams;
     const // (undocumented)
     TenantApiKeyRevokeReason: {
         values: readonly ["manual", "rotated", "member_removed", "tenant_deleted"];
     };
     // (undocumented)
-    type AppScopedTenantInviteCreateParams = __AppScopedTenantInviteCreateParams;
+    type AppScopedTenantListParams = __AppScopedTenantListParams;
     const // (undocumented)
     TenantApiKeyState: {
         values: readonly ["active", "expired", "revoked"];
     };
     // (undocumented)
-    type AppScopedTenantInviteListParams = __AppScopedTenantInviteListParams;
+    type AppScopedTenantMemberCreateParams = __AppScopedTenantMemberCreateParams;
     const // (undocumented)
     TenantInviteStatus: {
         values: readonly ["pending", "revoked", "expired", "used"];
     };
     // (undocumented)
-    type AppScopedTenantListParams = __AppScopedTenantListParams;
+    type AppScopedTenantMemberListParams = __AppScopedTenantMemberListParams;
     const // (undocumented)
     TenantStatus: {
         values: readonly ["active", "suspended", "archived"];
     };
     // (undocumented)
-    type AppScopedTenantMemberCreateParams = __AppScopedTenantMemberCreateParams;
+    type AppScopedTenantMemberUpdateParams = __AppScopedTenantMemberUpdateParams;
     const // (undocumented)
     TokenType: {
         values: readonly ["Bearer"];
     };
     // (undocumented)
-    type AppScopedTenantMemberListParams = __AppScopedTenantMemberListParams;
+    type AppScopedTenantUpdateParams = __AppScopedTenantUpdateParams;
     const // (undocumented)
     UserCreatedVia: {
         values: readonly ["admin", "invite", "tenant_invite"];
     };
     // (undocumented)
-    type AppScopedTenantMemberUpdateParams = __AppScopedTenantMemberUpdateParams;
+    type AppSlugChangedEvent = __AppSlugChangedEvent;
     const // (undocumented)
     UserDeletedReason: {
         values: readonly ["unverified_expired"];
     };
     // (undocumented)
-    type AppScopedTenantUpdateParams = __AppScopedTenantUpdateParams;
+    type AppSlugChangedEventData = __AppSlugChangedEventData;
     const // (undocumented)
     UserDeletedVia: {
         values: readonly ["platform", "platform_bulk", "consumer_admin", "self"];
     };
     // (undocumented)
-    type AppSlugChangedEvent = __AppSlugChangedEvent;
+    type AppStatus = __AppStatus;
     const // (undocumented)
     WebhookAttemptTrigger: {
         values: readonly ["automatic", "replay", "test"];
     };
     // (undocumented)
-    type AppSlugChangedEventData = __AppSlugChangedEventData;
+    type AppUpdateParams = __AppUpdateParams;
     const // (undocumented)
     WebhookEndpointDisabledReason: {
         values: readonly ["manual", "failing"];
     };
     // (undocumented)
-    type AppStatus = __AppStatus;
+    type AuditLogEntry = __AuditLogEntry;
     const // (undocumented)
     WebhookEndpointStatus: {
         values: readonly ["enabled", "disabled", "auto_disabled"];
     };
     // (undocumented)
-    type AppUpdateParams = __AppUpdateParams;
+    type AuditLogExportParams = __AuditLogExportParams;
     const // (undocumented)
     WebhookEventStatus: {
         values: readonly ["pending", "delivered", "failed", "not_sent"];
     };
     // (undocumented)
-    type AuditLogEntry = __AuditLogEntry;
+    type AuditLogList = __AuditLogList;
     const // (undocumented)
     WebhookEventType: {
         values: readonly ["user.signup", "user.signin", "user.suspended", "user.deactivated", "user.reinstated", "user.role_changed", "user.deleted", "user.contact_verified", "user.email_verified", "user.password_reset.requested", "user.password_reset.completed", "user.mfa.factor_enrolled", "user.mfa.factor_disabled", "user.mfa.recovery_code_used", "user.mfa.step_up_succeeded", "user.mfa.step_up_locked", "user.mfa.enrollment_required", "user.mfa.reenrollment_required", "tenant.created", "tenant.updated", "tenant.deleted", "tenant.member.added", "tenant.member.removed", "tenant.member.role_changed", "tenant.invite.created", "tenant.invite.accepted", "tenant.invite.revoked", "app.slug_changed"];
     };
-    // (undocumented)
-    type AuditLogExportParams = __AuditLogExportParams;
-    // (undocumented)
-    type AuditLogList = __AuditLogList;
     // (undocumented)
     type AuditLogListParams = __AuditLogListParams;
     // (undocumented)
@@ -775,6 +783,10 @@ namespace Auth {
     // (undocumented)
     type EndUserImportMappingUpdateParams = __EndUserImportMappingUpdateParams;
     // (undocumented)
+    type EndUserImportUploadCreateParams = __EndUserImportUploadCreateParams;
+    // (undocumented)
+    type EndUserImportUploadSendParams = __EndUserImportUploadSendParams;
+    // (undocumented)
     type EndUserInsights = __EndUserInsights;
     // (undocumented)
     type EndUserInvite = __EndUserInvite;
@@ -852,6 +864,16 @@ namespace Auth {
     type ImportOnExisting = __ImportOnExisting;
     // (undocumented)
     type ImportUnsupportedHash = __ImportUnsupportedHash;
+    // (undocumented)
+    type ImportUpload = __ImportUpload;
+    // (undocumented)
+    type ImportUploadCharset = __ImportUploadCharset;
+    // (undocumented)
+    type ImportUploadReceipt = __ImportUploadReceipt;
+    // (undocumented)
+    type ImportUploadStatus = __ImportUploadStatus;
+    // (undocumented)
+    type ImportUploadTicket = __ImportUploadTicket;
     // (undocumented)
     type InsightsMfa = __InsightsMfa;
     // (undocumented)
@@ -2376,6 +2398,10 @@ export type components = {
             };
             name?: string | null;
         };
+        CreateImportUploadDto: {
+            charset?: components["schemas"]["ImportUploadCharset"];
+            format: components["schemas"]["ImportFormat"];
+        };
         CreateM2mClientDto: {
             name: string;
         };
@@ -2784,6 +2810,36 @@ export type components = {
         ImportMappingSuggestSource: "ai" | "heuristic";
         ImportOnExisting: "update" | "skip" | "error";
         ImportUnsupportedHash: "error" | "drop";
+        ImportUploadCharset: "utf-8" | "windows-1252";
+        ImportUploadCreatedDto: {
+            charset: components["schemas"]["ImportUploadCharset"] | null;
+            delete_after: string;
+            expires_at: string;
+            format: components["schemas"]["ImportFormat"];
+            max_bytes: number;
+            method: string;
+            upload_id: string;
+            upload_url: string;
+        };
+        ImportUploadDto: {
+            bytes: number | null;
+            charset: components["schemas"]["ImportUploadCharset"] | null;
+            created_at: string;
+            delete_after: string;
+            expires_at: string;
+            format: components["schemas"]["ImportFormat"];
+            sha256: string | null;
+            status: components["schemas"]["ImportUploadStatus"];
+            upload_id: string;
+            uploaded_at: string | null;
+        };
+        ImportUploadReceivedDto: {
+            bytes: number;
+            sha256: string;
+            status: components["schemas"]["ImportUploadStatus"];
+            upload_id: string;
+        };
+        ImportUploadStatus: "pending" | "uploaded";
         InsightsMfaDto: {
             adoption_rate: number | null;
             by_type: {
@@ -3354,9 +3410,10 @@ export type components = {
             values?: string[];
         };
         SuggestImportMappingDto: {
-            columns: components["schemas"]["SuggestColumnDto"][];
-            format: components["schemas"]["ImportFormat"];
+            columns?: components["schemas"]["SuggestColumnDto"][];
+            format?: components["schemas"]["ImportFormat"];
             header?: boolean;
+            upload_id?: string;
         };
         SuggestImportMappingResponseDto: {
             confidence: {
@@ -5100,6 +5157,38 @@ export type paths = {
         patch: operations["EndUserImportMappingController_update"];
         trace?: never;
     };
+    "/v1/apps/{app_id}/end-users/import/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EndUserImportUploadController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/apps/{app_id}/end-users/import/uploads/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EndUserImportUploadController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/apps/{app_id}/end-users/import/{job_id}": {
         parameters: {
             query?: never;
@@ -5974,6 +6063,22 @@ export type paths = {
         get?: never;
         put?: never;
         post: operations["WebhooksController_auth_app_replay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/import-uploads/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ImportUploadPutController_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;

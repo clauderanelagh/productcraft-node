@@ -40,10 +40,10 @@ const notify = new Notify();
 // notificationTypes.replaceByKey: Create or replace a notification type by key
 {
   const notificationType = await notify.notificationTypes.replaceByKey("invoice.paid", {
-    category_key: "string",
-    name: "string",
+    category_key: "orders",
+    name: "Order shipped",
     routing: { always: ["inbox"], fallback: [{ channel: "inbox" }] },
-    templates: [{ body: {}, channel: "inbox", locale: "string" }],
+    templates: [{ body: {}, channel: "inbox", locale: "en" }],
   });
 }
 

@@ -133,7 +133,9 @@ const auth = new Auth();
 
 // endUsers.imports.mappings.suggest: Suggest a mapping for a file from its column descriptions (AI with a rule-based fallback).
 {
-  const importMappingSuggestion = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.suggest({ columns: [{ fill_rate: 1, name: "Rôle", shape: "text" }], format: "csv" });
+  const importMappingSuggestion = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.suggest({
+    columns: [{ fill_rate: 1, name: "Rôle", shape: "text", values: ["Admin", "Member", "Viewer"] }],
+  });
 }
 
 // endUsers.imports.mappings.update: Rename, save or change an import mapping.
@@ -144,6 +146,16 @@ const auth = new Auth();
 // endUsers.imports.retrieve: Import job status and per-row error report. Never returns the uploaded file.
 {
   const importJob = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+}
+
+// endUsers.imports.uploads.create: Create a staged upload: a single-use URL to PUT an import file to.
+{
+  const importUploadTicket = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.uploads.create({ format: "csv" });
+}
+
+// endUsers.imports.uploads.retrieve: Status of a staged upload: pending or uploaded, size and SHA-256. Never the file or the URL.
+{
+  const importUpload = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.uploads.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
 }
 
 // endUsers.invites.create: Pre-allocate an EndUser invite. Dispatches an invitation email via the workspace's Mail sender.

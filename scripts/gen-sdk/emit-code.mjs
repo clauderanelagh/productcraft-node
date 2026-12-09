@@ -162,11 +162,14 @@ function formType(o) {
 /**
  * A raw body: the bytes as they are, plus the Content-Type (a declared media type, optionally with
  * parameters such as `; charset=windows-1252`). Required when the operation accepts more than one type.
+ * A body the spec marks not required (`requestBody.required: false`, e.g. Auth's import by
+ * `upload_id`) is all or nothing: the bytes with their Content-Type, or neither.
  */
 function rawBodyType(o) {
   const cts = o.body.contentTypes.flatMap((t) => [lit(t), `\`${t}; \${string}\``]).join(" | ");
   const many = o.body.contentTypes.length > 1;
-  return `{ /** The file or text, sent unchanged. A ReadableStream is sent once: it is never retried. */ body: string | Uint8Array | ArrayBuffer | Blob | ReadableStream<Uint8Array>; /** Content-Type of \`body\`${many ? "" : ` (default ${lit(o.body.contentTypes[0]).replace(/"/g, "`")})`}. */ content_type${many ? "" : "?"}: ${cts} }`;
+  const withBody = `{ /** The file or text, sent unchanged. A ReadableStream is sent once: it is never retried. */ body: string | Uint8Array | ArrayBuffer | Blob | ReadableStream<Uint8Array>; /** Content-Type of \`body\`${many ? "" : ` (default ${lit(o.body.contentTypes[0]).replace(/"/g, "`")})`}. */ content_type${many ? "" : "?"}: ${cts} }`;
+  return o.body.required ? withBody : `(${withBody} | { /** No body. */ body?: undefined; content_type?: undefined })`;
 }
 const bodyFormType = (o) => `NonNullable<${opType(o)}["requestBody"]>["content"]["multipart/form-data"]`;
 function okType(o) {

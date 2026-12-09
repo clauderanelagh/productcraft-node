@@ -357,7 +357,7 @@ Key, name, description or order. Only the fields you send change. Needs `flags.p
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `MANAGEMENT_UNAVAILABLE` | The management API is temporarily unavailable (`MANAGEMENT_UNAVAILABLE`), for example while its database is unreachable. Wait `Retry-After` seconds and retry; SDK config delivery keeps serving. |
 
 ```ts
-const config = await flags.configs.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+const config = await flags.configs.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Production config." });
 ```
 
 [HTTP reference](https://productcraft.co/docs/flags/api-reference#patch-v1-workspaces-workspace-id-configs-config-id)
@@ -844,7 +844,7 @@ Rename, describe or reorder the project. Only the fields you send change. Needs 
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `MANAGEMENT_UNAVAILABLE` | The management API is temporarily unavailable (`MANAGEMENT_UNAVAILABLE`), for example while its database is unreachable. Wait `Retry-After` seconds and retry; SDK config delivery keeps serving. |
 
 ```ts
-const project = await flags.projects.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+const project = await flags.projects.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Flags for the web app." });
 ```
 
 [HTTP reference](https://productcraft.co/docs/flags/api-reference#patch-v1-workspaces-workspace-id-projects-project-id)
@@ -1610,7 +1610,7 @@ Key, name, description, hint, tags, lifecycle, owner or order; only the fields y
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `MANAGEMENT_UNAVAILABLE` | `SERVICE_UNAVAILABLE`: the member lookup for `owner_id` is unavailable; retry. Or `MANAGEMENT_UNAVAILABLE`: the whole management API is temporarily unavailable, for example while its database is unreachable; wait `Retry-After` seconds and retry. |
 
 ```ts
-const settingDetail = await flags.settings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+const settingDetail = await flags.settings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Turns on the new checkout." });
 ```
 
 [HTTP reference](https://productcraft.co/docs/flags/api-reference#patch-v1-workspaces-workspace-id-settings-setting-id)
@@ -2154,14 +2154,10 @@ const webhookEventDetail = await flags.webhooks.events.retrieve("3f0c1a2b-4c5d-4
 | `SERVICE_UNAVAILABLE` | The service or one of its dependencies is temporarily unavailable; retry. |
 | `GATEWAY_TIMEOUT` | An upstream service did not answer in time; retry. |
 | `SERVICE_NOT_ENABLED` | The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on. |
-| `INVALID_CREDENTIALS` | The credentials were not accepted. |
-| `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `MCP_NOT_PERMITTED` | An MCP (agent) token cannot call this route. |
 | `MCP_WORKSPACE_MISMATCH` | The MCP token was issued for a different workspace. |
 | `PAK_NOT_PERMITTED` | A workspace API key cannot call this route. |
-| `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
 | `IDEMPOTENCY_KEY_REUSE` | The `Idempotency-Key` was already used with a different body or route. |
-| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `IDEMPOTENCY_IN_PROGRESS` | A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response. |
 | `INVALID_CURSOR` | The cursor is invalid; restart from the first page. |
 | `INVALID_FORMAT` | A path or query value is not in the expected format. |
@@ -2219,7 +2215,6 @@ const webhookEventDetail = await flags.webhooks.events.retrieve("3f0c1a2b-4c5d-4
 | `REVIEWER_MUST_BE_HUMAN` | Only a person signed in to the console can review a change request. |
 | `SELF_APPROVAL_NOT_ALLOWED` | The author of a change request (or the person an agent acted for) cannot review it. |
 | `ALREADY_REVIEWED` | You already reviewed this change request. |
-| `NOT_CHANGE_REQUEST_AUTHOR` | Only the author of the change request can do this. |
 | `SCHEDULED_CHANGE_NOT_FOUND` | The scheduled change does not exist in this workspace. |
 | `SCHEDULED_CHANGE_NOT_PENDING` | The scheduled change already ran or was cancelled. |
 | `RUN_AT_INVALID` | run_at must be in the future and within a year. |

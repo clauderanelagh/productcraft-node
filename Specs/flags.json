@@ -1941,6 +1941,7 @@
           },
           "percentage_attribute": {
             "description": "`replace` / `patch`: the attribute splits hash; null for `identifier`.",
+            "example": "account_id",
             "nullable": true,
             "type": "string"
           },
@@ -2150,6 +2151,7 @@
           },
           "description": {
             "description": "Free-text description, at most 1000 characters.",
+            "example": "Flags for the web app.",
             "type": "string"
           },
           "environment_preset": {
@@ -2246,6 +2248,7 @@
           },
           "percentage_attribute": {
             "description": "The attribute splits hash; null for `identifier`.",
+            "example": "account_id",
             "nullable": true,
             "type": "string"
           },
@@ -2322,6 +2325,7 @@
           },
           "description": {
             "description": "Free-text description, at most 1000 characters.",
+            "example": "Customers on a paid plan.",
             "type": "string"
           },
           "key": {
@@ -2354,10 +2358,12 @@
         "properties": {
           "description": {
             "description": "Free-text description, at most 1000 characters.",
+            "example": "Turns on the new checkout.",
             "type": "string"
           },
           "hint": {
             "description": "Short hint, at most 500 characters.",
+            "example": "Off until the payment provider is live.",
             "type": "string"
           },
           "initial_value": {
@@ -2933,14 +2939,10 @@
               "SERVICE_UNAVAILABLE",
               "GATEWAY_TIMEOUT",
               "SERVICE_NOT_ENABLED",
-              "INVALID_CREDENTIALS",
-              "SESSION_REVOKED",
               "MCP_NOT_PERMITTED",
               "MCP_WORKSPACE_MISMATCH",
               "PAK_NOT_PERMITTED",
-              "ACTIONS_NOT_GRANTABLE",
               "IDEMPOTENCY_KEY_REUSE",
-              "IDEMPOTENCY_KEY_REQUIRED",
               "IDEMPOTENCY_IN_PROGRESS",
               "INVALID_CURSOR",
               "INVALID_FORMAT",
@@ -2998,7 +3000,6 @@
               "REVIEWER_MUST_BE_HUMAN",
               "SELF_APPROVAL_NOT_ALLOWED",
               "ALREADY_REVIEWED",
-              "NOT_CHANGE_REQUEST_AUTHOR",
               "SCHEDULED_CHANGE_NOT_FOUND",
               "SCHEDULED_CHANGE_NOT_PENDING",
               "RUN_AT_INVALID",
@@ -3016,7 +3017,6 @@
         ],
         "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://productcraft.co/docs/errors#<code>.",
         "x-enum-descriptions": {
-          "ACTIONS_NOT_GRANTABLE": "The policy grants actions the caller does not hold.",
           "ALREADY_REVIEWED": "You already reviewed this change request.",
           "APPROVAL_POLICY_HUMAN_ONLY": "Only a person signed in to the console can change an environment approval policy.",
           "APPROVAL_REQUIRED": "The environment's approval policy applies to this caller: propose the change as a change request instead.",
@@ -3039,7 +3039,6 @@
           "GATEWAY_TIMEOUT": "An upstream service did not answer in time; retry.",
           "GONE": "The resource existed but has been removed for good.",
           "IDEMPOTENCY_IN_PROGRESS": "A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response.",
-          "IDEMPOTENCY_KEY_REQUIRED": "This operation requires an `Idempotency-Key` header.",
           "IDEMPOTENCY_KEY_REUSE": "The `Idempotency-Key` was already used with a different body or route.",
           "IMPORT_CREDENTIALS_INVALID": "ConfigCat rejected the import credentials.",
           "IMPORT_EXCEEDS_LIMITS": "The ConfigCat product is larger than the Flags workspace limits.",
@@ -3047,7 +3046,6 @@
           "IMPORT_SOURCE_UNAVAILABLE": "The ConfigCat API could not be reached.",
           "IMPORT_UNSUPPORTED": "The ConfigCat product uses features Flags cannot import; see details.items.",
           "INTERNAL_SERVER_ERROR": "An unexpected server error. Retrying is safe for idempotent requests; quote `request_id` to support.",
-          "INVALID_CREDENTIALS": "The credentials were not accepted.",
           "INVALID_CURSOR": "The cursor is invalid; restart from the first page.",
           "INVALID_FORMAT": "A path or query value is not in the expected format.",
           "INVALID_IDENTIFIER": "An id in the path or query is not in the format the resource uses (for example, not a valid UUID).",
@@ -3064,7 +3062,6 @@
           "NOTHING_TO_PROPOSE": "The proposed change matches what the environment serves now.",
           "NOTHING_TO_RESTORE": "The entity already matches the version before this change.",
           "NOT_ACCEPTABLE": "The route cannot produce the requested content type.",
-          "NOT_CHANGE_REQUEST_AUTHOR": "Only the author of the change request can do this.",
           "NOT_FOUND": "The resource does not exist, or belongs to another workspace or app.",
           "NOT_IMPLEMENTED": "The server does not support this operation.",
           "OWNER_NOT_A_MEMBER": "The owner_id is not a member of this workspace, or membership could not be checked with this credential.",
@@ -3098,7 +3095,6 @@
           "SELF_APPROVAL_NOT_ALLOWED": "The author of a change request (or the person an agent acted for) cannot review it.",
           "SERVICE_NOT_ENABLED": "The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on.",
           "SERVICE_UNAVAILABLE": "The service or one of its dependencies is temporarily unavailable; retry.",
-          "SESSION_REVOKED": "The session behind this token was signed out or revoked.",
           "SETTING_IN_USE": "Another setting uses this one as a prerequisite.",
           "SETTING_NOT_FOUND": "The feature flag or setting does not exist in this workspace.",
           "SETTING_TYPE_IMMUTABLE": "A setting's type cannot change; create a new setting instead.",
@@ -3114,6 +3110,19 @@
           "WEBHOOK_EVENT_TYPE_UNKNOWN": "The event type is not one this product sends."
         },
         "x-pc-error-docs": "https://productcraft.co/docs/errors#{code}",
+        "x-pc-error-status": {
+          "IDEMPOTENCY_IN_PROGRESS": 409,
+          "IDEMPOTENCY_KEY_REUSE": 409,
+          "INVALID_CURSOR": 400,
+          "INVALID_FORMAT": 400,
+          "INVALID_IDENTIFIER": 400,
+          "MCP_NOT_PERMITTED": 403,
+          "MCP_WORKSPACE_MISMATCH": 403,
+          "PAK_NOT_PERMITTED": 403,
+          "REFERENCE_NOT_FOUND": 422,
+          "RESOURCE_IN_USE": 409,
+          "SERVICE_NOT_ENABLED": 403
+        },
         "x-pc-open-enum": true
       },
       "FlagsEvaluationData": {
@@ -4287,6 +4296,7 @@
           },
           "percentage_attribute": {
             "description": "The attribute splits hash; null for `identifier`.",
+            "example": "account_id",
             "nullable": true,
             "type": "string"
           },
@@ -4426,6 +4436,7 @@
         "properties": {
           "description": {
             "description": "Free-text description, at most 1000 characters.",
+            "example": "Production config.",
             "type": "string"
           },
           "key": {
@@ -4999,6 +5010,7 @@
           },
           "note": {
             "description": "Why, recorded in the history.",
+            "example": "Rotated after a laptop was lost",
             "maxLength": 500,
             "type": "string"
           }
@@ -6630,6 +6642,7 @@
         "properties": {
           "description": {
             "description": "Free-text description, at most 1000 characters.",
+            "example": "Production config.",
             "type": "string"
           },
           "key": {
@@ -6711,6 +6724,7 @@
         "properties": {
           "description": {
             "description": "Free-text description, at most 1000 characters.",
+            "example": "Flags for the web app.",
             "type": "string"
           },
           "name": {
@@ -6783,6 +6797,7 @@
           },
           "description": {
             "description": "Free-text description, at most 1000 characters.",
+            "example": "Customers on a paid plan.",
             "type": "string"
           },
           "key": {
@@ -6795,6 +6810,7 @@
           },
           "name": {
             "description": "Display name, 1-200 characters.",
+            "example": "Paid customers",
             "type": "string"
           },
           "note": {
@@ -6816,10 +6832,12 @@
         "properties": {
           "description": {
             "description": "Free-text description, at most 1000 characters.",
+            "example": "Turns on the new checkout.",
             "type": "string"
           },
           "hint": {
             "description": "Short hint, at most 500 characters.",
+            "example": "Off until the payment provider is live.",
             "type": "string"
           },
           "key": {
@@ -6840,6 +6858,7 @@
           },
           "name": {
             "description": "Display name, 1-200 characters.",
+            "example": "New checkout",
             "type": "string"
           },
           "note": {
@@ -6860,6 +6879,9 @@
           },
           "tags": {
             "description": "Replaces the tags: at most 20, each 1-50 characters.",
+            "example": [
+              "checkout"
+            ],
             "items": {
               "type": "string"
             },
@@ -6982,6 +7004,9 @@
           },
           "values_hashed": {
             "description": "Confidential comparators only, instead of `values`: values already hashed by you (64 lower-case hex characters, or `<n>_` + 64 hex for starts/ends-with). Such a list has no cleartext, so it cannot be revealed or edited later (422 `CONFIDENTIAL_LIST_NOT_EDITABLE`).",
+            "example": [
+              "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+            ],
             "items": {
               "type": "string"
             },
@@ -6989,6 +7014,9 @@
           },
           "values_remove": {
             "description": "With `list_id`: cleartext values to remove (set semantics; applied before `values_add`).",
+            "example": [
+              "ada@example.com"
+            ],
             "items": {
               "type": "string"
             },

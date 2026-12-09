@@ -114,7 +114,7 @@ const flags = new Flags();
 
 // projects.update: Update a project
 {
-  const project = await flags.projects.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+  const project = await flags.projects.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Flags for the web app." });
 }
 
 export {};
