@@ -1,5 +1,11 @@
 # @productcraft/platform-auth
 
+## 1.6.1
+
+### Patch Changes
+
+- 575ba34: Refreshed from the production specs: realistic request examples in the docs, and error-code lists that match what the APIs return. No API change.
+
 ## 1.6.0
 
 ### Minor Changes
