@@ -1,5 +1,11 @@
 # @productcraft/trawl
 
+## 1.6.0
+
+### Minor Changes
+
+- b819131: Refresh trawl OpenAPI types from production.
+
 ## 1.5.0
 
 ### Minor Changes

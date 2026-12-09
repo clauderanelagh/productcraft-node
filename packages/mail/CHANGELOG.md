@@ -1,5 +1,11 @@
 # @productcraft/mail
 
+## 2.1.0
+
+### Minor Changes
+
+- b819131: Refresh mail OpenAPI types from production.
+
 ## 2.0.0
 
 ### Major Changes

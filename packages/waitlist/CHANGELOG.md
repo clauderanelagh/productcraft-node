@@ -1,5 +1,11 @@
 # @productcraft/waitlist
 
+## 2.8.0
+
+### Minor Changes
+
+- b819131: Refresh waitlist OpenAPI types from production.
+
 ## 2.7.0
 
 ### Minor Changes

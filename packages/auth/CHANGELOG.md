@@ -1,5 +1,11 @@
 # @productcraft/auth
 
+## 1.10.0
+
+### Minor Changes
+
+- b819131: Refresh auth OpenAPI types from production.
+
 ## 1.9.0
 
 ### Minor Changes
