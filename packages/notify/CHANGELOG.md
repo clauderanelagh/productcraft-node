@@ -1,5 +1,11 @@
 # @productcraft/notify
 
+## 1.1.0
+
+### Minor Changes
+
+- d5777b3: Refresh notify OpenAPI types from production.
+
 ## 1.0.0
 
 ### Major Changes
