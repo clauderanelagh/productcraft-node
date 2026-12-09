@@ -11,7 +11,11 @@ const mail = new Mail();
 
 // templates.create: Create or update a template, layout, or partial, and publish it. Idempotent on (workspace_id, name); `kind` cannot change after the first upsert.
 {
-  const template = await mail.templates.create({ body_html: "string", name: "order-confirmation", subject: "string" });
+  const template = await mail.templates.create({
+    body_html: "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>",
+    name: "order-confirmation",
+    subject: "Your order {{order_id}} has shipped",
+  });
 }
 
 // templates.delete: Delete a template, layout, or partial by name.
@@ -31,12 +35,12 @@ const mail = new Mail();
 
 // templates.draft.update: Save the unpublished draft of a template (creates or replaces it). Sends keep using the published version until the draft is published.
 {
-  const template = await mail.templates.draft.update("welcome", { body_html: "string" });
+  const template = await mail.templates.draft.update("welcome", { body_html: "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>" });
 }
 
 // templates.lint: Lint a draft for deliverability red flags. Same render pipeline as /preview; returns a 0-100 score (higher is better) and a sorted list of findings (errors first). Self-developed heuristic linter, no external classifier — runs in-process.
 {
-  const lintResult = await mail.templates.lint({ body_html: "string" });
+  const lintResult = await mail.templates.lint({ body_html: "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>" });
 }
 
 // templates.list: List templates / layouts / partials in a workspace, name-ascending and cursor-paginated. Filter via ?kind=template|layout|partial (default: all), ?tags=foo,bar (comma-separated), ?search=<substring of the name>.
@@ -49,7 +53,7 @@ const mail = new Mail();
 
 // templates.preview: Preview an unsaved draft. Renders subject + bodyHtml against the workspace brand tokens + supplied data, with all workspace layouts/partials registered. Used by the editor for live preview.
 {
-  const renderedMessage = await mail.templates.preview({ body_html: "string" });
+  const renderedMessage = await mail.templates.preview({ body_html: "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>" });
 }
 
 // templates.publish: Publish the draft as the next version. Every send uses it from now on; the version history keeps the previous ones, and the draft is cleared.

@@ -66,7 +66,7 @@ Replace the workspace brand. Any field omitted from the body is reset to the pla
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const brand = await mail.brand.update({ background_color: "string" });
+const brand = await mail.brand.update({ background_color: "#f4f4f7" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#put-v1-workspaces-workspace-id-brand)
@@ -295,7 +295,7 @@ Only drafts can change; null clears an optional field.
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const broadcast = await mail.broadcasts.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { from: "string" });
+const broadcast = await mail.broadcasts.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { from: "Acme <news@acme.com>" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#patch-v1-workspaces-workspace-id-broadcasts-broadcast-id)
@@ -1123,7 +1123,7 @@ For a domain you control that another workspace added (`POST /domains` answered 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `DOMAIN_NOT_CLAIMABLE`, `DOMAIN_CLAIM_EXISTS`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `DOMAIN_NOT_CLAIMABLE`: no workspace holds the domain (`details.reason: not_registered`; add it with `POST /domains`) or this workspace already does (`already_yours`). `DOMAIN_CLAIM_EXISTS`: this workspace already has an open claim for it (`details.id`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -1431,7 +1431,7 @@ Drop the per-domain override; sends from this domain fall back to the workspace 
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
-| 404 | `NotFoundError` | `NOT_FOUND` | No per-domain override to delete |
+| 404 | `NotFoundError` | `NOT_FOUND`, `SMTP_CONFIG_NOT_FOUND` | No per-domain override to delete (`SMTP_CONFIG_NOT_FOUND`). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -1442,7 +1442,7 @@ await mail.domains.smtpConfig.reset("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
 
 ### `mail.domains.smtpConfig.retrieve(domainId, options?)`
 
-`GET /v1/workspaces/{workspace_id}/domains/{domain_id}/smtp-config` → `Mail.GetSmtpConfig`
+`GET /v1/workspaces/{workspace_id}/domains/{domain_id}/smtp-config` → `Mail.WorkspaceSmtpConfig`
 
 Get the per-domain SMTP override (returns null if unset; the workspace default applies in that case).
 
@@ -1455,7 +1455,7 @@ Get the per-domain SMTP override (returns null if unset; the workspace default a
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const getSmtpConfig = await mail.domains.smtpConfig.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+const workspaceSmtpConfig = await mail.domains.smtpConfig.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-domains-domain-id-smtp-config)
@@ -1471,7 +1471,7 @@ Create or update the per-domain SMTP override (resets verification).
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation failure or username/password mismatch. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `SMTP_AUTH_PARTIAL`, `SMTP_PASSWORD_REQUIRED` | Validation failure, a password without a username (`SMTP_AUTH_PARTIAL`), or a username with no password given or stored (`SMTP_PASSWORD_REQUIRED`). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Domain not found in this workspace. |
@@ -1501,7 +1501,7 @@ Test the per-domain SMTP override; updates status.
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
-| 404 | `NotFoundError` | `NOT_FOUND` | No per-domain override saved |
+| 404 | `NotFoundError` | `NOT_FOUND`, `SMTP_CONFIG_NOT_FOUND` | No per-domain override saved (`SMTP_CONFIG_NOT_FOUND`). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -1827,7 +1827,7 @@ Rates are numbers from 0 to 1, or `null` when unmeasured or when the denominator
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A parameter is invalid: `domain_id` or `api_key_id` is not a UUID; more than 100 `domain_id`; an unknown `timezone`, `granularity`, `source` or dimension; a date that does not parse; `end_date` not after `start_date`; a range longer than 30 days or starting before the 30-day retention; or `granularity=hourly` over more than 7 days. The reason is in `message`. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_TIMEZONE`, `INVALID_DATE`, `INVALID_DATE_RANGE`, `DATE_RANGE_TOO_WIDE`, `DATE_RANGE_BEYOND_RETENTION` | A parameter is invalid: `domain_id` or `api_key_id` is not a UUID; more than 100 `domain_id`; an unknown `timezone` (`INVALID_TIMEZONE`), `granularity`, `source` or dimension; a date that does not parse (`INVALID_DATE`); `end_date` not after `start_date` (`INVALID_DATE_RANGE`); a range longer than 30 days (`DATE_RANGE_TOO_WIDE`) or starting before the 30-day retention (`DATE_RANGE_BEYOND_RETENTION`); or `granularity=hourly` over more than 7 days. The reason is in `message`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | No valid credential. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `SERVICE_NOT_ENABLED` | Caller lacks `mail.message.read` on the workspace (including non-members), or Mail is not enabled on it (`SERVICE_NOT_ENABLED`). |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. |
@@ -1878,7 +1878,7 @@ Send your own `html` and/or `text`, or a saved `template`, to up to 50 recipient
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `MAIL_KEY_DOMAIN_SCOPE` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. Or `MAIL_KEY_DOMAIN_SCOPE` (`details: { fqdn }`): the API key is limited to other sending domains than the one in the From address; nothing is recorded or queued. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `TEMPLATE_NOT_FOUND` | `TEMPLATE_NOT_FOUND`: the `template.name` is not a template of this workspace. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `TEMPLATE_KIND_NOT_SENDABLE`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `TEMPLATE_KIND_NOT_SENDABLE`: the named template is a layout or partial. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | `PAYLOAD_TOO_LARGE`: the request body is over 15 MB (attachments are limited to 10 MB after decoding). |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `from_domain_not_verified`, `domain_not_verified_by_provider`, `INVALID_FROM_ADDRESS`, `TEMPLATE_RENDER_FAILED`, `TEMPLATE_DATA_INVALID`, `MAIL_ATTACHMENT_FETCH_FAILED` | `from_domain_not_verified` (body `code`, `details: { fqdn, reason }`): the domain of the From address is not itself an active sending domain of this workspace (`reason: not_registered` or `not_verified`); refused before anything is recorded or queued. Or `domain_not_verified_by_provider`: the from-domain's DNS records have been broken for over 72 h, so the email provider no longer sends for it. Or `INVALID_FROM_ADDRESS`. Or `TEMPLATE_RENDER_FAILED` / `TEMPLATE_DATA_INVALID` for a template send. Or `MAIL_ATTACHMENT_FETCH_FAILED`: an attachment `path` could not be fetched (`details.reason`); nothing is sent. |
 | 429 | `RateLimitError` | `RATE_LIMITED`, `USAGE_LIMIT_REACHED` | Over a workspace send limit (by plan, see `GET /limits`; each recipient counts): `RATE_LIMITED` with `details: { window, limit, retry_after }`. Or `USAGE_LIMIT_REACHED`: the workspace used its plan's monthly email allowance (`details: { meter, used, included, resets_at, retry_after_seconds, upgrade_url }`; `Retry-After` is the seconds until it resets). Nothing is recorded or queued. Per-IP limit: more than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -1911,7 +1911,7 @@ Moves a scheduled email (sent with `scheduled_at`) to a new time, for every reci
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `EMAIL_NOT_FOUND` | `EMAIL_NOT_FOUND`: no scheduled email with this id in this workspace. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `MAIL_EMAIL_NOT_SCHEDULED`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `MAIL_EMAIL_NOT_SCHEDULED`: it was already sent, is going out right now, or was canceled. Or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -2340,6 +2340,7 @@ List the repositories Mail can sync from: for a GitHub App connection, the repos
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `GITHUB_APP_NOT_INSTALLED`, `GITHUB_APP_SUSPENDED` | `GITHUB_APP_NOT_INSTALLED`: the GitHub App was uninstalled from the account; install it again. `GITHUB_APP_SUSPENDED`: the installation is suspended or lost access to the repository. |
 
 ```ts
 const result = await mail.integrations.github.repos.list();
@@ -2360,8 +2361,9 @@ List branches for the given repo.
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
-| 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `GITHUB_REPO_NOT_INSTALLED` | Workspace not found (`NOT_FOUND`), or `GITHUB_REPO_NOT_INSTALLED`: the repository is not one the GitHub App is installed on. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `GITHUB_APP_NOT_INSTALLED`, `GITHUB_APP_SUSPENDED` | `GITHUB_APP_NOT_INSTALLED`: the GitHub App was uninstalled from the account; install it again. `GITHUB_APP_SUSPENDED`: the installation is suspended or lost access to the repository. |
 
 ```ts
 const result = await mail.integrations.github.repos.branches.list("acme", "email-templates");
@@ -2385,9 +2387,10 @@ Set the repo + branch + templates path to sync from, then start a sync. GitHub A
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
-| 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `GITHUB_REPO_NOT_INSTALLED` | Workspace not found (`NOT_FOUND`), or `GITHUB_REPO_NOT_INSTALLED`: the repository is not one the GitHub App is installed on. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `GITHUB_APP_NOT_INSTALLED`, `GITHUB_APP_SUSPENDED` | `GITHUB_APP_NOT_INSTALLED`: the GitHub App was uninstalled from the account; install it again. `GITHUB_APP_SUSPENDED`: the installation is suspended or lost access to the repository. |
 
 ```ts
 const gitHubSettingsSaved = await mail.integrations.github.settings.update({ branch: "main", repo_full_name: "octocat/templates", templates_path: "/" });
@@ -2399,7 +2402,7 @@ const gitHubSettingsSaved = await mail.integrations.github.settings.update({ bra
 
 ### `mail.integrations.github.sync.create(options?)`
 
-`POST /v1/workspaces/{workspace_id}/integrations/github/sync` → `Mail.StartSync`
+`POST /v1/workspaces/{workspace_id}/integrations/github/sync` → `Mail.SyncRun`
 
 Trigger an immediate sync from GitHub. Returns a sync id to poll. The request and the result are written to the workspace audit log.
 
@@ -2415,7 +2418,7 @@ Trigger an immediate sync from GitHub. Returns a sync id to poll. The request an
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const startSync = await mail.integrations.github.sync.create();
+const syncRun = await mail.integrations.github.sync.create();
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-integrations-github-sync)
@@ -2560,7 +2563,7 @@ Needs `mail.label.manage`.
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const mailLabel = await mail.labels.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { color: "string" });
+const mailLabel = await mail.labels.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { color: "#4f46e5" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#patch-v1-workspaces-workspace-id-labels-id)
@@ -2702,7 +2705,7 @@ Update mailbox display name, retention, reply approval (`reply_approval`), or st
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const mailbox = await mail.mailboxes.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { display_name: "string" });
+const mailbox = await mail.mailboxes.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { display_name: "Acme Support" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#patch-v1-workspaces-workspace-id-mailboxes-id)
@@ -2964,7 +2967,7 @@ Columns: id, created_at, sent_at, delivered_at, deferred_at, deferral_count, fro
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid filter: an unknown status or source, a malformed uuid or date-time, `q` over 200 characters, `created_after` not earlier than `created_before`, or a window wider than 30 days. The reason is in `message`. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_DATE_WINDOW`, `DATE_WINDOW_TOO_WIDE` | Invalid filter: an unknown status or source, a malformed uuid or date-time, `q` over 200 characters, `created_after` not earlier than `created_before` (`INVALID_DATE_WINDOW`), or a window wider than 30 days (`DATE_WINDOW_TOO_WIDE`). The reason is in `message`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
@@ -2990,7 +2993,7 @@ One row per recipient delivery, newest first. Filters combine with AND: `q` (fre
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid filter or cursor: an unknown status or source, a malformed uuid or date-time, `q` over 200 characters, `created_after` not earlier than `created_before`, or a window wider than 30 days. The reason is in `message`. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_DATE_WINDOW`, `DATE_WINDOW_TOO_WIDE` | Invalid filter or cursor: an unknown status or source, a malformed uuid or date-time, `q` over 200 characters, `created_after` not earlier than `created_before` (`INVALID_DATE_WINDOW`), or a window wider than 30 days (`DATE_WINDOW_TOO_WIDE`). The reason is in `message`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
@@ -3107,7 +3110,7 @@ Columns: id, received_at, mailbox, from, to (`; `-separated), subject, spam_verd
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid filter or cursor: a malformed uuid, boolean or date-time, `q` over 200 characters, `received_after` not earlier than `received_before`, or a window wider than 30 days. The reason is in `message`. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_DATE_WINDOW`, `DATE_WINDOW_TOO_WIDE` | Invalid filter or cursor: a malformed uuid, boolean or date-time, `q` over 200 characters, `received_after` not earlier than `received_before` (`INVALID_DATE_WINDOW`), or a window wider than 30 days (`DATE_WINDOW_TOO_WIDE`). The reason is in `message`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The policy does not grant `mail.list` on every mailbox, or Mail is not enabled for this workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
@@ -3133,7 +3136,7 @@ Newest first, cursor-paged, deleted email excluded. Filters combine with AND: `q
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid filter or cursor: a malformed uuid, boolean or date-time, `q` over 200 characters, `received_after` not earlier than `received_before`, or a window wider than 30 days. The reason is in `message`. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_DATE_WINDOW`, `DATE_WINDOW_TOO_WIDE` | Invalid filter or cursor: a malformed uuid, boolean or date-time, `q` over 200 characters, `received_after` not earlier than `received_before` (`INVALID_DATE_WINDOW`), or a window wider than 30 days (`DATE_WINDOW_TOO_WIDE`). The reason is in `message`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The policy does not grant `mail.list` on every mailbox, or Mail is not enabled for this workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
@@ -3429,7 +3432,7 @@ Rename it, or change a rule segment's rule. A segment's type (static or rule) is
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const segment = await mail.segments.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+const segment = await mail.segments.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Customers on a paid plan." });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#patch-v1-workspaces-workspace-id-segments-segment-id)
@@ -3546,7 +3549,7 @@ Revert the workspace to ProductCraft Mail's own sending.
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
-| 404 | `NotFoundError` | `NOT_FOUND` | No SMTP config to delete |
+| 404 | `NotFoundError` | `NOT_FOUND`, `SMTP_CONFIG_NOT_FOUND` | No SMTP config to delete (`SMTP_CONFIG_NOT_FOUND`). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -3557,7 +3560,7 @@ await mail.smtpConfig.reset();
 
 ### `mail.smtpConfig.retrieve(options?)`
 
-`GET /v1/workspaces/{workspace_id}/smtp-config` → `Mail.GetSmtpConfig`
+`GET /v1/workspaces/{workspace_id}/smtp-config` → `Mail.WorkspaceSmtpConfig`
 
 Get the workspace-default SMTP config (returns null if unset). Per-domain overrides live under /workspaces/:id/domains/:domainId/smtp-config.
 
@@ -3570,7 +3573,7 @@ Get the workspace-default SMTP config (returns null if unset). Per-domain overri
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const getSmtpConfig = await mail.smtpConfig.retrieve();
+const workspaceSmtpConfig = await mail.smtpConfig.retrieve();
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-smtp-config)
@@ -3586,7 +3589,7 @@ Create or update the workspace-default SMTP config (resets verification).
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation failure or username/password mismatch. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `SMTP_AUTH_PARTIAL`, `SMTP_PASSWORD_REQUIRED` | Validation failure, a password without a username (`SMTP_AUTH_PARTIAL`), or a username with no password given or stored (`SMTP_PASSWORD_REQUIRED`). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
@@ -3644,7 +3647,7 @@ Test the persisted workspace-default SMTP config; updates status.
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
-| 404 | `NotFoundError` | `NOT_FOUND` | No SMTP config saved |
+| 404 | `NotFoundError` | `NOT_FOUND`, `SMTP_CONFIG_NOT_FOUND` | No SMTP config saved (`SMTP_CONFIG_NOT_FOUND`). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -3865,7 +3868,7 @@ Hand a detached template back to the GitHub sync. The next sync replaces it with
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Template not found in this workspace. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `TEMPLATE_NOT_SYNCED`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `TEMPLATE_NOT_SYNCED`: the template was created in Mail, not synced from GitHub. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -3891,11 +3894,15 @@ A write that changes the subject, a body or the variables schema publishes the n
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `TEMPLATE_MANAGED_IN_GITHUB`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `TEMPLATE_MANAGED_IN_GITHUB`: the template is synced from GitHub; change the file in the repository or detach it first. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const template = await mail.templates.create({ body_html: "string", name: "order-confirmation", subject: "string" });
+const template = await mail.templates.create({
+  body_html: "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>",
+  name: "order-confirmation",
+  subject: "Your order {{order_id}} has shipped",
+});
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-templates)
@@ -3935,7 +3942,7 @@ Take a GitHub-synced template over in Mail: it becomes editable here and the Git
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Template not found in this workspace. |
-| 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was already used with a different request body or on a different route. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `TEMPLATE_NOT_SYNCED`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `TEMPLATE_NOT_SYNCED`: the template is not synced from GitHub. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -3962,7 +3969,7 @@ Lint a draft for deliverability red flags. Same render pipeline as /preview; ret
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const lintResult = await mail.templates.lint({ body_html: "string" });
+const lintResult = await mail.templates.lint({ body_html: "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-templates-lint)
@@ -4011,7 +4018,7 @@ Preview an unsaved draft. Renders subject + bodyHtml against the workspace brand
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const renderedMessage = await mail.templates.preview({ body_html: "string" });
+const renderedMessage = await mail.templates.preview({ body_html: "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-templates-preview)
@@ -4215,7 +4222,7 @@ Save the unpublished draft of a template (creates or replaces it). Sends keep us
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const template = await mail.templates.draft.update("welcome", { body_html: "string" });
+const template = await mail.templates.draft.update("welcome", { body_html: "<p>Hi {{first_name}}, your order {{order_id}} has shipped.</p>" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#put-v1-workspaces-workspace-id-templates-name-draft)
@@ -4450,7 +4457,7 @@ const threadSendResult = await mail.threads.forward("3f0c3c1e-8a2b-4c55-9d3f-0a1
 
 List conversations.
 
-Conversations across every mailbox you may list (`mail.list` on `pcft:envoi:mailbox/<id>`), or the ones in `mailbox_id`; newest message first. Filter by `status` (default `open`, the inbox), `unread`, `assignee`, `label` and the search `q`. Words in `q` match message bodies only when you hold `mail.message.body.read`; otherwise only subjects and addresses, and `snippet` is null.
+Conversations across every mailbox you may list (`mail.list` on `pcft:mail:mailbox/<id>`), or the ones in `mailbox_id`; newest message first. Filter by `status` (default `open`, the inbox), `unread`, `assignee`, `label` and the search `q`. Words in `q` match message bodies only when you hold `mail.message.body.read`; otherwise only subjects and addresses, and `snippet` is null.
 
 - Params: `Mail.ThreadListParams`
 - Paginated: `for await` iterates every item; `await` gives one page
@@ -4748,7 +4755,7 @@ Update a topic.
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const topic = await mail.topics.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+const topic = await mail.topics.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Product news, about once a month." });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#patch-v1-workspaces-workspace-id-topics-topic-id)
@@ -5100,14 +5107,10 @@ const webhookEventDetail = await mail.webhooks.events.retrieve("3f0c1a2b-4c5d-4e
 | `SERVICE_UNAVAILABLE` | The service or one of its dependencies is temporarily unavailable; retry. |
 | `GATEWAY_TIMEOUT` | An upstream service did not answer in time; retry. |
 | `SERVICE_NOT_ENABLED` | The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on. |
-| `INVALID_CREDENTIALS` | The credentials were not accepted. |
-| `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `MCP_NOT_PERMITTED` | An MCP (agent) token cannot call this route. |
 | `MCP_WORKSPACE_MISMATCH` | The MCP token was issued for a different workspace. |
 | `PAK_NOT_PERMITTED` | A workspace API key cannot call this route. |
-| `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
 | `IDEMPOTENCY_KEY_REUSE` | The `Idempotency-Key` was already used with a different body or route. |
-| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `IDEMPOTENCY_IN_PROGRESS` | A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response. |
 | `INVALID_CURSOR` | The cursor is invalid; restart from the first page. |
 | `INVALID_FORMAT` | A path or query value is not in the expected format. |
@@ -5119,6 +5122,7 @@ const webhookEventDetail = await mail.webhooks.events.retrieve("3f0c1a2b-4c5d-4e
 | `WEBHOOK_ENDPOINT_NOT_SUBSCRIBED` | The endpoint is not subscribed to this event type. |
 | `WEBHOOK_EVENT_NOT_FOUND` | No webhook event with this id in this workspace. |
 | `WEBHOOK_EVENT_TYPE_UNKNOWN` | The event type is not one this product sends. |
+| `IDEMPOTENCY_KEY_REQUIRED` | This operation requires an `Idempotency-Key` header. |
 | `APPROVAL_REQUIRED` | An agent (an MCP grant, or an OAuth client acting for a user) cannot send from a mailbox, and a mailbox with `reply_approval: everyone` sends only approved drafts: create a draft, submit it, and a person approves it. |
 | `ATTACHMENT_NOT_FOUND` | No attachment at this position, or it is no longer stored (attachments are kept 30 days). |
 | `AUDIENCE_REQUIRED` | Pass segment_id, topic_id, or both. |

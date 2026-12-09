@@ -921,6 +921,7 @@
           },
           "reason": {
             "description": "Moderator note (1..1000 chars).",
+            "example": "Repeated spam reports",
             "maxLength": 1000,
             "nullable": true,
             "type": "string"
@@ -972,6 +973,7 @@
         "properties": {
           "alt_text": {
             "description": "Per-attachment alt text (≤1000 chars).",
+            "example": "Team photo at the launch party",
             "maxLength": 1000,
             "type": "string"
           },
@@ -1339,7 +1341,7 @@
             "type": "number"
           },
           "failure_reason": {
-            "description": "Stable code when status='failed' — ASSET_TOO_LARGE, ASSET_INVALID_CONTAINER, ASSET_DURATION_EXCEEDED, ASSET_TRANSCODE_FAILED, ASSET_PROCESSING_FAILED.",
+            "description": "Stable code when status='failed' — `ASSET_TOO_LARGE`, `ASSET_INVALID_CONTAINER`, ASSET_DURATION_EXCEEDED, `ASSET_TRANSCODE_FAILED`, `ASSET_PROCESSING_FAILED`.",
             "example": null,
             "nullable": true,
             "type": "string"
@@ -3630,6 +3632,7 @@
           },
           "description": {
             "description": "Optional description (0..2000).",
+            "example": "Designers we follow closely.",
             "maxLength": 2000,
             "nullable": true,
             "type": "string"
@@ -3751,6 +3754,7 @@
           },
           "cover_url": {
             "description": "Cover image URL (alternative to cover_asset_id).",
+            "example": "https://cdn.example.com/covers/launch.png",
             "maxLength": 2048,
             "type": "string"
           },
@@ -3933,6 +3937,7 @@
           },
           "name": {
             "description": "Optional group display name. Ignored for 1-on-1.",
+            "example": "Launch planning",
             "maxLength": 200,
             "type": "string"
           },
@@ -4226,6 +4231,7 @@
           },
           "scheduled_for": {
             "description": "Required when status='scheduled'. ISO timestamp at least 30 seconds in the future. The PostSchedulerCron promotes scheduled posts to published once now() >= scheduled_for.",
+            "example": "2026-12-24T09:00:00Z",
             "nullable": true,
             "type": "string"
           },
@@ -5216,6 +5222,7 @@
           },
           "notes": {
             "description": "Optional moderator notes (up to 2000 chars).",
+            "example": "Removed after a user report.",
             "maxLength": 2000,
             "type": "string"
           },
@@ -9751,14 +9758,10 @@
               "SERVICE_UNAVAILABLE",
               "GATEWAY_TIMEOUT",
               "SERVICE_NOT_ENABLED",
-              "INVALID_CREDENTIALS",
-              "SESSION_REVOKED",
               "MCP_NOT_PERMITTED",
               "MCP_WORKSPACE_MISMATCH",
               "PAK_NOT_PERMITTED",
-              "ACTIONS_NOT_GRANTABLE",
               "IDEMPOTENCY_KEY_REUSE",
-              "IDEMPOTENCY_KEY_REQUIRED",
               "IDEMPOTENCY_IN_PROGRESS",
               "INVALID_CURSOR",
               "INVALID_FORMAT",
@@ -9816,7 +9819,6 @@
         ],
         "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://productcraft.co/docs/errors#<code>.",
         "x-enum-descriptions": {
-          "ACTIONS_NOT_GRANTABLE": "The policy grants actions the caller does not hold.",
           "ASSET_INVALID_CONTAINER": "Uploaded bytes are not an MP4/MOV/WebM container.",
           "ASSET_INVALID_SIZE": "Video must declare a positive integer byte_size.",
           "ASSET_INVALID_TYPE": "The asset file type is not supported.",
@@ -9843,10 +9845,8 @@
           "GATEWAY_TIMEOUT": "An upstream service did not answer in time; retry.",
           "GONE": "The resource existed but has been removed for good.",
           "IDEMPOTENCY_IN_PROGRESS": "A request with the same `Idempotency-Key` is still running. Retry after `Retry-After` seconds with the same key to get its response.",
-          "IDEMPOTENCY_KEY_REQUIRED": "This operation requires an `Idempotency-Key` header.",
           "IDEMPOTENCY_KEY_REUSE": "The `Idempotency-Key` was already used with a different body or route.",
           "INTERNAL_SERVER_ERROR": "An unexpected server error. Retrying is safe for idempotent requests; quote `request_id` to support.",
-          "INVALID_CREDENTIALS": "The credentials were not accepted.",
           "INVALID_CURSOR": "The cursor is invalid; restart from the first page.",
           "INVALID_DATE_FILTER": "A date filter is not valid ISO 8601.",
           "INVALID_EXPAND": "Unsupported expand value.",
@@ -9879,7 +9879,6 @@
           "RESOURCE_IN_USE": "Other records still reference this resource, so it cannot be deleted or changed yet.",
           "SERVICE_NOT_ENABLED": "The product is turned off for this workspace (Workspace > Services). Its data is kept; it answers again within about a minute of being turned back on.",
           "SERVICE_UNAVAILABLE": "The service or one of its dependencies is temporarily unavailable; retry.",
-          "SESSION_REVOKED": "The session behind this token was signed out or revoked.",
           "SOURCE_POST_ID_REQUIRES_QUOTE": "`source_post_id` is only valid on a quote post.",
           "TOO_MANY_ACTIVE_UPLOADS": "The community has the maximum number of videos uploading or processing.",
           "TOO_MANY_ATTACHMENTS": "The post has too many attachments.",
@@ -9896,6 +9895,20 @@
           "WEBHOOK_EVENT_TYPE_UNKNOWN": "The event type is not one this product sends."
         },
         "x-pc-error-docs": "https://productcraft.co/docs/errors#{code}",
+        "x-pc-error-status": {
+          "ASSET_TRANSCODE_FAILED": 200,
+          "IDEMPOTENCY_IN_PROGRESS": 409,
+          "IDEMPOTENCY_KEY_REUSE": 409,
+          "INVALID_CURSOR": 400,
+          "INVALID_FORMAT": 400,
+          "INVALID_IDENTIFIER": 400,
+          "MCP_NOT_PERMITTED": 403,
+          "MCP_WORKSPACE_MISMATCH": 403,
+          "PAK_NOT_PERMITTED": 403,
+          "REFERENCE_NOT_FOUND": 422,
+          "RESOURCE_IN_USE": 409,
+          "SERVICE_NOT_ENABLED": 403
+        },
         "x-pc-open-enum": true
       },
       "SocialStatsInWindowDto": {
@@ -10441,12 +10454,14 @@
         "properties": {
           "avatar_url": {
             "description": "New avatar URL; null clears it.",
+            "example": "https://cdn.example.com/avatars/ada.png",
             "maxLength": 2048,
             "nullable": true,
             "type": "string"
           },
           "display_name": {
             "description": "New display name; null clears it.",
+            "example": "Ada Lovelace",
             "maxLength": 120,
             "nullable": true,
             "type": "string"
@@ -10489,12 +10504,14 @@
           },
           "description": {
             "description": "New description.",
+            "example": "Designers we follow closely.",
             "maxLength": 2000,
             "nullable": true,
             "type": "string"
           },
           "name": {
             "description": "New name.",
+            "example": "Design friends",
             "maxLength": 200,
             "minLength": 1,
             "type": "string"
@@ -10533,12 +10550,14 @@
           },
           "cover_url": {
             "description": "Cover image URL (alternative to cover_asset_id); null clears it.",
+            "example": "https://cdn.example.com/covers/launch.png",
             "maxLength": 2048,
             "nullable": true,
             "type": "string"
           },
           "name": {
             "description": "New name (1-200 chars).",
+            "example": "Launch week",
             "maxLength": 200,
             "type": "string"
           },
@@ -10562,6 +10581,7 @@
         "properties": {
           "body": {
             "description": "Updated body.",
+            "example": "Great write-up, thanks!",
             "maxLength": 10000,
             "minLength": 1,
             "type": "string"
@@ -10590,12 +10610,14 @@
         "properties": {
           "description": {
             "description": "New description; null clears it.",
+            "example": "Builders sharing what they ship.",
             "maxLength": 500,
             "nullable": true,
             "type": "string"
           },
           "display_name": {
             "description": "New display name.",
+            "example": "Acme Builders",
             "maxLength": 120,
             "minLength": 1,
             "type": "string"
@@ -10741,6 +10763,7 @@
           },
           "body": {
             "description": "Updated body.",
+            "example": "Stories are live!",
             "maxLength": 50000,
             "nullable": true,
             "type": "string"
@@ -10757,6 +10780,7 @@
           },
           "scheduled_for": {
             "description": "ISO-8601 publish-at timestamp. Updating only valid while the post is `status=\"scheduled\"`. Pass null to clear (typically only the scheduler does this on promotion).",
+            "example": "2026-12-24T09:00:00Z",
             "nullable": true,
             "type": "string"
           },
@@ -10792,12 +10816,14 @@
           },
           "title": {
             "description": "Updated title.",
+            "example": "Shipping Phase 8",
             "maxLength": 240,
             "nullable": true,
             "type": "string"
           },
           "url": {
             "description": "Updated URL.",
+            "example": "https://cdn.example.com/img.png",
             "maxLength": 2048,
             "nullable": true,
             "type": "string"
@@ -10854,6 +10880,7 @@
           },
           "url": {
             "description": "New subscriber URL.",
+            "example": "https://example.com/webhooks/productcraft",
             "type": "string"
           }
         },
@@ -14555,7 +14582,7 @@
                 }
               }
             },
-            "description": "INVALID_ORDER (unknown `order` value) or INVALID_CURSOR (cursor shape mismatch).",
+            "description": "`INVALID_ORDER` (unknown `order` value) or `INVALID_CURSOR` (cursor shape mismatch).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -14563,7 +14590,9 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_ORDER",
+              "INVALID_CURSOR"
             ]
           },
           "403": {
@@ -17212,7 +17241,7 @@
                 }
               }
             },
-            "description": "Body validation failed, or `kind` is not a known NotificationKind.",
+            "description": "Body validation failed, or `kind` is not a known NotificationKind (`INVALID_NOTIFICATION_KIND`).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -17220,7 +17249,8 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_NOTIFICATION_KIND"
             ]
           },
           "403": {
@@ -19560,7 +19590,7 @@
                 }
               }
             },
-            "description": "Missing/oversize/wrong-type file or declaration, or the bytes do not match the declared image type.",
+            "description": "Missing/oversize (`ASSET_INVALID_SIZE`) or wrong-type (`ASSET_INVALID_TYPE`) file or declaration, or the bytes do not match the declared image type (`ASSET_MAGIC_MISMATCH`).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -19568,7 +19598,10 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "ASSET_INVALID_SIZE",
+              "ASSET_INVALID_TYPE",
+              "ASSET_MAGIC_MISMATCH"
             ]
           },
           "403": {
@@ -19641,14 +19674,15 @@
                 }
               }
             },
-            "description": "The image could not be decoded/processed.",
+            "description": "`ASSET_PROCESSING_FAILED`: the image could not be decoded/processed.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "UNPROCESSABLE_ENTITY"
+              "UNPROCESSABLE_ENTITY",
+              "ASSET_PROCESSING_FAILED"
             ]
           },
           "429": {
@@ -24909,7 +24943,7 @@
                 }
               }
             },
-            "description": "Validation failure (empty body for text, body too long, malformed Idempotency-Key).",
+            "description": "Validation failure (empty body for text, body too long, malformed Idempotency-Key), or `TOO_MANY_ATTACHMENTS` (over the attachment limit).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -24917,7 +24951,8 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "TOO_MANY_ATTACHMENTS"
             ]
           },
           "403": {
@@ -24928,14 +24963,15 @@
                 }
               }
             },
-            "description": "PAK lacks `social.create`.",
+            "description": "PAK lacks `social.create`, or `ASSET_NOT_OWNED`: an attachment belongs to another actor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "FORBIDDEN"
+              "FORBIDDEN",
+              "ASSET_NOT_OWNED"
             ]
           },
           "404": {
@@ -29971,7 +30007,7 @@
                 }
               }
             },
-            "description": "Missing/invalid actor_id, INVALID_ORDER, or INVALID_CURSOR.",
+            "description": "Missing/invalid actor_id, `INVALID_ORDER`, or `INVALID_CURSOR`.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -29979,7 +30015,9 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_ORDER",
+              "INVALID_CURSOR"
             ]
           },
           "403": {
@@ -31234,7 +31272,7 @@
                 }
               }
             },
-            "description": "Validation failure (missing actor_id; body/title/url all empty; bad URL; bad ISO timestamp; malformed Idempotency-Key).",
+            "description": "Validation failure (missing actor_id; body/title/url all empty; bad URL; bad ISO timestamp; malformed Idempotency-Key). `QUOTE_REQUIRES_SOURCE` / `QUOTE_REQUIRES_BODY`: a quote needs `source_post_id` and a body; `SOURCE_POST_ID_REQUIRES_QUOTE`: `source_post_id` on a non-quote; `TOO_MANY_ATTACHMENTS` (over the attachment limit).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -31242,7 +31280,11 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "QUOTE_REQUIRES_SOURCE",
+              "QUOTE_REQUIRES_BODY",
+              "SOURCE_POST_ID_REQUIRES_QUOTE",
+              "TOO_MANY_ATTACHMENTS"
             ]
           },
           "403": {
@@ -31253,14 +31295,15 @@
                 }
               }
             },
-            "description": "PAK lacks `social.create`, or actor is suspended.",
+            "description": "PAK lacks `social.create`, or actor is suspended; `ASSET_NOT_OWNED`: an attachment belongs to another actor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "FORBIDDEN"
+              "FORBIDDEN",
+              "ASSET_NOT_OWNED"
             ]
           },
           "404": {
@@ -31315,7 +31358,7 @@
                 }
               }
             },
-            "description": "Quote rules: `CANNOT_QUOTE_SELF` (kind='quote' with your own post as source) or `CANNOT_QUOTE_PRIVATE` (source post is private).",
+            "description": "Quote rules: `CANNOT_QUOTE_SELF` (kind='quote' with your own post as source) or `CANNOT_QUOTE_PRIVATE` (source post is private), `QUOTE_NOT_ALLOWED` (the source author turned quotes off), or `ASSET_NOT_READY` (an attachment is still processing).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -31324,7 +31367,9 @@
             "x-pc-error-codes": [
               "UNPROCESSABLE_ENTITY",
               "CANNOT_QUOTE_SELF",
-              "CANNOT_QUOTE_PRIVATE"
+              "CANNOT_QUOTE_PRIVATE",
+              "QUOTE_NOT_ALLOWED",
+              "ASSET_NOT_READY"
             ]
           },
           "429": {
@@ -32615,7 +32660,7 @@
                 }
               }
             },
-            "description": "Validation failure (missing actor_id, empty body, body too long, malformed Idempotency-Key).",
+            "description": "Validation failure (missing actor_id, empty body, body too long, malformed Idempotency-Key), or `TOO_MANY_ATTACHMENTS` (over the attachment limit).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -32623,7 +32668,8 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "TOO_MANY_ATTACHMENTS"
             ]
           },
           "403": {
@@ -32634,14 +32680,17 @@
                 }
               }
             },
-            "description": "PAK lacks `social.create`.",
+            "description": "PAK lacks `social.create`; `COMMENTS_FOLLOWERS_ONLY` / `COMMENTS_MENTIONED_ONLY`: the post limits who can comment; `ASSET_NOT_OWNED`: an attachment belongs to another actor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "FORBIDDEN"
+              "FORBIDDEN",
+              "COMMENTS_FOLLOWERS_ONLY",
+              "COMMENTS_MENTIONED_ONLY",
+              "ASSET_NOT_OWNED"
             ]
           },
           "404": {
@@ -32670,7 +32719,7 @@
                 }
               }
             },
-            "description": "Block exists between commenter and post author, depth exceeds community.settings.max_comment_depth, or `IDEMPOTENCY_KEY_REUSE` (same Idempotency-Key, different body). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
+            "description": "`COMMENTS_DISABLED`: comments are off on the post. Block exists between commenter and post author, depth exceeds community.settings.max_comment_depth, or `IDEMPOTENCY_KEY_REUSE` (same Idempotency-Key, different body). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying with the same key (sent with `IDEMPOTENCY_IN_PROGRESS`).",
@@ -32684,6 +32733,7 @@
             },
             "x-pc-error-codes": [
               "CONFLICT",
+              "COMMENTS_DISABLED",
               "IDEMPOTENCY_KEY_REUSE",
               "IDEMPOTENCY_IN_PROGRESS"
             ]
@@ -35785,14 +35835,17 @@
                 }
               }
             },
-            "description": "CANNOT_REPOST_SELF (reposting your own post) or CANNOT_REPOST_PRIVATE (source is visibility='private').",
+            "description": "`CANNOT_REPOST_SELF` (reposting your own post) or `CANNOT_REPOST_PRIVATE` (source is visibility='private'), or `REPOST_NOT_ALLOWED` (the source author turned reposts off).",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
               }
             },
             "x-pc-error-codes": [
-              "UNPROCESSABLE_ENTITY"
+              "UNPROCESSABLE_ENTITY",
+              "CANNOT_REPOST_SELF",
+              "CANNOT_REPOST_PRIVATE",
+              "REPOST_NOT_ALLOWED"
             ]
           },
           "429": {
@@ -42463,7 +42516,7 @@
                 }
               }
             },
-            "description": "Invalid `status`, over-length `q`, or a malformed cursor.",
+            "description": "Invalid `status`, over-length `q` (`INVALID_SEARCH_QUERY`), or a malformed cursor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -42471,7 +42524,8 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_SEARCH_QUERY"
             ]
           },
           "403": {
@@ -44453,7 +44507,7 @@
                 }
               }
             },
-            "description": "Invalid `action`, `actor_id`, `since`/`until`, or a malformed cursor.",
+            "description": "Invalid `action`, `actor_id`, `since`/`until` (`INVALID_DATE_FILTER`), or a malformed cursor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -44461,7 +44515,8 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_DATE_FILTER"
             ]
           },
           "403": {
@@ -44650,7 +44705,7 @@
                 }
               }
             },
-            "description": "Over-length `q` or a malformed cursor.",
+            "description": "Over-length `q` (`INVALID_SEARCH_QUERY`) or a malformed cursor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -44658,7 +44713,8 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_SEARCH_QUERY"
             ]
           },
           "403": {
@@ -45928,7 +45984,7 @@
                 }
               }
             },
-            "description": "Over-length `q` or a malformed cursor.",
+            "description": "Over-length `q` (`INVALID_SEARCH_QUERY`) or a malformed cursor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -45936,7 +45992,8 @@
             },
             "x-pc-error-codes": [
               "BAD_REQUEST",
-              "VALIDATION_ERROR"
+              "VALIDATION_ERROR",
+              "INVALID_SEARCH_QUERY"
             ]
           },
           "403": {

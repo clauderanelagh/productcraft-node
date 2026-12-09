@@ -72,7 +72,7 @@ const mail = new Mail();
 
 // broadcasts.update: Update a draft broadcast
 {
-  const broadcast = await mail.broadcasts.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { from: "string" });
+  const broadcast = await mail.broadcasts.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { from: "Acme <news@acme.com>" });
 }
 
 export {};

@@ -29,7 +29,7 @@ const mail = new Mail();
 
 // topics.update: Update a topic
 {
-  const topic = await mail.topics.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "string" });
+  const topic = await mail.topics.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Product news, about once a month." });
 }
 
 export {};

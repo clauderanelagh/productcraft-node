@@ -23,7 +23,7 @@ const mail = new Mail();
 
 // labels.update: Rename or recolour a label
 {
-  const mailLabel = await mail.labels.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { color: "string" });
+  const mailLabel = await mail.labels.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { color: "#4f46e5" });
 }
 
 export {};

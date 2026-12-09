@@ -16,12 +16,12 @@ const platform = new PlatformAuth();
 
 // auth.mfa.sendCode: Email a sign-in code
 {
-  const codeSent = await platform.auth.mfa.sendCode({ factor_id: "9b2f6c1e-0d6a-4a63-9a43-2f1c3e4d5a6b", mfa_token: "string" });
+  const codeSent = await platform.auth.mfa.sendCode({ factor_id: "9b2f6c1e-0d6a-4a63-9a43-2f1c3e4d5a6b", mfa_token: "mfa_9Xc2Lq7Rt4Vb" });
 }
 
 // auth.mfa.verify: Finish sign-in with the second step
 {
-  const token = await platform.auth.mfa.verify({ mfa_token: "string" });
+  const token = await platform.auth.mfa.verify({ mfa_token: "mfa_9Xc2Lq7Rt4Vb" });
 }
 
 // auth.password.requestReset: Request a password reset email. Neither the response nor its timing reveals whether the email matched an account.
@@ -66,7 +66,7 @@ const platform = new PlatformAuth();
 
 // auth.stepUp.verify: Confirm it is you (step-up)
 {
-  const stepUpResult = await platform.auth.stepUp.verify({ code: "string" });
+  const stepUpResult = await platform.auth.stepUp.verify({ code: "482913" });
 }
 
 export {};

@@ -294,7 +294,7 @@ const social = new Social();
 
 // actors.update: Update actor profile fields. Pass only the fields you want to change.
 {
-  const actor = await social.community("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").actors.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { avatar_url: "string" });
+  const actor = await social.community("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").actors.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { avatar_url: "https://cdn.example.com/avatars/ada.png" });
 }
 
 export {};
