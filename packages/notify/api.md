@@ -571,7 +571,7 @@ const webPushChannel = await notify.channels.webpush.retrieve();
 
 List deliveries.
 
-Newest first. Filter by `notification_id`, `recipient` (external id), `state` or `channel`. Every skip, retry and failure carries a `reason` with an `explanation`.
+Newest first. Filter by `notification_id`, `recipient` (external id), `state` or `channel`, and by time with `created_after` (inclusive) / `created_before` (exclusive). Every skip, retry and failure carries a `reason` with an `explanation`.
 
 - Params: `Notify.DeliveryListParams`
 - Paginated: `for await` iterates every item; `await` gives one page
@@ -579,7 +579,7 @@ Newest first. Filter by `notification_id`, `recipient` (external id), `state` or
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `VALIDATION_ERROR` on a bad filter, or `BAD_REQUEST`: invalid cursor. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `VALIDATION_ERROR` on a bad filter (also when `created_after` is not before `created_before`), or `BAD_REQUEST`: invalid cursor. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED`, `RECIPIENT_TOKEN_INVALID` | Missing, expired, revoked or invalid bearer token (`UNAUTHORIZED`): send a workspace API key or a console session as `Authorization: Bearer <token>`. A recipient token is refused here with `RECIPIENT_TOKEN_INVALID`: it works only on the client API (`/v1/client/…`). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `SERVICE_NOT_ENABLED` | The caller lacks the action, or the workspace has not enabled Notify (`SERVICE_NOT_ENABLED`). Also `FORBIDDEN` when the credential belongs to another workspace than the URL names, or the URL uses the workspace slug instead of its id (a UUID). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
@@ -1032,7 +1032,7 @@ const cancelByKey = await notify.notifications.cancelByKey({ cancellation_key: "
 
 List notifications (message log).
 
-Newest first. Filter by `type`, `tag` (`key:value` or `key`), `tenant` or `cancellation_key`. Pass `next_cursor` as `cursor` until `has_more` is false.
+Newest first. Filter by `type`, `tag` (`key:value` or `key`), `tenant` or `cancellation_key`, and by time with `created_after` (inclusive) / `created_before` (exclusive). Pass `next_cursor` as `cursor` until `has_more` is false.
 
 - Params: `Notify.NotificationListParams`
 - Paginated: `for await` iterates every item; `await` gives one page
@@ -1040,7 +1040,7 @@ Newest first. Filter by `type`, `tag` (`key:value` or `key`), `tenant` or `cance
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
-| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `VALIDATION_ERROR` on a bad filter, or `BAD_REQUEST`: invalid cursor. |
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `VALIDATION_ERROR` on a bad filter (also when `created_after` is not before `created_before`), or `BAD_REQUEST`: invalid cursor. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED`, `RECIPIENT_TOKEN_INVALID` | Missing, expired, revoked or invalid bearer token (`UNAUTHORIZED`): send a workspace API key or a console session as `Authorization: Bearer <token>`. A recipient token is refused here with `RECIPIENT_TOKEN_INVALID`: it works only on the client API (`/v1/client/…`). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `SERVICE_NOT_ENABLED` | The caller lacks the action, or the workspace has not enabled Notify (`SERVICE_NOT_ENABLED`). Also `FORBIDDEN` when the credential belongs to another workspace than the URL names, or the URL uses the workspace slug instead of its id (a UUID). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
