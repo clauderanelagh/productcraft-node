@@ -393,6 +393,7 @@ export type components = {
             api_key_id: string;
             created_by: string | null;
             is_valid: boolean;
+            name: string;
             policy: components["schemas"]["PolicyStatementDto"][];
             workspace_id: string;
             workspace_slug: string | null;
