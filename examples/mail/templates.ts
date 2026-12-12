@@ -40,7 +40,7 @@ const mail = new Mail();
 
 // templates.duplicate: Duplicate a template, layout, or partial under a new name.
 {
-  const template = await mail.templates.duplicate("welcome", { name: "order-confirmation-copy" });
+  const template = await mail.templates.duplicate("welcome", { new_name: "order-confirmation-copy" });
 }
 
 // templates.lint: Lint a draft for deliverability red flags. Same render pipeline as /preview; returns a 0-100 score (higher is better) and a sorted list of findings (errors first). Self-developed heuristic linter, no external classifier — runs in-process.

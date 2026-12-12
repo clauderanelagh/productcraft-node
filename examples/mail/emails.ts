@@ -42,6 +42,11 @@ const mail = new Mail();
   const emailMetrics = await mail.emails.metrics();
 }
 
+// emails.resend: Resend an email
+{
+  const emailResend = await mail.emails.resend("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+}
+
 // emails.retrieve: Retrieve an email
 {
   const emailDetail = await mail.emails.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -55,6 +60,16 @@ const mail = new Mail();
     subject: "Your order has shipped",
     to: ["success@simulator.amazonses.com"],
   });
+}
+
+// emails.share: Share an email with a read-only link
+{
+  const emailShareLink = await mail.emails.share("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+}
+
+// emails.unshare: Revoke the share links of an email
+{
+  const revokeEmailShares = await mail.emails.unshare("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
 }
 
 // emails.update: Reschedule a scheduled email
