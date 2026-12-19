@@ -2016,6 +2016,11 @@
             "description": "Always `true` on a 200: unknown, revoked and expired keys answer 401.",
             "type": "boolean"
           },
+          "name": {
+            "description": "Name of the key, as set when it was minted. For showing which key acted (\"Sent by key Billing bot\"); never for authorization.",
+            "example": "Billing bot",
+            "type": "string"
+          },
           "policy": {
             "description": "Merged effective policy across every managed policy bound to this PAK.",
             "items": {
@@ -2041,7 +2046,8 @@
           "workspace_slug",
           "policy",
           "created_by",
-          "api_key_id"
+          "api_key_id",
+          "name"
         ],
         "type": "object",
         "x-pc-sdk-model": "IntrospectApiKey"

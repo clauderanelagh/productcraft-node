@@ -133,6 +133,209 @@
         "type": "object",
         "x-pc-sdk-model": "AddThreadLabelsParams"
       },
+      "ApiLogDetailDto": {
+        "properties": {
+          "api_key_id": {
+            "description": "The API key that made the request, when `source` is `api_key`.",
+            "example": "3f1c2b4a-9d8e-4f70-a6b5-c4d3e2f10a98",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "bodies_hidden": {
+            "description": "True when the bodies were withheld: they need `mail.message.body.read`.",
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "When the request arrived.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration_ms": {
+            "description": "Time to the response, in milliseconds.",
+            "example": 42,
+            "type": "number"
+          },
+          "id": {
+            "description": "Request log id.",
+            "example": "0b6f3c1e-58a4-4d8e-9a43-2f1d7c9e4b10",
+            "format": "uuid",
+            "type": "string"
+          },
+          "ip": {
+            "description": "The caller's network: IPv4 truncated to /24, IPv6 to /48.",
+            "example": "203.0.113.0/24",
+            "nullable": true,
+            "type": "string"
+          },
+          "method": {
+            "description": "HTTP method.",
+            "example": "POST",
+            "type": "string"
+          },
+          "path": {
+            "description": "The request path, without the query string.",
+            "example": "/v1/workspaces/7c0e…/templates/welcome/send",
+            "type": "string"
+          },
+          "request_body": {
+            "description": "The request body as JSON text, with secrets, tokens and message content (`html`, `text`, attachment `content`, CSV) replaced by `[REDACTED]`, cut at 16 KB. Null when there was none or `bodies_hidden` is true.",
+            "nullable": true,
+            "type": "string"
+          },
+          "request_body_truncated": {
+            "description": "True when `request_body` was cut at 16 KB (it is then not valid JSON).",
+            "type": "boolean"
+          },
+          "response_body": {
+            "description": "The response body as JSON text, redacted and capped like `request_body`.",
+            "nullable": true,
+            "type": "string"
+          },
+          "response_body_truncated": {
+            "description": "True when `response_body` was cut at 16 KB.",
+            "type": "boolean"
+          },
+          "route": {
+            "description": "The route template the request matched; null when it matched no route (a 404 on an unknown path).",
+            "example": "/v1/workspaces/:workspaceId/templates/:name/send",
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApiLogSource"
+              }
+            ],
+            "description": "`api_key` (a Platform API key, see `api_key_id`), `dashboard` (a signed-in person) or `mcp` (an MCP client acting for a person).",
+            "example": "api_key"
+          },
+          "status": {
+            "description": "HTTP status of the response.",
+            "example": 404,
+            "type": "number"
+          },
+          "user_agent": {
+            "description": "The caller's `User-Agent` header, up to 512 characters.",
+            "example": "productcraft-node/1.4.0",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "route",
+          "path",
+          "status",
+          "duration_ms",
+          "source",
+          "api_key_id",
+          "user_agent",
+          "ip",
+          "created_at",
+          "request_body",
+          "request_body_truncated",
+          "response_body",
+          "response_body_truncated",
+          "bodies_hidden"
+        ],
+        "type": "object",
+        "x-pc-sdk-model": "ApiLogDetail"
+      },
+      "ApiLogDto": {
+        "properties": {
+          "api_key_id": {
+            "description": "The API key that made the request, when `source` is `api_key`.",
+            "example": "3f1c2b4a-9d8e-4f70-a6b5-c4d3e2f10a98",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When the request arrived.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration_ms": {
+            "description": "Time to the response, in milliseconds.",
+            "example": 42,
+            "type": "number"
+          },
+          "id": {
+            "description": "Request log id.",
+            "example": "0b6f3c1e-58a4-4d8e-9a43-2f1d7c9e4b10",
+            "format": "uuid",
+            "type": "string"
+          },
+          "ip": {
+            "description": "The caller's network: IPv4 truncated to /24, IPv6 to /48.",
+            "example": "203.0.113.0/24",
+            "nullable": true,
+            "type": "string"
+          },
+          "method": {
+            "description": "HTTP method.",
+            "example": "POST",
+            "type": "string"
+          },
+          "path": {
+            "description": "The request path, without the query string.",
+            "example": "/v1/workspaces/7c0e…/templates/welcome/send",
+            "type": "string"
+          },
+          "route": {
+            "description": "The route template the request matched; null when it matched no route (a 404 on an unknown path).",
+            "example": "/v1/workspaces/:workspaceId/templates/:name/send",
+            "nullable": true,
+            "type": "string"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApiLogSource"
+              }
+            ],
+            "description": "`api_key` (a Platform API key, see `api_key_id`), `dashboard` (a signed-in person) or `mcp` (an MCP client acting for a person).",
+            "example": "api_key"
+          },
+          "status": {
+            "description": "HTTP status of the response.",
+            "example": 404,
+            "type": "number"
+          },
+          "user_agent": {
+            "description": "The caller's `User-Agent` header, up to 512 characters.",
+            "example": "productcraft-node/1.4.0",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "route",
+          "path",
+          "status",
+          "duration_ms",
+          "source",
+          "api_key_id",
+          "user_agent",
+          "ip",
+          "created_at"
+        ],
+        "type": "object",
+        "x-pc-sdk-model": "ApiLog"
+      },
+      "ApiLogSource": {
+        "enum": [
+          "api_key",
+          "dashboard",
+          "mcp"
+        ],
+        "type": "string"
+      },
       "ApplyDnsRecordsDto": {
         "properties": {
           "dry_run": {
@@ -6326,7 +6529,7 @@
       },
       "DuplicateTemplateDto": {
         "properties": {
-          "name": {
+          "new_name": {
             "description": "Name of the copy: unique in the workspace (lowercase letters, digits, underscore, hyphen). 409 `TEMPLATE_EXISTS` when it is taken.",
             "example": "order-confirmation-copy",
             "maxLength": 128,
@@ -6336,7 +6539,7 @@
           }
         },
         "required": [
-          "name"
+          "new_name"
         ],
         "type": "object"
       },
@@ -8664,6 +8867,45 @@
         "type": "object",
         "x-pc-sdk-model": "EmailSentEventData"
       },
+      "EmailShareLinkDto": {
+        "properties": {
+          "created_at": {
+            "description": "Created at.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "email_id": {
+            "description": "The shared email.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "The link stops working at this time (7 days after it was created).",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Link id.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "url": {
+            "description": "The public page. Shown once: only a hash of its token is stored. Anyone with it can read the email until it expires or is revoked.",
+            "example": "https://console.productcraft.co/mail/share/3q2-7wEXAMPLEtokenEXAMPLEtokenEXAMPLEtok1",
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email_id",
+          "url",
+          "created_at",
+          "expires_at"
+        ],
+        "type": "object",
+        "x-pc-sdk-model": "EmailShareLink"
+      },
       "EmailSkippedEvent": {
         "description": "A template send was skipped: it named no sender and the workspace has no default sender set. Endpoints behind the deprecated per-slot routes also get `X-Mail-Event-Id` and `X-Mail-Event-Type` headers until their sunset.",
         "example": {
@@ -9767,6 +10009,31 @@
         ],
         "type": "object"
       },
+      "ListApiLogsResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Requests, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/ApiLogDto"
+            },
+            "type": "array"
+          },
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaginationDto"
+              }
+            ],
+            "description": "Cursor for the next page."
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "type": "object",
+        "x-pc-sdk-model": "ListApiLogs"
+      },
       "ListBroadcastRecipientsResponseDto": {
         "properties": {
           "data": {
@@ -10670,6 +10937,8 @@
               "DOMAIN_NOT_FOUND",
               "EMAIL_CONTENT_CONFLICT",
               "EMAIL_NOT_FOUND",
+              "EMAIL_SHARE_NOT_FOUND",
+              "API_LOG_NOT_FOUND",
               "EMAIL_UNAVAILABLE",
               "FROM_DOMAIN_MISMATCH",
               "GITHUB_APP_ALREADY_CONFIGURED",
@@ -10717,6 +10986,8 @@
               "MAIL_DRAFT_NOT_PENDING",
               "MAIL_DRAFT_SELF_APPROVAL",
               "MAIL_DRAFT_VERSION_CONFLICT",
+              "MAIL_BODY_REDACTED",
+              "MAIL_EMAIL_NOT_SENT",
               "MAIL_EMAIL_NOT_SCHEDULED",
               "MAIL_FORWARD_CONFIRMATION_NOT_FOUND",
               "MAIL_FORWARD_DESTINATION_CONFIRMED",
@@ -10796,6 +11067,7 @@
         ],
         "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://productcraft.co/docs/errors#<code>.",
         "x-enum-descriptions": {
+          "API_LOG_NOT_FOUND": "No such API request in this workspace (the log keeps 30 days).",
           "APPROVAL_REQUIRED": "An agent (an MCP grant, or an OAuth client acting for a user) cannot send from a mailbox, and a mailbox with `reply_approval: everyone` sends only approved drafts: create a draft, submit it, and a person approves it.",
           "ATTACHMENT_NOT_FOUND": "No attachment at this position, or it is no longer stored (attachments are kept 30 days).",
           "AUDIENCE_REQUIRED": "Pass segment_id, topic_id, or both.",
@@ -10835,6 +11107,7 @@
           "DOMAIN_NOT_FOUND": "Domain not found in this workspace.",
           "EMAIL_CONTENT_CONFLICT": "Send either `html`/`text` or a `template`, not both, and at least one of them.",
           "EMAIL_NOT_FOUND": "Email not found in this workspace.",
+          "EMAIL_SHARE_NOT_FOUND": "This email share link does not exist, has expired or was revoked.",
           "EMAIL_UNAVAILABLE": "Emailing share links is temporarily unavailable. Create the link without email_to and send it yourself.",
           "FORBIDDEN": "The caller is authenticated but not allowed to do this.",
           "FROM_DOMAIN_MISMATCH": "The From address is not at this domain.",
@@ -10883,6 +11156,7 @@
           "MAIL_ATTACHMENT_INVALID": "An attachment is malformed: bad base64, both or neither of `content` and `path`, or a bad file name or `content_id` (`details.index`).",
           "MAIL_ATTACHMENT_TOO_LARGE": "More than 20 attachments, or more than 10 MB in total after decoding (`details.limit_bytes`, `details.total_bytes`).",
           "MAIL_ATTACHMENT_TYPE_BLOCKED": "An attachment is an executable file type (by name, declared type or content) and cannot be sent (`details.index`).",
+          "MAIL_BODY_REDACTED": "The email has no stored body (the workspace redacts message bodies), so it cannot be resent or shared.",
           "MAIL_DOMAIN_CANNOT_RECEIVE": "The domain does not receive mail; turn receiving on before adding inbound routes.",
           "MAIL_DOMAIN_CANNOT_SEND": "The domain only receives mail (`intent: receive`): a mailbox reply, or an inbound route's forward (sent from the route address), needs it to send too.",
           "MAIL_DRAFT_EXISTS": "You already have an open draft answering this message (`details.draft_id`): edit it or discard it first.",
@@ -10893,6 +11167,7 @@
           "MAIL_DRAFT_SELF_APPROVAL": "You wrote this draft, or an agent wrote it for you: another person approves it.",
           "MAIL_DRAFT_VERSION_CONFLICT": "The draft changed since you read it (`details.version` is the current one): read it again and retry.",
           "MAIL_EMAIL_NOT_SCHEDULED": "The email is not scheduled any more: it was sent, is going out now, or was canceled.",
+          "MAIL_EMAIL_NOT_SENT": "The email was never sent (it is scheduled or was canceled).",
           "MAIL_FORWARD_CONFIRMATION_NOT_FOUND": "The forward confirmation link is unknown, used, expired or was removed.",
           "MAIL_FORWARD_DESTINATION_CONFIRMED": "The forward destination is already confirmed.",
           "MAIL_FORWARD_DESTINATION_EXISTS": "The address is already a forward destination of this workspace (`details.id`).",
@@ -13139,6 +13414,99 @@
         ],
         "type": "object"
       },
+      "PublicEmailShareAttachmentDto": {
+        "properties": {
+          "content_type": {
+            "description": "Media type.",
+            "example": "application/pdf",
+            "type": "string"
+          },
+          "filename": {
+            "description": "File name.",
+            "example": "invoice-1234.pdf",
+            "type": "string"
+          },
+          "size": {
+            "description": "Size in bytes.",
+            "example": 48213,
+            "type": "number"
+          }
+        },
+        "required": [
+          "filename",
+          "content_type",
+          "size"
+        ],
+        "type": "object"
+      },
+      "PublicEmailShareDto": {
+        "properties": {
+          "attachments": {
+            "description": "Attachments, listed only: they cannot be downloaded from a share link.",
+            "items": {
+              "$ref": "#/components/schemas/PublicEmailShareAttachmentDto"
+            },
+            "type": "array"
+          },
+          "cc": {
+            "description": "Cc recipients.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "expires_at": {
+            "description": "The link stops working at this time.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "from": {
+            "description": "From address.",
+            "example": "billing@mail.acme.com",
+            "format": "email",
+            "type": "string"
+          },
+          "html": {
+            "description": "The HTML body as sent. Render it sandboxed: it is the sender's markup.",
+            "nullable": true,
+            "type": "string"
+          },
+          "sent_at": {
+            "description": "When it was sent.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject.",
+            "nullable": true,
+            "type": "string"
+          },
+          "text": {
+            "description": "The plain-text body as sent.",
+            "nullable": true,
+            "type": "string"
+          },
+          "to": {
+            "description": "To recipients. Bcc recipients are never shown.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "subject",
+          "from",
+          "to",
+          "cc",
+          "sent_at",
+          "html",
+          "text",
+          "attachments",
+          "expires_at"
+        ],
+        "type": "object"
+      },
       "PublicSesStatusDto": {
         "properties": {
           "dkim_status": {
@@ -13982,6 +14350,35 @@
         "type": "object",
         "x-pc-sdk-model": "ReplyToThreadParams"
       },
+      "ResendEmailResponseDto": {
+        "properties": {
+          "email_ids": {
+            "description": "Every new email. One, unless the recipients had received different content (a template rendered per recipient): then each gets their own copy back as a separate email.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "description": "The new email (`GET /emails/{id}`). The first of `email_ids`.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "resent_from": {
+            "description": "The email it was resent from.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "resent_from",
+          "email_ids"
+        ],
+        "type": "object",
+        "x-pc-sdk-model": "EmailResend"
+      },
       "ResolvedBrandTokensDto": {
         "properties": {
           "background_color": {
@@ -14084,6 +14481,20 @@
         ],
         "type": "object",
         "x-pc-sdk-model": "ResolvedBrandTokens"
+      },
+      "RevokeEmailSharesResponseDto": {
+        "properties": {
+          "revoked": {
+            "description": "How many live links were revoked (0 when there were none).",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "revoked"
+        ],
+        "type": "object",
+        "x-pc-sdk-model": "RevokeEmailShares"
       },
       "RotateWebhookSecretDto": {
         "properties": {
@@ -20245,6 +20656,114 @@
         },
         "security": [],
         "summary": "Download a shared domain's DNS records as a BIND zone fragment or a CSV (no authentication).",
+        "tags": [
+          "public"
+        ],
+        "x-pc-sdk": false
+      }
+    },
+    "/v1/public/email-share/{token}": {
+      "get": {
+        "description": "What an email share link opens: subject, from, to, cc, sent time and the body as sent; attachments are listed, not downloadable. Never Bcc, nothing about the workspace. 404 for an unknown, expired or revoked link, or when the workspace now redacts bodies. Limited to 60 requests per minute per IP.",
+        "operationId": "PublicEmailShareController_get",
+        "parameters": [
+          {
+            "description": "The share token from the link (43 characters, base64url).",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]{43}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicEmailShareDto"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-RateLimit-Limit-long": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-long"
+              },
+              "X-RateLimit-Limit-short": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-short"
+              },
+              "X-RateLimit-Remaining-long": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-long"
+              },
+              "X-RateLimit-Remaining-short": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-short"
+              },
+              "X-RateLimit-Reset-long": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-long"
+              },
+              "X-RateLimit-Reset-short": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Unknown, expired or revoked link (`EMAIL_SHARE_NOT_FOUND`).",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "NOT_FOUND",
+              "EMAIL_SHARE_NOT_FOUND"
+            ]
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "More than 60 requests this minute from this IP (`RATE_LIMITED`). Per-IP limit: more than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the next request is allowed.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After-long": {
+                "$ref": "#/components/headers/Retry-After-long"
+              },
+              "Retry-After-short": {
+                "$ref": "#/components/headers/Retry-After-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [],
+        "summary": "Read a shared email (no authentication).",
         "tags": [
           "public"
         ],
@@ -37152,6 +37671,667 @@
         }
       }
     },
+    "/v1/workspaces/{workspace_id}/emails/{id}/resend": {
+      "post": {
+        "description": "Sends the stored email again, as it was rendered, from the same From to the same recipients (To, Cc, Bcc, Reply-To, custom headers, tags, attachments): a new email whose rows carry `resent_from`. Suppressed recipients are skipped and recorded, as on any send. Needs the stored body, so it is refused while the workspace redacts bodies. Counts against the send limits like any send.",
+        "operationId": "EmailsController_resend",
+        "parameters": [
+          {
+            "description": "Id of the workspace.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email id.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque client-generated string (1–256 chars, `[A-Za-z0-9._:-]`) used to deduplicate retries within a 24h window. A retry with the same key and body returns the original response with `Idempotent-Replay: true`.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResendEmailResponseDto"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "`true` when this response is a replay of an earlier request with the same `Idempotency-Key`.",
+                "schema": {
+                  "enum": [
+                    "true"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit-long": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-long"
+              },
+              "X-RateLimit-Limit-short": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-short"
+              },
+              "X-RateLimit-Remaining-long": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-long"
+              },
+              "X-RateLimit-Remaining-short": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-short"
+              },
+              "X-RateLimit-Reset-long": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-long"
+              },
+              "X-RateLimit-Reset-short": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`).",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "BAD_REQUEST",
+              "VALIDATION_ERROR"
+            ]
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "UNAUTHORIZED"
+            ]
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. Or `MAIL_KEY_DOMAIN_SCOPE` (`details: { fqdn }`): the API key is limited to other sending domains than the one in the From address; nothing is recorded or queued.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "FORBIDDEN",
+              "MAIL_KEY_DOMAIN_SCOPE"
+            ]
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`EMAIL_NOT_FOUND`: no email with this id in this workspace; or `ATTACHMENT_NOT_FOUND`: one of its attachments is no longer stored.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "NOT_FOUND",
+              "EMAIL_NOT_FOUND",
+              "ATTACHMENT_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`MAIL_BODY_REDACTED`: no stored body (`redact_bodies`); `MAIL_EMAIL_NOT_SENT`: it is scheduled or was canceled; or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying with the same key (sent with `IDEMPOTENCY_IN_PROGRESS`).",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "CONFLICT",
+              "MAIL_BODY_REDACTED",
+              "MAIL_EMAIL_NOT_SENT",
+              "IDEMPOTENCY_KEY_REUSE",
+              "IDEMPOTENCY_IN_PROGRESS"
+            ]
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`from_domain_not_verified` (body `code`, `details: { fqdn, reason }`): the domain of the From address is not itself an active sending domain of this workspace (`reason: not_registered` or `not_verified`); refused before anything is recorded or queued. Or `domain_not_verified_by_provider`: the from-domain's DNS records have been broken for over 72 h, so the email provider no longer sends for it. Or `INVALID_FROM_ADDRESS`.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "UNPROCESSABLE_ENTITY",
+              "from_domain_not_verified",
+              "domain_not_verified_by_provider",
+              "INVALID_FROM_ADDRESS"
+            ]
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "Retry-After-long": {
+                "$ref": "#/components/headers/Retry-After-long"
+              },
+              "Retry-After-short": {
+                "$ref": "#/components/headers/Retry-After-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resend an email",
+        "tags": [
+          "emails"
+        ],
+        "x-pc-sdk": {
+          "bind": [
+            "workspace_id"
+          ],
+          "method": "resend",
+          "paginated": false,
+          "resource": "emails"
+        }
+      }
+    },
+    "/v1/workspaces/{workspace_id}/emails/{id}/share": {
+      "delete": {
+        "description": "Every live share link of the email stops working at once (its page answers 404). Repeating it is harmless.",
+        "operationId": "EmailsController_unshare",
+        "parameters": [
+          {
+            "description": "Id of the workspace.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email id.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeEmailSharesResponseDto"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-RateLimit-Limit-long": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-long"
+              },
+              "X-RateLimit-Limit-short": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-short"
+              },
+              "X-RateLimit-Remaining-long": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-long"
+              },
+              "X-RateLimit-Remaining-short": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-short"
+              },
+              "X-RateLimit-Reset-long": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-long"
+              },
+              "X-RateLimit-Reset-short": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`).",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "BAD_REQUEST",
+              "VALIDATION_ERROR"
+            ]
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "UNAUTHORIZED"
+            ]
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "FORBIDDEN"
+            ]
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`EMAIL_NOT_FOUND`: no email with this id in this workspace.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "NOT_FOUND",
+              "EMAIL_NOT_FOUND"
+            ]
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "Retry-After-long": {
+                "$ref": "#/components/headers/Retry-After-long"
+              },
+              "Retry-After-short": {
+                "$ref": "#/components/headers/Retry-After-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke the share links of an email",
+        "tags": [
+          "emails"
+        ],
+        "x-pc-sdk": {
+          "bind": [
+            "workspace_id"
+          ],
+          "method": "unshare",
+          "paginated": false,
+          "resource": "emails"
+        }
+      },
+      "post": {
+        "description": "Mints a public link to the email, valid 7 days: anyone with it sees the subject, From, To, Cc, sent time and body as sent; attachments are listed but cannot be downloaded, Bcc is never shown. The url is returned once; only a hash of its token is stored. Revoke with `DELETE /emails/{id}/share`. Gated by `mail.message.body.read`, like bodies, and refused while the workspace redacts bodies.",
+        "operationId": "EmailsController_share",
+        "parameters": [
+          {
+            "description": "Id of the workspace.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email id.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque client-generated string (1–256 chars, `[A-Za-z0-9._:-]`) used to deduplicate retries within a 24h window. A retry with the same key and body returns the original response with `Idempotent-Replay: true`.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailShareLinkDto"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "`true` when this response is a replay of an earlier request with the same `Idempotency-Key`.",
+                "schema": {
+                  "enum": [
+                    "true"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit-long": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-long"
+              },
+              "X-RateLimit-Limit-short": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-short"
+              },
+              "X-RateLimit-Remaining-long": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-long"
+              },
+              "X-RateLimit-Remaining-short": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-short"
+              },
+              "X-RateLimit-Reset-long": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-long"
+              },
+              "X-RateLimit-Reset-short": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`).",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "BAD_REQUEST",
+              "VALIDATION_ERROR"
+            ]
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "UNAUTHORIZED"
+            ]
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "FORBIDDEN"
+            ]
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`EMAIL_NOT_FOUND`: no email with this id in this workspace.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "NOT_FOUND",
+              "EMAIL_NOT_FOUND"
+            ]
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`MAIL_BODY_REDACTED`: no stored body (`redact_bodies`); or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying with the same key (sent with `IDEMPOTENCY_IN_PROGRESS`).",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "CONFLICT",
+              "MAIL_BODY_REDACTED",
+              "IDEMPOTENCY_KEY_REUSE",
+              "IDEMPOTENCY_IN_PROGRESS"
+            ]
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "Retry-After-long": {
+                "$ref": "#/components/headers/Retry-After-long"
+              },
+              "Retry-After-short": {
+                "$ref": "#/components/headers/Retry-After-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Share an email with a read-only link",
+        "tags": [
+          "emails"
+        ],
+        "x-pc-sdk": {
+          "bind": [
+            "workspace_id"
+          ],
+          "method": "share",
+          "paginated": false,
+          "resource": "emails"
+        }
+      }
+    },
     "/v1/workspaces/{workspace_id}/forward-destinations": {
       "get": {
         "description": "Newest first, cursor-paged, with their confirmation status.",
@@ -42705,6 +43885,477 @@
           "method": "retrieve",
           "paginated": false,
           "resource": "limits"
+        }
+      }
+    },
+    "/v1/workspaces/{workspace_id}/logs": {
+      "get": {
+        "description": "Requests made to this workspace's Mail API in the last 30 days, newest first: method, route, status, duration, the API key (or the dashboard) that made it, user agent and network. Reads of the log itself are not recorded. Rows appear a few seconds after the request. Bodies are on `GET /logs/{id}`.",
+        "operationId": "ApiLogController_list",
+        "parameters": [
+          {
+            "description": "Id of the workspace.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page size. Defaults to 20; values above 100 are clamped to 100.",
+            "example": 20,
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from the previous page's `pagination.next_cursor`.",
+            "example": "eyJjcmVhdGVkX2F0IjoiMjAyNi0xMS0wMVQwMDowMDowMFoifQ",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only requests with this HTTP method.",
+            "example": "GET",
+            "in": "query",
+            "name": "method",
+            "required": false,
+            "schema": {
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case-insensitive substring of the request path.",
+            "in": "query",
+            "name": "path",
+            "required": false,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only requests made with this API key.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "query",
+            "name": "api_key_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only requests from API keys, the dashboard or MCP clients.",
+            "example": "api_key",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "enum": [
+                "api_key",
+                "dashboard",
+                "mcp"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive lower bound.",
+            "example": "2026-11-01T00:00:00Z",
+            "in": "query",
+            "name": "created_after",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exclusive upper bound. With `created_after`, the window is at most 30 days.",
+            "example": "2026-12-01T00:00:00Z",
+            "in": "query",
+            "name": "created_before",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Any of: HTTP codes (`404`) or classes (`2xx`, `4xx`, `5xx`), comma-separated or repeated.",
+            "example": [
+              "4xx"
+            ],
+            "explode": false,
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "items": {
+                "example": "4xx",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListApiLogsResponseDto"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-RateLimit-Limit-long": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-long"
+              },
+              "X-RateLimit-Limit-short": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-short"
+              },
+              "X-RateLimit-Remaining-long": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-long"
+              },
+              "X-RateLimit-Remaining-short": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-short"
+              },
+              "X-RateLimit-Reset-long": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-long"
+              },
+              "X-RateLimit-Reset-short": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A bad `status`, `method`, `path`, `api_key_id`, `source`, timestamp or window (`BAD_REQUEST`), or `INVALID_CURSOR`.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "BAD_REQUEST",
+              "VALIDATION_ERROR",
+              "INVALID_CURSOR"
+            ]
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "UNAUTHORIZED"
+            ]
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "FORBIDDEN"
+            ]
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "NOT_FOUND"
+            ]
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "Retry-After-long": {
+                "$ref": "#/components/headers/Retry-After-long"
+              },
+              "Retry-After-short": {
+                "$ref": "#/components/headers/Retry-After-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List API requests",
+        "tags": [
+          "logs"
+        ],
+        "x-pc-sdk": {
+          "bind": [
+            "workspace_id"
+          ],
+          "method": "list",
+          "paginated": true,
+          "resource": "logs"
+        }
+      }
+    },
+    "/v1/workspaces/{workspace_id}/logs/{id}": {
+      "get": {
+        "description": "One logged request with its request and response bodies (redacted, capped at 16 KB). The bodies need `mail.message.body.read`; without it they are null and `bodies_hidden` is true.",
+        "operationId": "ApiLogController_get",
+        "parameters": [
+          {
+            "description": "Id of the workspace.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Request log id.",
+            "example": "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiLogDetailDto"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-RateLimit-Limit-long": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-long"
+              },
+              "X-RateLimit-Limit-short": {
+                "$ref": "#/components/headers/X-RateLimit-Limit-short"
+              },
+              "X-RateLimit-Remaining-long": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-long"
+              },
+              "X-RateLimit-Remaining-short": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining-short"
+              },
+              "X-RateLimit-Reset-long": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-long"
+              },
+              "X-RateLimit-Reset-short": {
+                "$ref": "#/components/headers/X-RateLimit-Reset-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`).",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "BAD_REQUEST",
+              "VALIDATION_ERROR"
+            ]
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "Missing, expired or invalid bearer token.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "UNAUTHORIZED"
+            ]
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "FORBIDDEN"
+            ]
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "`API_LOG_NOT_FOUND`: no such request in this workspace (or older than 30 days).",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "NOT_FOUND",
+              "API_LOG_NOT_FOUND"
+            ]
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            },
+            "description": "More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              },
+              "Retry-After-long": {
+                "$ref": "#/components/headers/Retry-After-long"
+              },
+              "Retry-After-short": {
+                "$ref": "#/components/headers/Retry-After-short"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "x-pc-error-codes": [
+              "RATE_LIMITED"
+            ]
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an API request",
+        "tags": [
+          "logs"
+        ],
+        "x-pc-sdk": {
+          "bind": [
+            "workspace_id"
+          ],
+          "method": "retrieve",
+          "paginated": false,
+          "resource": "logs"
         }
       }
     },
@@ -66261,6 +67912,10 @@
     {
       "description": "How many emails the workspace may send per minute, hour and day, and what is left now.",
       "name": "limits"
+    },
+    {
+      "description": "The API request log: every authenticated request to the workspace in the last 30 days, with redacted bodies.",
+      "name": "logs"
     },
     {
       "description": "Mailboxes on a receiving domain and the messages delivered to them.",

@@ -1839,6 +1839,32 @@ const emailMetrics = await mail.emails.metrics();
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-emails-metrics)
 
+### `mail.emails.resend(id, options?)`
+
+`POST /v1/workspaces/{workspace_id}/emails/{id}/resend` → `Mail.EmailResend`
+
+Resend an email.
+
+Sends the stored email again, as it was rendered, from the same From to the same recipients (To, Cc, Bcc, Reply-To, custom headers, tags, attachments): a new email whose rows carry `resent_from`. Suppressed recipients are skipped and recorded, as on any send. Needs the stored body, so it is refused while the workspace redacts bodies. Counts against the send limits like any send.
+
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `MAIL_KEY_DOMAIN_SCOPE` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. Or `MAIL_KEY_DOMAIN_SCOPE` (`details: { fqdn }`): the API key is limited to other sending domains than the one in the From address; nothing is recorded or queued. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `EMAIL_NOT_FOUND`, `ATTACHMENT_NOT_FOUND` | `EMAIL_NOT_FOUND`: no email with this id in this workspace; or `ATTACHMENT_NOT_FOUND`: one of its attachments is no longer stored. |
+| 409 | `ConflictError` | `CONFLICT`, `MAIL_BODY_REDACTED`, `MAIL_EMAIL_NOT_SENT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `MAIL_BODY_REDACTED`: no stored body (`redact_bodies`); `MAIL_EMAIL_NOT_SENT`: it is scheduled or was canceled; or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `from_domain_not_verified`, `domain_not_verified_by_provider`, `INVALID_FROM_ADDRESS` | `from_domain_not_verified` (body `code`, `details: { fqdn, reason }`): the domain of the From address is not itself an active sending domain of this workspace (`reason: not_registered` or `not_verified`); refused before anything is recorded or queued. Or `domain_not_verified_by_provider`: the from-domain's DNS records have been broken for over 72 h, so the email provider no longer sends for it. Or `INVALID_FROM_ADDRESS`. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const emailResend = await mail.emails.resend("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-emails-id-resend)
+
 ### `mail.emails.retrieve(id, options?)`
 
 `GET /v1/workspaces/{workspace_id}/emails/{id}` → `Mail.EmailDetail`
@@ -1893,6 +1919,53 @@ const result = await mail.emails.send({
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-emails)
+
+### `mail.emails.share(id, options?)`
+
+`POST /v1/workspaces/{workspace_id}/emails/{id}/share` → `Mail.EmailShareLink`
+
+Share an email with a read-only link.
+
+Mints a public link to the email, valid 7 days: anyone with it sees the subject, From, To, Cc, sent time and body as sent; attachments are listed but cannot be downloaded, Bcc is never shown. The url is returned once; only a hash of its token is stored. Revoke with `DELETE /emails/{id}/share`. Gated by `mail.message.body.read`, like bodies, and refused while the workspace redacts bodies.
+
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `EMAIL_NOT_FOUND` | `EMAIL_NOT_FOUND`: no email with this id in this workspace. |
+| 409 | `ConflictError` | `CONFLICT`, `MAIL_BODY_REDACTED`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `MAIL_BODY_REDACTED`: no stored body (`redact_bodies`); or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const emailShareLink = await mail.emails.share("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-emails-id-share)
+
+### `mail.emails.unshare(id, options?)`
+
+`DELETE /v1/workspaces/{workspace_id}/emails/{id}/share` → `Mail.RevokeEmailShares`
+
+Revoke the share links of an email.
+
+Every live share link of the email stops working at once (its page answers 404). Repeating it is harmless.
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `EMAIL_NOT_FOUND` | `EMAIL_NOT_FOUND`: no email with this id in this workspace. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const revokeEmailShares = await mail.emails.unshare("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#delete-v1-workspaces-workspace-id-emails-id-share)
 
 ### `mail.emails.update(id, params, options?)`
 
@@ -2591,6 +2664,58 @@ const sendLimits = await mail.limits.retrieve();
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-limits)
+
+## logs
+
+### `mail.logs.list(params?, options?)`
+
+`GET /v1/workspaces/{workspace_id}/logs` → `PagePromise<Mail.ApiLog>`
+
+List API requests.
+
+Requests made to this workspace's Mail API in the last 30 days, newest first: method, route, status, duration, the API key (or the dashboard) that made it, user agent and network. Reads of the log itself are not recorded. Rows appear a few seconds after the request. Bodies are on `GET /logs/{id}`.
+
+- Params: `Mail.LogListParams`
+- Paginated: `for await` iterates every item; `await` gives one page
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_CURSOR` | A bad `status`, `method`, `path`, `api_key_id`, `source`, timestamp or window (`BAD_REQUEST`), or `INVALID_CURSOR`. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+for await (const log of mail.logs.list()) {
+  console.log(log);
+}
+const page = await mail.logs.list({}, { timeout: 5_000 });
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-logs)
+
+### `mail.logs.retrieve(id, options?)`
+
+`GET /v1/workspaces/{workspace_id}/logs/{id}` → `Mail.ApiLogDetail`
+
+Get an API request.
+
+One logged request with its request and response bodies (redacted, capped at 16 KB). The bodies need `mail.message.body.read`; without it they are null and `bodies_hidden` is true.
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `API_LOG_NOT_FOUND` | `API_LOG_NOT_FOUND`: no such request in this workspace (or older than 30 days). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const apiLogDetail = await mail.logs.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-logs-id)
 
 ## mailboxes
 
@@ -3972,7 +4097,7 @@ The copy holds the published content (not the unpublished draft), kind, tags and
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const template = await mail.templates.duplicate("welcome", { name: "order-confirmation-copy" });
+const template = await mail.templates.duplicate("welcome", { new_name: "order-confirmation-copy" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-templates-name-duplicate)
@@ -5185,6 +5310,8 @@ const webhookEventDetail = await mail.webhooks.events.retrieve("3f0c1a2b-4c5d-4e
 | `DOMAIN_NOT_FOUND` | Domain not found in this workspace. |
 | `EMAIL_CONTENT_CONFLICT` | Send either `html`/`text` or a `template`, not both, and at least one of them. |
 | `EMAIL_NOT_FOUND` | Email not found in this workspace. |
+| `EMAIL_SHARE_NOT_FOUND` | This email share link does not exist, has expired or was revoked. |
+| `API_LOG_NOT_FOUND` | No such API request in this workspace (the log keeps 30 days). |
 | `EMAIL_UNAVAILABLE` | Emailing share links is temporarily unavailable. Create the link without email_to and send it yourself. |
 | `FROM_DOMAIN_MISMATCH` | The From address is not at this domain. |
 | `GITHUB_APP_ALREADY_CONFIGURED` | The ProductCraft Mail GitHub App is already set up. |
@@ -5232,6 +5359,8 @@ const webhookEventDetail = await mail.webhooks.events.retrieve("3f0c1a2b-4c5d-4e
 | `MAIL_DRAFT_NOT_PENDING` | The draft is not waiting for approval (`details.status`): submit it first, or it was already decided. |
 | `MAIL_DRAFT_SELF_APPROVAL` | You wrote this draft, or an agent wrote it for you: another person approves it. |
 | `MAIL_DRAFT_VERSION_CONFLICT` | The draft changed since you read it (`details.version` is the current one): read it again and retry. |
+| `MAIL_BODY_REDACTED` | The email has no stored body (the workspace redacts message bodies), so it cannot be resent or shared. |
+| `MAIL_EMAIL_NOT_SENT` | The email was never sent (it is scheduled or was canceled). |
 | `MAIL_EMAIL_NOT_SCHEDULED` | The email is not scheduled any more: it was sent, is going out now, or was canceled. |
 | `MAIL_FORWARD_CONFIRMATION_NOT_FOUND` | The forward confirmation link is unknown, used, expired or was removed. |
 | `MAIL_FORWARD_DESTINATION_CONFIRMED` | The forward destination is already confirmed. |
