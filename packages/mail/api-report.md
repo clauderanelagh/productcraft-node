@@ -66,6 +66,38 @@ export type components = {
         AddThreadLabelsDto: {
             label_ids: string[];
         };
+        ApiLogDetailDto: {
+            api_key_id: string | null;
+            bodies_hidden: boolean;
+            created_at: string;
+            duration_ms: number;
+            id: string;
+            ip: string | null;
+            method: string;
+            path: string;
+            request_body: string | null;
+            request_body_truncated: boolean;
+            response_body: string | null;
+            response_body_truncated: boolean;
+            route: string | null;
+            source: components["schemas"]["ApiLogSource"];
+            status: number;
+            user_agent: string | null;
+        };
+        ApiLogDto: {
+            api_key_id: string | null;
+            created_at: string;
+            duration_ms: number;
+            id: string;
+            ip: string | null;
+            method: string;
+            path: string;
+            route: string | null;
+            source: components["schemas"]["ApiLogSource"];
+            status: number;
+            user_agent: string | null;
+        };
+        ApiLogSource: "api_key" | "dashboard" | "mcp";
         ApplyDnsRecordsDto: {
             dry_run: boolean;
             include_dmarc?: boolean;
@@ -971,7 +1003,7 @@ export type components = {
             version?: number;
         };
         DuplicateTemplateDto: {
-            name: string;
+            new_name: string;
         };
         EmailAttachmentDto: {
             content?: string;
@@ -1336,6 +1368,13 @@ export type components = {
             to: string;
             transport?: string | null;
         };
+        EmailShareLinkDto: {
+            created_at: string;
+            email_id: string;
+            expires_at: string;
+            id: string;
+            url: string;
+        };
         EmailSkippedEvent: {
             created_at: string;
             data: components["schemas"]["EmailSkippedEventDataDto"];
@@ -1522,6 +1561,10 @@ export type components = {
             };
             subject?: string;
         };
+        ListApiLogsResponseDto: {
+            data: components["schemas"]["ApiLogDto"][];
+            pagination: components["schemas"]["PaginationDto"];
+        };
         ListBroadcastRecipientsResponseDto: {
             data: components["schemas"]["BroadcastRecipientDto"][];
             pagination: components["schemas"]["PaginationDto"];
@@ -1673,7 +1716,7 @@ export type components = {
             fqdn: string;
             reason: string;
         };
-        MailErrorCode: ("BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "IDEMPOTENCY_KEY_REQUIRED" | "APPROVAL_REQUIRED" | "ATTACHMENT_NOT_FOUND" | "AUDIENCE_REQUIRED" | "BROADCAST_AUDIENCE_EMPTY" | "BROADCAST_CONTENT_CONFLICT" | "BROADCAST_NOT_CANCELABLE" | "BROADCAST_NOT_DELETABLE" | "BROADCAST_NOT_DRAFT" | "BROADCAST_NOT_FOUND" | "BROADCAST_NOT_READY" | "CAPABILITY_NOT_VERIFIED" | "CONTACT_EXISTS" | "CONTACT_LIMIT" | "CONTACT_NOT_FOUND" | "CONTACT_PROPERTY_EXISTS" | "CONTACT_PROPERTY_LIMIT" | "CONTACT_PROPERTY_NOT_FOUND" | "DATE_RANGE_BEYOND_RETENTION" | "DATE_RANGE_TOO_WIDE" | "DATE_WINDOW_TOO_WIDE" | "DKIM_KEY_MISSING" | "DNS_CONFLICTS" | "DOMAIN_ALREADY_REGISTERED" | "DOMAIN_CLAIM_EXISTS" | "DOMAIN_CLAIM_NOT_FOUND" | "DOMAIN_CLAIM_NOT_PENDING" | "DOMAIN_CLAIM_NOT_VERIFIED" | "DOMAIN_CONNECT_DISABLED" | "DOMAIN_CONNECT_MAIL_FROM_LABEL" | "DOMAIN_CONNECT_NOT_SENDING" | "DOMAIN_CONNECT_UNAVAILABLE" | "DOMAIN_HAS_MAILBOXES" | "DOMAIN_NOT_CLAIMABLE" | "DOMAIN_NOT_FOUND" | "EMAIL_CONTENT_CONFLICT" | "EMAIL_NOT_FOUND" | "EMAIL_UNAVAILABLE" | "FROM_DOMAIN_MISMATCH" | "GITHUB_APP_ALREADY_CONFIGURED" | "GITHUB_APP_INSTALLATION_FORBIDDEN" | "GITHUB_APP_NOT_CONFIGURED" | "GITHUB_APP_NOT_INSTALLED" | "GITHUB_APP_OWNER_REJECTED" | "GITHUB_APP_SETUP_EXPIRED" | "GITHUB_APP_SETUP_FAILED" | "GITHUB_APP_SUSPENDED" | "GITHUB_APP_VERIFY_FAILED" | "GITHUB_OAUTH_CONNECT_RETIRED" | "GITHUB_REPO_NOT_INSTALLED" | "GITHUB_WEBHOOK_MALFORMED" | "GITHUB_WEBHOOK_SIGNATURE_INVALID" | "IDEMPOTENCY_KEY_CONFLICTS_WITH_ROW" | "IMPORT_IN_PROGRESS" | "IMPORT_NOT_FOUND" | "IMPORT_TOO_LARGE" | "INVALID_CAPABILITIES" | "INVALID_CONTACT_PROPERTY_VALUE" | "INVALID_CSV" | "INVALID_DATE" | "INVALID_DATE_RANGE" | "INVALID_DATE_WINDOW" | "INVALID_EMAIL" | "INVALID_FROM_ADDRESS" | "INVALID_SEGMENT_RULE" | "INVALID_TIMEZONE" | "INVALID_ZONE" | "MAILBOX_NOT_FOUND" | "MAIL_ATTACHMENT_CID_UNREFERENCED" | "MAIL_ATTACHMENT_FETCH_FAILED" | "MAIL_ATTACHMENT_INVALID" | "MAIL_ATTACHMENT_TOO_LARGE" | "MAIL_ATTACHMENT_TYPE_BLOCKED" | "MAIL_ATTACHMENTS_NOT_IN_BATCH" | "MAIL_ASSIGNEE_NOT_MEMBER" | "MAIL_DOMAIN_CANNOT_RECEIVE" | "MAIL_DOMAIN_CANNOT_SEND" | "MAIL_DRAFT_EXISTS" | "MAIL_DRAFT_NOT_AUTHOR" | "MAIL_DRAFT_NOT_EDITABLE" | "MAIL_DRAFT_NOT_FOUND" | "MAIL_DRAFT_NOT_PENDING" | "MAIL_DRAFT_SELF_APPROVAL" | "MAIL_DRAFT_VERSION_CONFLICT" | "MAIL_EMAIL_NOT_SCHEDULED" | "MAIL_FORWARD_CONFIRMATION_NOT_FOUND" | "MAIL_FORWARD_DESTINATION_CONFIRMED" | "MAIL_FORWARD_DESTINATION_EXISTS" | "MAIL_FORWARD_DESTINATION_IN_USE" | "MAIL_FORWARD_DESTINATION_NOT_FOUND" | "MAIL_FORWARD_DESTINATION_UNCONFIRMED" | "MAIL_FROM_HOST_IN_USE" | "MAIL_FROM_NOT_SENDING" | "MAIL_HEADER_NOT_ALLOWED" | "MAIL_KEY_DOMAIN_SCOPE" | "MAIL_LABEL_EXISTS" | "MAIL_LABEL_LIMIT" | "MAIL_LABEL_NOT_FOUND" | "MAIL_REPLY_NO_RECIPIENT" | "MAIL_ROUTE_EXISTS" | "MAIL_ROUTE_LOOP" | "MAIL_ROUTE_NOT_FOUND" | "MAIL_ROUTE_STORE_MAILBOX_REQUIRED" | "MAIL_SCHEDULE_OUT_OF_RANGE" | "MAIL_SCHEDULE_UNPARSEABLE" | "MAIL_SEARCH_INVALID" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "PRINCIPAL_NOT_PERMITTED" | "RECIPIENT_LIMIT" | "RECIPIENT_SUPPRESSED" | "REGION_NOT_AVAILABLE" | "RESERVED_PROPERTY_KEY" | "SEGMENT_EXISTS" | "SEGMENT_IN_USE" | "SEGMENT_LIMIT" | "SEGMENT_NOT_FOUND" | "SEGMENT_RULE_BASED" | "SEGMENT_TYPE_FIXED" | "SES_IDENTITY_DELETE_FAILED" | "SHARE_LINK_NOT_FOUND" | "SMTP_AUTH_PARTIAL" | "SMTP_CONFIG_NOT_FOUND" | "SMTP_PASSWORD_REQUIRED" | "SUPPRESSION_NOT_FOUND" | "TEMPLATE_DATA_INVALID" | "TEMPLATE_EXISTS" | "TEMPLATE_KIND_NOT_SENDABLE" | "TEMPLATE_MANAGED_IN_GITHUB" | "TEMPLATE_NO_DRAFT" | "TEMPLATE_NOT_FOUND" | "TEMPLATE_NOT_SYNCED" | "TEMPLATE_RENDER_FAILED" | "TEMPLATE_VERSION_NOT_FOUND" | "TEMPLATE_SYNTAX_ERROR" | "TLS_ENFORCED_NOT_AVAILABLE" | "THREAD_MESSAGE_NOT_FOUND" | "THREAD_NOT_FOUND" | "TOPIC_EXISTS" | "TOPIC_IN_USE" | "TOPIC_LIMIT" | "TOPIC_NOT_FOUND" | "TRACKING_NOT_AVAILABLE" | "UNKNOWN_CONTACT_PROPERTY" | "UNSUBSCRIBE_LINK_REQUIRED" | "USAGE_LIMIT_REACHED" | "domain_not_verified_by_provider" | "from_domain_not_verified" | "no_default_sender" | "sender_domain_not_in_workspace") | string;
+        MailErrorCode: ("BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "IDEMPOTENCY_KEY_REQUIRED" | "APPROVAL_REQUIRED" | "ATTACHMENT_NOT_FOUND" | "AUDIENCE_REQUIRED" | "BROADCAST_AUDIENCE_EMPTY" | "BROADCAST_CONTENT_CONFLICT" | "BROADCAST_NOT_CANCELABLE" | "BROADCAST_NOT_DELETABLE" | "BROADCAST_NOT_DRAFT" | "BROADCAST_NOT_FOUND" | "BROADCAST_NOT_READY" | "CAPABILITY_NOT_VERIFIED" | "CONTACT_EXISTS" | "CONTACT_LIMIT" | "CONTACT_NOT_FOUND" | "CONTACT_PROPERTY_EXISTS" | "CONTACT_PROPERTY_LIMIT" | "CONTACT_PROPERTY_NOT_FOUND" | "DATE_RANGE_BEYOND_RETENTION" | "DATE_RANGE_TOO_WIDE" | "DATE_WINDOW_TOO_WIDE" | "DKIM_KEY_MISSING" | "DNS_CONFLICTS" | "DOMAIN_ALREADY_REGISTERED" | "DOMAIN_CLAIM_EXISTS" | "DOMAIN_CLAIM_NOT_FOUND" | "DOMAIN_CLAIM_NOT_PENDING" | "DOMAIN_CLAIM_NOT_VERIFIED" | "DOMAIN_CONNECT_DISABLED" | "DOMAIN_CONNECT_MAIL_FROM_LABEL" | "DOMAIN_CONNECT_NOT_SENDING" | "DOMAIN_CONNECT_UNAVAILABLE" | "DOMAIN_HAS_MAILBOXES" | "DOMAIN_NOT_CLAIMABLE" | "DOMAIN_NOT_FOUND" | "EMAIL_CONTENT_CONFLICT" | "EMAIL_NOT_FOUND" | "EMAIL_SHARE_NOT_FOUND" | "API_LOG_NOT_FOUND" | "EMAIL_UNAVAILABLE" | "FROM_DOMAIN_MISMATCH" | "GITHUB_APP_ALREADY_CONFIGURED" | "GITHUB_APP_INSTALLATION_FORBIDDEN" | "GITHUB_APP_NOT_CONFIGURED" | "GITHUB_APP_NOT_INSTALLED" | "GITHUB_APP_OWNER_REJECTED" | "GITHUB_APP_SETUP_EXPIRED" | "GITHUB_APP_SETUP_FAILED" | "GITHUB_APP_SUSPENDED" | "GITHUB_APP_VERIFY_FAILED" | "GITHUB_OAUTH_CONNECT_RETIRED" | "GITHUB_REPO_NOT_INSTALLED" | "GITHUB_WEBHOOK_MALFORMED" | "GITHUB_WEBHOOK_SIGNATURE_INVALID" | "IDEMPOTENCY_KEY_CONFLICTS_WITH_ROW" | "IMPORT_IN_PROGRESS" | "IMPORT_NOT_FOUND" | "IMPORT_TOO_LARGE" | "INVALID_CAPABILITIES" | "INVALID_CONTACT_PROPERTY_VALUE" | "INVALID_CSV" | "INVALID_DATE" | "INVALID_DATE_RANGE" | "INVALID_DATE_WINDOW" | "INVALID_EMAIL" | "INVALID_FROM_ADDRESS" | "INVALID_SEGMENT_RULE" | "INVALID_TIMEZONE" | "INVALID_ZONE" | "MAILBOX_NOT_FOUND" | "MAIL_ATTACHMENT_CID_UNREFERENCED" | "MAIL_ATTACHMENT_FETCH_FAILED" | "MAIL_ATTACHMENT_INVALID" | "MAIL_ATTACHMENT_TOO_LARGE" | "MAIL_ATTACHMENT_TYPE_BLOCKED" | "MAIL_ATTACHMENTS_NOT_IN_BATCH" | "MAIL_ASSIGNEE_NOT_MEMBER" | "MAIL_DOMAIN_CANNOT_RECEIVE" | "MAIL_DOMAIN_CANNOT_SEND" | "MAIL_DRAFT_EXISTS" | "MAIL_DRAFT_NOT_AUTHOR" | "MAIL_DRAFT_NOT_EDITABLE" | "MAIL_DRAFT_NOT_FOUND" | "MAIL_DRAFT_NOT_PENDING" | "MAIL_DRAFT_SELF_APPROVAL" | "MAIL_DRAFT_VERSION_CONFLICT" | "MAIL_BODY_REDACTED" | "MAIL_EMAIL_NOT_SENT" | "MAIL_EMAIL_NOT_SCHEDULED" | "MAIL_FORWARD_CONFIRMATION_NOT_FOUND" | "MAIL_FORWARD_DESTINATION_CONFIRMED" | "MAIL_FORWARD_DESTINATION_EXISTS" | "MAIL_FORWARD_DESTINATION_IN_USE" | "MAIL_FORWARD_DESTINATION_NOT_FOUND" | "MAIL_FORWARD_DESTINATION_UNCONFIRMED" | "MAIL_FROM_HOST_IN_USE" | "MAIL_FROM_NOT_SENDING" | "MAIL_HEADER_NOT_ALLOWED" | "MAIL_KEY_DOMAIN_SCOPE" | "MAIL_LABEL_EXISTS" | "MAIL_LABEL_LIMIT" | "MAIL_LABEL_NOT_FOUND" | "MAIL_REPLY_NO_RECIPIENT" | "MAIL_ROUTE_EXISTS" | "MAIL_ROUTE_LOOP" | "MAIL_ROUTE_NOT_FOUND" | "MAIL_ROUTE_STORE_MAILBOX_REQUIRED" | "MAIL_SCHEDULE_OUT_OF_RANGE" | "MAIL_SCHEDULE_UNPARSEABLE" | "MAIL_SEARCH_INVALID" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "PRINCIPAL_NOT_PERMITTED" | "RECIPIENT_LIMIT" | "RECIPIENT_SUPPRESSED" | "REGION_NOT_AVAILABLE" | "RESERVED_PROPERTY_KEY" | "SEGMENT_EXISTS" | "SEGMENT_IN_USE" | "SEGMENT_LIMIT" | "SEGMENT_NOT_FOUND" | "SEGMENT_RULE_BASED" | "SEGMENT_TYPE_FIXED" | "SES_IDENTITY_DELETE_FAILED" | "SHARE_LINK_NOT_FOUND" | "SMTP_AUTH_PARTIAL" | "SMTP_CONFIG_NOT_FOUND" | "SMTP_PASSWORD_REQUIRED" | "SUPPRESSION_NOT_FOUND" | "TEMPLATE_DATA_INVALID" | "TEMPLATE_EXISTS" | "TEMPLATE_KIND_NOT_SENDABLE" | "TEMPLATE_MANAGED_IN_GITHUB" | "TEMPLATE_NO_DRAFT" | "TEMPLATE_NOT_FOUND" | "TEMPLATE_NOT_SYNCED" | "TEMPLATE_RENDER_FAILED" | "TEMPLATE_VERSION_NOT_FOUND" | "TEMPLATE_SYNTAX_ERROR" | "TLS_ENFORCED_NOT_AVAILABLE" | "THREAD_MESSAGE_NOT_FOUND" | "THREAD_NOT_FOUND" | "TOPIC_EXISTS" | "TOPIC_IN_USE" | "TOPIC_LIMIT" | "TOPIC_NOT_FOUND" | "TRACKING_NOT_AVAILABLE" | "UNKNOWN_CONTACT_PROPERTY" | "UNSUBSCRIBE_LINK_REQUIRED" | "USAGE_LIMIT_REACHED" | "domain_not_verified_by_provider" | "from_domain_not_verified" | "no_default_sender" | "sender_domain_not_in_workspace") | string;
         MailStatsInWindowDto: {
             bounce_rate: number | null;
             bounced: number;
@@ -2010,6 +2053,22 @@ export type components = {
             status: components["schemas"]["DomainStatus"];
             zone: string | null;
         };
+        PublicEmailShareAttachmentDto: {
+            content_type: string;
+            filename: string;
+            size: number;
+        };
+        PublicEmailShareDto: {
+            attachments: components["schemas"]["PublicEmailShareAttachmentDto"][];
+            cc: string[];
+            expires_at: string;
+            from: string;
+            html: string | null;
+            sent_at: string;
+            subject: string | null;
+            text: string | null;
+            to: string[];
+        };
         PublicSesStatusDto: {
             dkim_status: components["schemas"]["SesDkimStatus"] | null;
             mail_from_status: components["schemas"]["SesMailFromStatus"] | null;
@@ -2147,6 +2206,11 @@ export type components = {
             subject?: string;
             text?: string;
         };
+        ResendEmailResponseDto: {
+            email_ids: string[];
+            id: string;
+            resent_from: string;
+        };
         ResolvedBrandTokensDto: {
             background_color: string;
             brand_name: string | null;
@@ -2167,6 +2231,9 @@ export type components = {
                 [key: string]: string;
             };
             text_color: string;
+        };
+        RevokeEmailSharesResponseDto: {
+            revoked: number;
         };
         RotateWebhookSecretDto: {
             grace_hours?: number;
@@ -3107,6 +3174,12 @@ namespace Mail {
     // (undocumented)
     type AddThreadLabelsParams = __AddThreadLabelsParams;
     // (undocumented)
+    type ApiLog = __ApiLog;
+    // (undocumented)
+    type ApiLogDetail = __ApiLogDetail;
+    // (undocumented)
+    type ApiLogSource = __ApiLogSource;
+    // (undocumented)
     type APIPromise<T> = __APIPromise<T>;
     // (undocumented)
     type ApproveDraftParams = __ApproveDraftParams;
@@ -3118,664 +3191,668 @@ namespace Mail {
     type BounceType = __BounceType;
     // (undocumented)
     type Brand = __Brand;
+    const // (undocumented)
+    ApiLogSource: {
+        values: readonly ["api_key", "dashboard", "mcp"];
+    };
     // (undocumented)
     type BrandUpdateParams = __BrandUpdateParams;
-    // (undocumented)
-    type Broadcast = __Broadcast;
-    // (undocumented)
-    type BroadcastAudience = __BroadcastAudience;
     const // (undocumented)
     BounceSource: {
         values: readonly ["relay", "ses", "mixed", "none"];
     };
     // (undocumented)
-    type BroadcastAudienceParams = __BroadcastAudienceParams;
+    type Broadcast = __Broadcast;
     const // (undocumented)
     BounceType: {
         values: readonly ["Permanent", "Transient", "Undetermined"];
     };
     // (undocumented)
-    type BroadcastCounts = __BroadcastCounts;
+    type BroadcastAudience = __BroadcastAudience;
     const // (undocumented)
     BroadcastRecipientStatus: {
         values: readonly ["pending", "sending", "sent", "skipped", "failed", "canceled"];
     };
     // (undocumented)
-    type BroadcastCreateParams = __BroadcastCreateParams;
+    type BroadcastAudienceParams = __BroadcastAudienceParams;
     const // (undocumented)
     BroadcastStatus: {
         values: readonly ["draft", "scheduled", "sending", "sent", "canceled"];
     };
     // (undocumented)
-    type BroadcastListParams = __BroadcastListParams;
+    type BroadcastCounts = __BroadcastCounts;
     const // (undocumented)
     ContactCreatedVia: {
         values: readonly ["api", "dashboard", "import", "unsubscribe"];
     };
     // (undocumented)
-    type BroadcastRecipient = __BroadcastRecipient;
+    type BroadcastCreateParams = __BroadcastCreateParams;
     const // (undocumented)
     ContactImportConflictMode: {
         values: readonly ["upsert", "skip"];
     };
     // (undocumented)
-    type BroadcastRecipientListParams = __BroadcastRecipientListParams;
+    type BroadcastListParams = __BroadcastListParams;
     const // (undocumented)
     ContactImportStatus: {
         values: readonly ["queued", "processing", "completed", "failed"];
     };
     // (undocumented)
-    type BroadcastRecipientStatus = __BroadcastRecipientStatus;
+    type BroadcastRecipient = __BroadcastRecipient;
     const // (undocumented)
     ContactPropertyType: {
         values: readonly ["string", "number"];
     };
     // (undocumented)
-    type BroadcastSendParams = __BroadcastSendParams;
+    type BroadcastRecipientListParams = __BroadcastRecipientListParams;
     const // (undocumented)
     DeliverabilityVerdict: {
         values: readonly ["no_data", "healthy", "unconfirmed", "degraded", "blocked"];
     };
     // (undocumented)
-    type BroadcastSettings = __BroadcastSettings;
+    type BroadcastRecipientStatus = __BroadcastRecipientStatus;
     const // (undocumented)
     DmarcAlignmentMode: {
         values: readonly ["r", "s"];
     };
     // (undocumented)
-    type BroadcastSettingsUpdateParams = __BroadcastSettingsUpdateParams;
+    type BroadcastSendParams = __BroadcastSendParams;
     const // (undocumented)
     DmarcPolicy: {
         values: readonly ["none", "quarantine", "reject"];
     };
     // (undocumented)
-    type BroadcastStatus = __BroadcastStatus;
+    type BroadcastSettings = __BroadcastSettings;
     const // (undocumented)
     DmarcRecordLocation: {
         values: readonly ["subdomain", "organizational", "none"];
     };
     // (undocumented)
-    type BroadcastUpdateParams = __BroadcastUpdateParams;
+    type BroadcastSettingsUpdateParams = __BroadcastSettingsUpdateParams;
     const // (undocumented)
     DnsApplyAction: {
         values: readonly ["create", "update", "skip"];
     };
     // (undocumented)
-    type BulkUpdateThreads = __BulkUpdateThreads;
+    type BroadcastStatus = __BroadcastStatus;
     const // (undocumented)
     DnsApplyProvider: {
         values: readonly ["cloudflare", "digitalocean"];
     };
     // (undocumented)
-    type BulkUpdateThreadsParams = __BulkUpdateThreadsParams;
+    type BroadcastUpdateParams = __BroadcastUpdateParams;
     const // (undocumented)
     DnsApplyRecordResult: {
         values: readonly ["created", "updated", "unchanged", "failed"];
     };
     // (undocumented)
-    type ClickedLink = __ClickedLink;
+    type BulkUpdateThreads = __BulkUpdateThreads;
     const // (undocumented)
     DnsApplyWarning: {
         values: readonly ["token_scope_broader_than_zone", "dmarc_lookup_failed", "partially_applied"];
     };
     // (undocumented)
-    type ClickedLinks = __ClickedLinks;
+    type BulkUpdateThreadsParams = __BulkUpdateThreadsParams;
     const // (undocumented)
     DnsConflictCode: {
         values: readonly ["spf_multiple", "spf_merge", "spf_lookup_limit", "cname_at_host", "mail_from_mx_multiple", "dmarc_duplicate", "dkim_selector_taken", "mx_foreign"];
     };
     // (undocumented)
-    type ClientOptions = __ClientOptions;
+    type ClickedLink = __ClickedLink;
     const // (undocumented)
     DnsConflictSeverity: {
         values: readonly ["blocking", "warning"];
     };
     // (undocumented)
-    type Contact = __Contact;
+    type ClickedLinks = __ClickedLinks;
     const // (undocumented)
     DnsProviderId: {
         values: readonly ["cloudflare", "digitalocean", "namecheap", "godaddy", "squarespace", "route53", "porkbun", "vercel", "netlify", "gandi", "hover", "other"];
     };
     // (undocumented)
-    type ContactCreatedEvent = __ContactCreatedEvent;
+    type ClientOptions = __ClientOptions;
     const // (undocumented)
     DnsProviderLookupSource: {
         values: readonly ["ns", "domain_connect"];
     };
     // (undocumented)
-    type ContactCreatedVia = __ContactCreatedVia;
+    type Contact = __Contact;
     const // (undocumented)
     DnsProviderSource: {
         values: readonly ["user", "detected"];
     };
     // (undocumented)
-    type ContactCreateParams = __ContactCreateParams;
+    type ContactCreatedEvent = __ContactCreatedEvent;
     const // (undocumented)
     DnsRecordPurpose: {
         values: readonly ["dkim", "mx", "verification", "spf", "mail_from_mx", "mail_from_spf", "dmarc"];
     };
     // (undocumented)
-    type ContactDeletedEvent = __ContactDeletedEvent;
+    type ContactCreatedVia = __ContactCreatedVia;
     const // (undocumented)
     DnsRecordState: {
         values: readonly ["missing", "mismatch", "conflict", "propagating", "verified"];
     };
     // (undocumented)
-    type ContactDeletedEventData = __ContactDeletedEventData;
+    type ContactCreateParams = __ContactCreateParams;
     const // (undocumented)
     DnsRecordType: {
         values: readonly ["TXT", "MX"];
     };
     // (undocumented)
-    type ContactEventData = __ContactEventData;
+    type ContactDeletedEvent = __ContactDeletedEvent;
     const // (undocumented)
     DomainCapabilityState: {
         values: readonly ["enabled", "disabled"];
     };
     // (undocumented)
-    type ContactImport = __ContactImport;
+    type ContactDeletedEventData = __ContactDeletedEventData;
     const // (undocumented)
     DomainClaimIntent: {
         values: readonly ["send", "receive", "both"];
     };
     // (undocumented)
-    type ContactImportConflictMode = __ContactImportConflictMode;
+    type ContactEventData = __ContactEventData;
     const // (undocumented)
     DomainClaimRecordType: {
         values: readonly ["TXT"];
     };
     // (undocumented)
-    type ContactImportCreateParams = __ContactImportCreateParams;
+    type ContactImport = __ContactImport;
     const // (undocumented)
     DomainClaimStatus: {
         values: readonly ["pending", "verified", "expired", "canceled"];
     };
     // (undocumented)
-    type ContactImportError = __ContactImportError;
+    type ContactImportConflictMode = __ContactImportConflictMode;
     const // (undocumented)
     DomainConnectUnavailableReason: {
         values: readonly ["no_record", "settings_unreachable", "template_not_onboarded", "lookup_failed", "disabled"];
     };
     // (undocumented)
-    type ContactImportListParams = __ContactImportListParams;
+    type ContactImportCreateParams = __ContactImportCreateParams;
     const // (undocumented)
     DomainDeletedReason: {
         values: readonly ["claimed"];
     };
     // (undocumented)
-    type ContactImportStatus = __ContactImportStatus;
+    type ContactImportError = __ContactImportError;
     const // (undocumented)
     DomainEventType: {
         values: readonly ["added", "records_found", "verified", "degraded", "failing", "recovered", "mail_from_verified", "dmarc_detected", "check_failed", "deleted"];
     };
     // (undocumented)
-    type ContactListParams = __ContactListParams;
+    type ContactImportListParams = __ContactImportListParams;
     const // (undocumented)
     DomainHealth: {
         values: readonly ["ok", "degraded", "failing"];
     };
     // (undocumented)
-    type ContactProperty = __ContactProperty;
+    type ContactImportStatus = __ContactImportStatus;
     const // (undocumented)
     DomainIntent: {
         values: readonly ["receive", "send", "both"];
     };
     // (undocumented)
-    type ContactPropertyCreateParams = __ContactPropertyCreateParams;
+    type ContactListParams = __ContactListParams;
     const // (undocumented)
     DomainRecordKind: {
         values: readonly ["DKIM", "SPF", "MX", "DMARC", "Verification"];
     };
     // (undocumented)
-    type ContactPropertyListParams = __ContactPropertyListParams;
+    type ContactProperty = __ContactProperty;
     const // (undocumented)
     DomainRecordStatus: {
         values: readonly ["not_started", "pending", "verified", "failed", "temporary_failure"];
     };
     // (undocumented)
-    type ContactPropertyType = __ContactPropertyType;
+    type ContactPropertyCreateParams = __ContactPropertyCreateParams;
     const // (undocumented)
     DomainSetupMethod: {
         values: readonly ["manual", "domain_connect", "provider_api"];
     };
     // (undocumented)
-    type ContactPropertyUpdateParams = __ContactPropertyUpdateParams;
+    type ContactPropertyListParams = __ContactPropertyListParams;
     const // (undocumented)
     DomainStatus: {
         values: readonly ["pending", "active", "disabled"];
     };
     // (undocumented)
-    type ContactSegments = __ContactSegments;
+    type ContactPropertyType = __ContactPropertyType;
     const // (undocumented)
     DomainTlsMode: {
         values: readonly ["opportunistic"];
     };
     // (undocumented)
-    type ContactTopic = __ContactTopic;
+    type ContactPropertyUpdateParams = __ContactPropertyUpdateParams;
     const // (undocumented)
     DomainVerificationStatus: {
         values: readonly ["not_started", "pending", "partially_verified", "verified", "temporary_failure", "failed", "disabled"];
     };
     // (undocumented)
-    type ContactTopics = __ContactTopics;
+    type ContactSegments = __ContactSegments;
     const // (undocumented)
     DraftAuthorType: {
         values: readonly ["user", "api_key", "agent"];
     };
     // (undocumented)
-    type ContactTopicUpdateParams = __ContactTopicUpdateParams;
+    type ContactTopic = __ContactTopic;
     const // (undocumented)
     DraftDecision: {
         values: readonly ["approved", "rejected"];
     };
     // (undocumented)
-    type ContactUpdatedEvent = __ContactUpdatedEvent;
+    type ContactTopics = __ContactTopics;
     const // (undocumented)
     DraftEventAuthorType: {
         values: readonly ["user", "api_key", "agent"];
     };
     // (undocumented)
-    type ContactUpdateParams = __ContactUpdateParams;
+    type ContactTopicUpdateParams = __ContactTopicUpdateParams;
     const // (undocumented)
     DraftEventKind: {
         values: readonly ["reply", "reply_all", "forward", "new"];
     };
     // (undocumented)
-    type CreatedShareLink = __CreatedShareLink;
+    type ContactUpdatedEvent = __ContactUpdatedEvent;
     const // (undocumented)
     DraftKind: {
         values: readonly ["reply", "reply_all", "forward", "new"];
     };
     // (undocumented)
-    type CreateLabelParams = __CreateLabelParams;
+    type ContactUpdateParams = __ContactUpdateParams;
     const // (undocumented)
     DraftStatus: {
         values: readonly ["draft", "pending_approval", "approved", "sent", "rejected", "discarded"];
     };
     // (undocumented)
-    type CreateMailboxDraftParams = __CreateMailboxDraftParams;
+    type CreatedShareLink = __CreatedShareLink;
     const // (undocumented)
     EmailCancelStatus: {
         values: readonly ["canceled"];
     };
     // (undocumented)
-    type CreateThreadDraftParams = __CreateThreadDraftParams;
+    type CreateLabelParams = __CreateLabelParams;
     const // (undocumented)
     EmailMetricsGranularity: {
         values: readonly ["hourly", "daily"];
     };
     // (undocumented)
-    type CreateThreadParams = __CreateThreadParams;
+    type CreateMailboxDraftParams = __CreateMailboxDraftParams;
     const // (undocumented)
     EmailMetricsObject: {
         values: readonly ["metrics"];
     };
     // (undocumented)
-    type DefaultSender = __DefaultSender;
+    type CreateThreadDraftParams = __CreateThreadDraftParams;
     const // (undocumented)
     EngagementProxy: {
         values: readonly ["apple", "google", "yahoo", "microsoft"];
     };
     // (undocumented)
-    type DefaultSenderSkippedSends = __DefaultSenderSkippedSends;
+    type CreateThreadParams = __CreateThreadParams;
     const // (undocumented)
     ForwardDestinationConfirmOutcome: {
         values: readonly ["confirmed", "declined"];
     };
-    // @deprecated (undocumented)
-    type DeleteByRecipient = __DeleteByRecipient;
+    // (undocumented)
+    type DefaultSender = __DefaultSender;
     const // (undocumented)
     ForwardDestinationStatus: {
         values: readonly ["pending", "confirmed"];
     };
     // (undocumented)
-    type Deliverability = __Deliverability;
+    type DefaultSenderSkippedSends = __DefaultSenderSkippedSends;
     const // (undocumented)
     GitHubPushSync: {
         values: readonly ["on", "needs_admin", "failed"];
     };
-    // (undocumented)
-    type DeliverabilityBlockSignal = __DeliverabilityBlockSignal;
+    // @deprecated (undocumented)
+    type DeleteByRecipient = __DeleteByRecipient;
     const // (undocumented)
     IntegrationStatus: {
         values: readonly ["active", "error", "revoked"];
     };
     // (undocumented)
-    type DeliverabilityDomain = __DeliverabilityDomain;
+    type Deliverability = __Deliverability;
     const // (undocumented)
     IntegrationSyncState: {
         values: readonly ["running", "completed", "failed"];
     };
     // (undocumented)
-    type DeliverabilityRetrieveParams = __DeliverabilityRetrieveParams;
+    type DeliverabilityBlockSignal = __DeliverabilityBlockSignal;
     const // (undocumented)
     IntegrationSyncTrigger: {
         values: readonly ["manual", "schedule", "webhook"];
     };
     // (undocumented)
-    type DeliverabilityVerdict = __DeliverabilityVerdict;
+    type DeliverabilityDomain = __DeliverabilityDomain;
     const // (undocumented)
     LintSeverity: {
         values: readonly ["error", "warn", "info"];
     };
     // (undocumented)
-    type DmarcAlignmentMode = __DmarcAlignmentMode;
+    type DeliverabilityRetrieveParams = __DeliverabilityRetrieveParams;
     const // (undocumented)
     MailboxListStatus: {
         values: readonly ["active", "disabled", "all"];
     };
     // (undocumented)
-    type DmarcGrade = __DmarcGrade;
+    type DeliverabilityVerdict = __DeliverabilityVerdict;
     const // (undocumented)
     MailboxReplyApproval: {
         values: readonly ["agents", "everyone"];
     };
     // (undocumented)
-    type DmarcPolicy = __DmarcPolicy;
+    type DmarcAlignmentMode = __DmarcAlignmentMode;
     const // (undocumented)
     MailboxStatus: {
         values: readonly ["active", "disabled"];
     };
     // (undocumented)
-    type DmarcRecordLocation = __DmarcRecordLocation;
+    type DmarcGrade = __DmarcGrade;
     const // (undocumented)
     MessageEventType: {
         values: readonly ["queued", "sent", "delivered", "deferred", "bounced", "complained", "failed", "suppressed", "opened", "clicked", "scheduled", "canceled"];
     };
     // (undocumented)
-    type DnsApplyAction = __DnsApplyAction;
+    type DmarcPolicy = __DmarcPolicy;
     const // (undocumented)
     MessageSource: {
         values: readonly ["api_key", "dashboard", "platform", "test_send", "inbox_reply", "route_forward"];
     };
     // (undocumented)
-    type DnsApplyConflict = __DnsApplyConflict;
+    type DmarcRecordLocation = __DmarcRecordLocation;
     const // (undocumented)
     MessageStatus: {
         values: readonly ["queued", "sent", "delivered", "bounced", "complained", "failed", "suppressed", "deferred", "scheduled", "canceled"];
     };
     // (undocumented)
-    type DnsApplyCounts = __DnsApplyCounts;
+    type DnsApplyAction = __DnsApplyAction;
     const // (undocumented)
     MessageTransport: {
         values: readonly ["smtp", "ses"];
     };
     // (undocumented)
-    type DnsApplyPlanItem = __DnsApplyPlanItem;
+    type DnsApplyConflict = __DnsApplyConflict;
     const // (undocumented)
     ReceivedRoutingActionStatus: {
         values: readonly ["sent", "skipped", "failed", "rate_limited", "spam_held", "loop_blocked", "dropped", "stored"];
     };
     // (undocumented)
-    type DnsApplyProvider = __DnsApplyProvider;
+    type DnsApplyCounts = __DnsApplyCounts;
     const // (undocumented)
     ReceivedRoutingActionType: {
         values: readonly ["forward", "webhook", "drop", "store"];
     };
     // (undocumented)
-    type DnsApplyRecordResult = __DnsApplyRecordResult;
+    type DnsApplyPlanItem = __DnsApplyPlanItem;
     const // (undocumented)
     RouteActionType: {
         values: readonly ["store", "forward", "webhook", "drop"];
     };
     // (undocumented)
-    type DnsApplyResult = __DnsApplyResult;
+    type DnsApplyProvider = __DnsApplyProvider;
     const // (undocumented)
     RouteSpamCondition: {
         values: readonly ["ham", "spam", "any"];
     };
     // (undocumented)
-    type DnsApplyWarning = __DnsApplyWarning;
+    type DnsApplyRecordResult = __DnsApplyRecordResult;
     const // (undocumented)
     SegmentMatch: {
         values: readonly ["all", "any"];
     };
     // (undocumented)
-    type DnsConflictCode = __DnsConflictCode;
+    type DnsApplyResult = __DnsApplyResult;
     const // (undocumented)
     SegmentOperator: {
         values: readonly ["equals", "contains", "exists"];
     };
     // (undocumented)
-    type DnsConflictSeverity = __DnsConflictSeverity;
+    type DnsApplyWarning = __DnsApplyWarning;
     const // (undocumented)
     SegmentType: {
         values: readonly ["static", "rule"];
     };
     // (undocumented)
-    type DnsInstruction = __DnsInstruction;
+    type DnsConflictCode = __DnsConflictCode;
     const // (undocumented)
     SendBatchRowState: {
         values: readonly ["accepted", "rejected"];
     };
     // (undocumented)
-    type DnsProviderId = __DnsProviderId;
+    type DnsConflictSeverity = __DnsConflictSeverity;
     const // (undocumented)
     SendLimitWindowName: {
         values: readonly ["per_minute", "per_hour", "per_day"];
     };
     // (undocumented)
-    type DnsProviderLookupSource = __DnsProviderLookupSource;
+    type DnsInstruction = __DnsInstruction;
     const // (undocumented)
     SendLimitsPlan: {
         values: readonly ["free", "pro", "scale", "internal", "preview"];
     };
     // (undocumented)
-    type DnsProviderSource = __DnsProviderSource;
+    type DnsProviderId = __DnsProviderId;
     const // (undocumented)
     SenderDomainStatus: {
         values: readonly ["not_started", "pending", "partially_verified", "verified", "temporary_failure", "failed", "disabled", "deleted", "not_found"];
     };
     // (undocumented)
-    type DnsRecordConflict = __DnsRecordConflict;
+    type DnsProviderLookupSource = __DnsProviderLookupSource;
     const // (undocumented)
     SesDkimStatus: {
         values: readonly ["PENDING", "SUCCESS", "FAILED", "TEMPORARY_FAILURE", "NOT_STARTED", "not_enabled"];
     };
     // (undocumented)
-    type DnsRecordPurpose = __DnsRecordPurpose;
+    type DnsProviderSource = __DnsProviderSource;
     const // (undocumented)
     SesMailFromStatus: {
         values: readonly ["PENDING", "SUCCESS", "FAILED", "TEMPORARY_FAILURE"];
     };
     // (undocumented)
-    type DnsRecordState = __DnsRecordState;
+    type DnsRecordConflict = __DnsRecordConflict;
     const // (undocumented)
     ShareLinkStatus: {
         values: readonly ["active", "expired", "revoked"];
     };
     // (undocumented)
-    type DnsRecordStatus = __DnsRecordStatus;
+    type DnsRecordPurpose = __DnsRecordPurpose;
     const // (undocumented)
     SmtpConfigStatus: {
         values: readonly ["pending", "active", "failed"];
     };
     // (undocumented)
-    type DnsRecordType = __DnsRecordType;
+    type DnsRecordState = __DnsRecordState;
     const // (undocumented)
     SpamVerdict: {
         values: readonly ["ham", "junk", "reject"];
     };
     // (undocumented)
-    type Domain = __Domain;
+    type DnsRecordStatus = __DnsRecordStatus;
     const // (undocumented)
     StatsGranularity: {
         values: readonly ["day"];
     };
     // (undocumented)
-    type DomainCapabilities = __DomainCapabilities;
+    type DnsRecordType = __DnsRecordType;
     const // (undocumented)
     StatsSeriesMetric: {
         values: readonly ["sent"];
     };
     // (undocumented)
-    type DomainCapabilityState = __DomainCapabilityState;
+    type Domain = __Domain;
     const // (undocumented)
     StatsWindow: {
         values: readonly ["1d", "7d", "30d"];
     };
     // (undocumented)
-    type DomainClaim = __DomainClaim;
+    type DomainCapabilities = __DomainCapabilities;
     const // (undocumented)
     Subscription: {
         values: readonly ["opt_in", "opt_out"];
     };
     // (undocumented)
-    type DomainClaimCreateParams = __DomainClaimCreateParams;
+    type DomainCapabilityState = __DomainCapabilityState;
     const // (undocumented)
     SubscriptionReason: {
         values: readonly ["opted_in", "default_with_consent", "unsubscribed", "opted_out", "no_consent", "not_opted_in"];
     };
     // (undocumented)
-    type DomainClaimIntent = __DomainClaimIntent;
+    type DomainClaim = __DomainClaim;
     const // (undocumented)
     SuppressionBatchAddStatus: {
         values: readonly ["added", "rejected"];
     };
     // (undocumented)
-    type DomainClaimRecord = __DomainClaimRecord;
+    type DomainClaimCreateParams = __DomainClaimCreateParams;
     const // (undocumented)
     SuppressionBatchRemoveStatus: {
         values: readonly ["removed", "not_found", "rejected"];
     };
     // (undocumented)
-    type DomainClaimRecordType = __DomainClaimRecordType;
+    type DomainClaimIntent = __DomainClaimIntent;
     const // (undocumented)
     SuppressionSource: {
         values: readonly ["manual", "bounce", "complaint"];
     };
     // (undocumented)
-    type DomainClaimStatus = __DomainClaimStatus;
+    type DomainClaimRecord = __DomainClaimRecord;
     const // (undocumented)
     TemplateKind: {
         values: readonly ["template", "layout", "partial"];
     };
     // (undocumented)
-    type DomainConnectStart = __DomainConnectStart;
+    type DomainClaimRecordType = __DomainClaimRecordType;
     const // (undocumented)
     TemplateSource: {
         values: readonly ["manual", "github"];
     };
     // (undocumented)
-    type DomainConnectUnavailableReason = __DomainConnectUnavailableReason;
+    type DomainClaimStatus = __DomainClaimStatus;
     const // (undocumented)
     TemplateVersionAuthorType: {
         values: readonly ["user", "api_key", "agent", "github", "system"];
     };
     // (undocumented)
-    type DomainCreatedEvent = __DomainCreatedEvent;
+    type DomainConnectStart = __DomainConnectStart;
     const // (undocumented)
     TemplateVersionSource: {
         values: readonly ["manual", "github", "migration"];
     };
     // (undocumented)
-    type DomainCreatedEventData = __DomainCreatedEventData;
+    type DomainConnectUnavailableReason = __DomainConnectUnavailableReason;
     const // (undocumented)
     TestRouteActionOutcome: {
         values: readonly ["would_run", "spam_held"];
     };
     // (undocumented)
-    type DomainCreateParams = __DomainCreateParams;
+    type DomainCreatedEvent = __DomainCreatedEvent;
     const // (undocumented)
     TestRouteActionType: {
         values: readonly ["forward", "webhook"];
     };
     // (undocumented)
-    type DomainDeletedEvent = __DomainDeletedEvent;
+    type DomainCreatedEventData = __DomainCreatedEventData;
     const // (undocumented)
     TestRouteDestinationOutcome: {
         values: readonly ["would_send", "unconfirmed", "missing"];
     };
     // (undocumented)
-    type DomainDeletedEventData = __DomainDeletedEventData;
+    type DomainCreateParams = __DomainCreateParams;
     const // (undocumented)
     TestSenderUnavailableReason: {
         values: readonly ["off", "disabled_globally", "disabled_after_bounce", "disabled_after_complaint", "disabled_by_staff", "context_unavailable"];
     };
     // (undocumented)
-    type DomainDeletedReason = __DomainDeletedReason;
+    type DomainDeletedEvent = __DomainDeletedEvent;
     const // (undocumented)
     ThreadDraftKind: {
         values: readonly ["reply", "reply_all", "forward"];
     };
     // (undocumented)
-    type DomainDetail = __DomainDetail;
+    type DomainDeletedEventData = __DomainDeletedEventData;
     const // (undocumented)
     ThreadInclude: {
         values: readonly ["text"];
     };
     // (undocumented)
-    type DomainDnsProvider = __DomainDnsProvider;
+    type DomainDeletedReason = __DomainDeletedReason;
     const // (undocumented)
     ThreadListStatus: {
         values: readonly ["open", "archived", "spam", "trash", "all"];
     };
     // (undocumented)
-    type DomainDnsRecordApplyParams = __DomainDnsRecordApplyParams;
+    type DomainDetail = __DomainDetail;
     const // (undocumented)
     ThreadMessageDirection: {
         values: readonly ["inbound", "outbound"];
     };
     // (undocumented)
-    type DomainDnsRecordCheckParams = __DomainDnsRecordCheckParams;
+    type DomainDnsProvider = __DomainDnsProvider;
     const // (undocumented)
     ThreadMessageSenderType: {
         values: readonly ["member", "api_key", "agent"];
     };
     // (undocumented)
-    type DomainDnsRecordExportParams = __DomainDnsRecordExportParams;
+    type DomainDnsRecordApplyParams = __DomainDnsRecordApplyParams;
     const // (undocumented)
     ThreadStatus: {
         values: readonly ["open", "archived", "spam", "trash"];
     };
     // (undocumented)
-    type DomainDnsRecordListParams = __DomainDnsRecordListParams;
+    type DomainDnsRecordCheckParams = __DomainDnsRecordCheckParams;
     const // (undocumented)
     TimelineMetric: {
         values: readonly ["sent", "bounced"];
     };
     // (undocumented)
-    type DomainDnsRecords = __DomainDnsRecords;
+    type DomainDnsRecordExportParams = __DomainDnsRecordExportParams;
     const // (undocumented)
     TopicVisibility: {
         values: readonly ["public", "private"];
     };
     // (undocumented)
-    type DomainDomainConnectStartParams = __DomainDomainConnectStartParams;
+    type DomainDnsRecordListParams = __DomainDnsRecordListParams;
     const // (undocumented)
     WebhookAttemptTrigger: {
         values: readonly ["automatic", "replay", "test"];
     };
     // (undocumented)
-    type DomainEvent = __DomainEvent;
+    type DomainDnsRecords = __DomainDnsRecords;
     const // (undocumented)
     WebhookEndpointDisabledReason: {
         values: readonly ["manual", "failing"];
     };
     // (undocumented)
-    type DomainEventListParams = __DomainEventListParams;
+    type DomainDomainConnectStartParams = __DomainDomainConnectStartParams;
     const // (undocumented)
     WebhookEndpointLegacySlot: {
         values: readonly ["default", "domain"];
     };
     // (undocumented)
-    type DomainEventType = __DomainEventType;
+    type DomainEvent = __DomainEvent;
     const // (undocumented)
     WebhookEndpointStatus: {
         values: readonly ["enabled", "disabled", "auto_disabled"];
     };
     // (undocumented)
-    type DomainHealth = __DomainHealth;
+    type DomainEventListParams = __DomainEventListParams;
     const // (undocumented)
     WebhookEventStatus: {
         values: readonly ["pending", "delivered", "failed", "not_sent"];
     };
     // (undocumented)
-    type DomainIntent = __DomainIntent;
+    type DomainEventType = __DomainEventType;
     const // (undocumented)
     WebhookEventType: {
         values: readonly ["email.sent", "email.delivered", "email.delivery_delayed", "email.bounced", "email.complained", "email.failed", "email.suppressed", "email.skipped", "email.scheduled", "email.canceled", "email.opened", "email.clicked", "email.received", "draft.pending_approval", "draft.decided", "domain.created", "domain.updated", "domain.verified", "domain.deleted", "suppression.added", "suppression.removed", "sending_defaults.updated", "contact.created", "contact.updated", "contact.deleted"];
     };
+    // (undocumented)
+    type DomainHealth = __DomainHealth;
+    // (undocumented)
+    type DomainIntent = __DomainIntent;
     // (undocumented)
     type DomainListParams = __DomainListParams;
     // (undocumented)
@@ -3931,6 +4008,8 @@ namespace Mail {
     // (undocumented)
     type EmailReceivedEventData = __EmailReceivedEventData;
     // (undocumented)
+    type EmailResend = __EmailResend;
+    // (undocumented)
     type EmailSchedule = __EmailSchedule;
     // (undocumented)
     type EmailScheduledEvent = __EmailScheduledEvent;
@@ -3944,6 +4023,8 @@ namespace Mail {
     type EmailSentEvent = __EmailSentEvent;
     // (undocumented)
     type EmailSentEventData = __EmailSentEventData;
+    // (undocumented)
+    type EmailShareLink = __EmailShareLink;
     // (undocumented)
     type EmailSkippedEvent = __EmailSkippedEvent;
     // (undocumented)
@@ -4029,6 +4110,8 @@ namespace Mail {
     // (undocumented)
     type LintSeverity = __LintSeverity;
     // (undocumented)
+    type ListApiLogs = __ListApiLogs;
+    // (undocumented)
     type ListBroadcastRecipients = __ListBroadcastRecipients;
     // (undocumented)
     type ListBroadcasts = __ListBroadcasts;
@@ -4088,6 +4171,8 @@ namespace Mail {
     type ListWebhookEvents = __ListWebhookEvents;
     // @deprecated (undocumented)
     type ListWebhookEventTypes = __ListWebhookEventTypes;
+    // (undocumented)
+    type LogListParams = __LogListParams;
     // (undocumented)
     type LookupDmarc = __LookupDmarc;
     // (undocumented)
@@ -4220,6 +4305,8 @@ namespace Mail {
     type RequestOptions = __RequestOptions;
     // (undocumented)
     type ResolvedBrandTokens = __ResolvedBrandTokens;
+    // (undocumented)
+    type RevokeEmailShares = __RevokeEmailShares;
     // (undocumented)
     type RouteAction = __RouteAction;
     // (undocumented)
@@ -4565,11 +4652,11 @@ export { Mail }
 export default Mail;
 
 // @public
-export type MailErrorCode = "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "IDEMPOTENCY_KEY_REQUIRED" | "APPROVAL_REQUIRED" | "ATTACHMENT_NOT_FOUND" | "AUDIENCE_REQUIRED" | "BROADCAST_AUDIENCE_EMPTY" | "BROADCAST_CONTENT_CONFLICT" | "BROADCAST_NOT_CANCELABLE" | "BROADCAST_NOT_DELETABLE" | "BROADCAST_NOT_DRAFT" | "BROADCAST_NOT_FOUND" | "BROADCAST_NOT_READY" | "CAPABILITY_NOT_VERIFIED" | "CONTACT_EXISTS" | "CONTACT_LIMIT" | "CONTACT_NOT_FOUND" | "CONTACT_PROPERTY_EXISTS" | "CONTACT_PROPERTY_LIMIT" | "CONTACT_PROPERTY_NOT_FOUND" | "DATE_RANGE_BEYOND_RETENTION" | "DATE_RANGE_TOO_WIDE" | "DATE_WINDOW_TOO_WIDE" | "DKIM_KEY_MISSING" | "DNS_CONFLICTS" | "DOMAIN_ALREADY_REGISTERED" | "DOMAIN_CLAIM_EXISTS" | "DOMAIN_CLAIM_NOT_FOUND" | "DOMAIN_CLAIM_NOT_PENDING" | "DOMAIN_CLAIM_NOT_VERIFIED" | "DOMAIN_CONNECT_DISABLED" | "DOMAIN_CONNECT_MAIL_FROM_LABEL" | "DOMAIN_CONNECT_NOT_SENDING" | "DOMAIN_CONNECT_UNAVAILABLE" | "DOMAIN_HAS_MAILBOXES" | "DOMAIN_NOT_CLAIMABLE" | "DOMAIN_NOT_FOUND" | "EMAIL_CONTENT_CONFLICT" | "EMAIL_NOT_FOUND" | "EMAIL_UNAVAILABLE" | "FROM_DOMAIN_MISMATCH" | "GITHUB_APP_ALREADY_CONFIGURED" | "GITHUB_APP_INSTALLATION_FORBIDDEN" | "GITHUB_APP_NOT_CONFIGURED" | "GITHUB_APP_NOT_INSTALLED" | "GITHUB_APP_OWNER_REJECTED" | "GITHUB_APP_SETUP_EXPIRED" | "GITHUB_APP_SETUP_FAILED" | "GITHUB_APP_SUSPENDED" | "GITHUB_APP_VERIFY_FAILED" | "GITHUB_OAUTH_CONNECT_RETIRED" | "GITHUB_REPO_NOT_INSTALLED" | "GITHUB_WEBHOOK_MALFORMED" | "GITHUB_WEBHOOK_SIGNATURE_INVALID" | "IDEMPOTENCY_KEY_CONFLICTS_WITH_ROW" | "IMPORT_IN_PROGRESS" | "IMPORT_NOT_FOUND" | "IMPORT_TOO_LARGE" | "INVALID_CAPABILITIES" | "INVALID_CONTACT_PROPERTY_VALUE" | "INVALID_CSV" | "INVALID_DATE" | "INVALID_DATE_RANGE" | "INVALID_DATE_WINDOW" | "INVALID_EMAIL" | "INVALID_FROM_ADDRESS" | "INVALID_SEGMENT_RULE" | "INVALID_TIMEZONE" | "INVALID_ZONE" | "MAILBOX_NOT_FOUND" | "MAIL_ATTACHMENT_CID_UNREFERENCED" | "MAIL_ATTACHMENT_FETCH_FAILED" | "MAIL_ATTACHMENT_INVALID" | "MAIL_ATTACHMENT_TOO_LARGE" | "MAIL_ATTACHMENT_TYPE_BLOCKED" | "MAIL_ATTACHMENTS_NOT_IN_BATCH" | "MAIL_ASSIGNEE_NOT_MEMBER" | "MAIL_DOMAIN_CANNOT_RECEIVE" | "MAIL_DOMAIN_CANNOT_SEND" | "MAIL_DRAFT_EXISTS" | "MAIL_DRAFT_NOT_AUTHOR" | "MAIL_DRAFT_NOT_EDITABLE" | "MAIL_DRAFT_NOT_FOUND" | "MAIL_DRAFT_NOT_PENDING" | "MAIL_DRAFT_SELF_APPROVAL" | "MAIL_DRAFT_VERSION_CONFLICT" | "MAIL_EMAIL_NOT_SCHEDULED" | "MAIL_FORWARD_CONFIRMATION_NOT_FOUND" | "MAIL_FORWARD_DESTINATION_CONFIRMED" | "MAIL_FORWARD_DESTINATION_EXISTS" | "MAIL_FORWARD_DESTINATION_IN_USE" | "MAIL_FORWARD_DESTINATION_NOT_FOUND" | "MAIL_FORWARD_DESTINATION_UNCONFIRMED" | "MAIL_FROM_HOST_IN_USE" | "MAIL_FROM_NOT_SENDING" | "MAIL_HEADER_NOT_ALLOWED" | "MAIL_KEY_DOMAIN_SCOPE" | "MAIL_LABEL_EXISTS" | "MAIL_LABEL_LIMIT" | "MAIL_LABEL_NOT_FOUND" | "MAIL_REPLY_NO_RECIPIENT" | "MAIL_ROUTE_EXISTS" | "MAIL_ROUTE_LOOP" | "MAIL_ROUTE_NOT_FOUND" | "MAIL_ROUTE_STORE_MAILBOX_REQUIRED" | "MAIL_SCHEDULE_OUT_OF_RANGE" | "MAIL_SCHEDULE_UNPARSEABLE" | "MAIL_SEARCH_INVALID" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "PRINCIPAL_NOT_PERMITTED" | "RECIPIENT_LIMIT" | "RECIPIENT_SUPPRESSED" | "REGION_NOT_AVAILABLE" | "RESERVED_PROPERTY_KEY" | "SEGMENT_EXISTS" | "SEGMENT_IN_USE" | "SEGMENT_LIMIT" | "SEGMENT_NOT_FOUND" | "SEGMENT_RULE_BASED" | "SEGMENT_TYPE_FIXED" | "SES_IDENTITY_DELETE_FAILED" | "SHARE_LINK_NOT_FOUND" | "SMTP_AUTH_PARTIAL" | "SMTP_CONFIG_NOT_FOUND" | "SMTP_PASSWORD_REQUIRED" | "SUPPRESSION_NOT_FOUND" | "TEMPLATE_DATA_INVALID" | "TEMPLATE_EXISTS" | "TEMPLATE_KIND_NOT_SENDABLE" | "TEMPLATE_MANAGED_IN_GITHUB" | "TEMPLATE_NO_DRAFT" | "TEMPLATE_NOT_FOUND" | "TEMPLATE_NOT_SYNCED" | "TEMPLATE_RENDER_FAILED" | "TEMPLATE_VERSION_NOT_FOUND" | "TEMPLATE_SYNTAX_ERROR" | "TLS_ENFORCED_NOT_AVAILABLE" | "THREAD_MESSAGE_NOT_FOUND" | "THREAD_NOT_FOUND" | "TOPIC_EXISTS" | "TOPIC_IN_USE" | "TOPIC_LIMIT" | "TOPIC_NOT_FOUND" | "TRACKING_NOT_AVAILABLE" | "UNKNOWN_CONTACT_PROPERTY" | "UNSUBSCRIBE_LINK_REQUIRED" | "USAGE_LIMIT_REACHED" | "domain_not_verified_by_provider" | "from_domain_not_verified" | "no_default_sender" | "sender_domain_not_in_workspace" | (string & {});
+export type MailErrorCode = "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "WEBHOOK_ENDPOINT_LIMIT" | "WEBHOOK_ENDPOINT_NOT_FOUND" | "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED" | "WEBHOOK_EVENT_NOT_FOUND" | "WEBHOOK_EVENT_TYPE_UNKNOWN" | "IDEMPOTENCY_KEY_REQUIRED" | "APPROVAL_REQUIRED" | "ATTACHMENT_NOT_FOUND" | "AUDIENCE_REQUIRED" | "BROADCAST_AUDIENCE_EMPTY" | "BROADCAST_CONTENT_CONFLICT" | "BROADCAST_NOT_CANCELABLE" | "BROADCAST_NOT_DELETABLE" | "BROADCAST_NOT_DRAFT" | "BROADCAST_NOT_FOUND" | "BROADCAST_NOT_READY" | "CAPABILITY_NOT_VERIFIED" | "CONTACT_EXISTS" | "CONTACT_LIMIT" | "CONTACT_NOT_FOUND" | "CONTACT_PROPERTY_EXISTS" | "CONTACT_PROPERTY_LIMIT" | "CONTACT_PROPERTY_NOT_FOUND" | "DATE_RANGE_BEYOND_RETENTION" | "DATE_RANGE_TOO_WIDE" | "DATE_WINDOW_TOO_WIDE" | "DKIM_KEY_MISSING" | "DNS_CONFLICTS" | "DOMAIN_ALREADY_REGISTERED" | "DOMAIN_CLAIM_EXISTS" | "DOMAIN_CLAIM_NOT_FOUND" | "DOMAIN_CLAIM_NOT_PENDING" | "DOMAIN_CLAIM_NOT_VERIFIED" | "DOMAIN_CONNECT_DISABLED" | "DOMAIN_CONNECT_MAIL_FROM_LABEL" | "DOMAIN_CONNECT_NOT_SENDING" | "DOMAIN_CONNECT_UNAVAILABLE" | "DOMAIN_HAS_MAILBOXES" | "DOMAIN_NOT_CLAIMABLE" | "DOMAIN_NOT_FOUND" | "EMAIL_CONTENT_CONFLICT" | "EMAIL_NOT_FOUND" | "EMAIL_SHARE_NOT_FOUND" | "API_LOG_NOT_FOUND" | "EMAIL_UNAVAILABLE" | "FROM_DOMAIN_MISMATCH" | "GITHUB_APP_ALREADY_CONFIGURED" | "GITHUB_APP_INSTALLATION_FORBIDDEN" | "GITHUB_APP_NOT_CONFIGURED" | "GITHUB_APP_NOT_INSTALLED" | "GITHUB_APP_OWNER_REJECTED" | "GITHUB_APP_SETUP_EXPIRED" | "GITHUB_APP_SETUP_FAILED" | "GITHUB_APP_SUSPENDED" | "GITHUB_APP_VERIFY_FAILED" | "GITHUB_OAUTH_CONNECT_RETIRED" | "GITHUB_REPO_NOT_INSTALLED" | "GITHUB_WEBHOOK_MALFORMED" | "GITHUB_WEBHOOK_SIGNATURE_INVALID" | "IDEMPOTENCY_KEY_CONFLICTS_WITH_ROW" | "IMPORT_IN_PROGRESS" | "IMPORT_NOT_FOUND" | "IMPORT_TOO_LARGE" | "INVALID_CAPABILITIES" | "INVALID_CONTACT_PROPERTY_VALUE" | "INVALID_CSV" | "INVALID_DATE" | "INVALID_DATE_RANGE" | "INVALID_DATE_WINDOW" | "INVALID_EMAIL" | "INVALID_FROM_ADDRESS" | "INVALID_SEGMENT_RULE" | "INVALID_TIMEZONE" | "INVALID_ZONE" | "MAILBOX_NOT_FOUND" | "MAIL_ATTACHMENT_CID_UNREFERENCED" | "MAIL_ATTACHMENT_FETCH_FAILED" | "MAIL_ATTACHMENT_INVALID" | "MAIL_ATTACHMENT_TOO_LARGE" | "MAIL_ATTACHMENT_TYPE_BLOCKED" | "MAIL_ATTACHMENTS_NOT_IN_BATCH" | "MAIL_ASSIGNEE_NOT_MEMBER" | "MAIL_DOMAIN_CANNOT_RECEIVE" | "MAIL_DOMAIN_CANNOT_SEND" | "MAIL_DRAFT_EXISTS" | "MAIL_DRAFT_NOT_AUTHOR" | "MAIL_DRAFT_NOT_EDITABLE" | "MAIL_DRAFT_NOT_FOUND" | "MAIL_DRAFT_NOT_PENDING" | "MAIL_DRAFT_SELF_APPROVAL" | "MAIL_DRAFT_VERSION_CONFLICT" | "MAIL_BODY_REDACTED" | "MAIL_EMAIL_NOT_SENT" | "MAIL_EMAIL_NOT_SCHEDULED" | "MAIL_FORWARD_CONFIRMATION_NOT_FOUND" | "MAIL_FORWARD_DESTINATION_CONFIRMED" | "MAIL_FORWARD_DESTINATION_EXISTS" | "MAIL_FORWARD_DESTINATION_IN_USE" | "MAIL_FORWARD_DESTINATION_NOT_FOUND" | "MAIL_FORWARD_DESTINATION_UNCONFIRMED" | "MAIL_FROM_HOST_IN_USE" | "MAIL_FROM_NOT_SENDING" | "MAIL_HEADER_NOT_ALLOWED" | "MAIL_KEY_DOMAIN_SCOPE" | "MAIL_LABEL_EXISTS" | "MAIL_LABEL_LIMIT" | "MAIL_LABEL_NOT_FOUND" | "MAIL_REPLY_NO_RECIPIENT" | "MAIL_ROUTE_EXISTS" | "MAIL_ROUTE_LOOP" | "MAIL_ROUTE_NOT_FOUND" | "MAIL_ROUTE_STORE_MAILBOX_REQUIRED" | "MAIL_SCHEDULE_OUT_OF_RANGE" | "MAIL_SCHEDULE_UNPARSEABLE" | "MAIL_SEARCH_INVALID" | "PROVIDER_ERROR" | "PROVIDER_PERMISSION_DENIED" | "PROVIDER_TOKEN_REJECTED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_ZONE_NOT_FOUND" | "PRINCIPAL_NOT_PERMITTED" | "RECIPIENT_LIMIT" | "RECIPIENT_SUPPRESSED" | "REGION_NOT_AVAILABLE" | "RESERVED_PROPERTY_KEY" | "SEGMENT_EXISTS" | "SEGMENT_IN_USE" | "SEGMENT_LIMIT" | "SEGMENT_NOT_FOUND" | "SEGMENT_RULE_BASED" | "SEGMENT_TYPE_FIXED" | "SES_IDENTITY_DELETE_FAILED" | "SHARE_LINK_NOT_FOUND" | "SMTP_AUTH_PARTIAL" | "SMTP_CONFIG_NOT_FOUND" | "SMTP_PASSWORD_REQUIRED" | "SUPPRESSION_NOT_FOUND" | "TEMPLATE_DATA_INVALID" | "TEMPLATE_EXISTS" | "TEMPLATE_KIND_NOT_SENDABLE" | "TEMPLATE_MANAGED_IN_GITHUB" | "TEMPLATE_NO_DRAFT" | "TEMPLATE_NOT_FOUND" | "TEMPLATE_NOT_SYNCED" | "TEMPLATE_RENDER_FAILED" | "TEMPLATE_VERSION_NOT_FOUND" | "TEMPLATE_SYNTAX_ERROR" | "TLS_ENFORCED_NOT_AVAILABLE" | "THREAD_MESSAGE_NOT_FOUND" | "THREAD_NOT_FOUND" | "TOPIC_EXISTS" | "TOPIC_IN_USE" | "TOPIC_LIMIT" | "TOPIC_NOT_FOUND" | "TRACKING_NOT_AVAILABLE" | "UNKNOWN_CONTACT_PROPERTY" | "UNSUBSCRIBE_LINK_REQUIRED" | "USAGE_LIMIT_REACHED" | "domain_not_verified_by_provider" | "from_domain_not_verified" | "no_default_sender" | "sender_domain_not_in_workspace" | (string & {});
 
 // @public (undocumented)
 export const MailErrorCode: {
-    values: readonly ["BAD_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "PAYMENT_REQUIRED", "FORBIDDEN", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "REQUEST_TIMEOUT", "CONFLICT", "GONE", "PRECONDITION_FAILED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "UNPROCESSABLE_ENTITY", "PRECONDITION_REQUIRED", "RATE_LIMITED", "INTERNAL_SERVER_ERROR", "NOT_IMPLEMENTED", "BAD_GATEWAY", "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT", "SERVICE_NOT_ENABLED", "MCP_NOT_PERMITTED", "MCP_WORKSPACE_MISMATCH", "PAK_NOT_PERMITTED", "IDEMPOTENCY_KEY_REUSE", "IDEMPOTENCY_IN_PROGRESS", "INVALID_CURSOR", "INVALID_FORMAT", "INVALID_IDENTIFIER", "REFERENCE_NOT_FOUND", "RESOURCE_IN_USE", "WEBHOOK_ENDPOINT_LIMIT", "WEBHOOK_ENDPOINT_NOT_FOUND", "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED", "WEBHOOK_EVENT_NOT_FOUND", "WEBHOOK_EVENT_TYPE_UNKNOWN", "IDEMPOTENCY_KEY_REQUIRED", "APPROVAL_REQUIRED", "ATTACHMENT_NOT_FOUND", "AUDIENCE_REQUIRED", "BROADCAST_AUDIENCE_EMPTY", "BROADCAST_CONTENT_CONFLICT", "BROADCAST_NOT_CANCELABLE", "BROADCAST_NOT_DELETABLE", "BROADCAST_NOT_DRAFT", "BROADCAST_NOT_FOUND", "BROADCAST_NOT_READY", "CAPABILITY_NOT_VERIFIED", "CONTACT_EXISTS", "CONTACT_LIMIT", "CONTACT_NOT_FOUND", "CONTACT_PROPERTY_EXISTS", "CONTACT_PROPERTY_LIMIT", "CONTACT_PROPERTY_NOT_FOUND", "DATE_RANGE_BEYOND_RETENTION", "DATE_RANGE_TOO_WIDE", "DATE_WINDOW_TOO_WIDE", "DKIM_KEY_MISSING", "DNS_CONFLICTS", "DOMAIN_ALREADY_REGISTERED", "DOMAIN_CLAIM_EXISTS", "DOMAIN_CLAIM_NOT_FOUND", "DOMAIN_CLAIM_NOT_PENDING", "DOMAIN_CLAIM_NOT_VERIFIED", "DOMAIN_CONNECT_DISABLED", "DOMAIN_CONNECT_MAIL_FROM_LABEL", "DOMAIN_CONNECT_NOT_SENDING", "DOMAIN_CONNECT_UNAVAILABLE", "DOMAIN_HAS_MAILBOXES", "DOMAIN_NOT_CLAIMABLE", "DOMAIN_NOT_FOUND", "EMAIL_CONTENT_CONFLICT", "EMAIL_NOT_FOUND", "EMAIL_UNAVAILABLE", "FROM_DOMAIN_MISMATCH", "GITHUB_APP_ALREADY_CONFIGURED", "GITHUB_APP_INSTALLATION_FORBIDDEN", "GITHUB_APP_NOT_CONFIGURED", "GITHUB_APP_NOT_INSTALLED", "GITHUB_APP_OWNER_REJECTED", "GITHUB_APP_SETUP_EXPIRED", "GITHUB_APP_SETUP_FAILED", "GITHUB_APP_SUSPENDED", "GITHUB_APP_VERIFY_FAILED", "GITHUB_OAUTH_CONNECT_RETIRED", "GITHUB_REPO_NOT_INSTALLED", "GITHUB_WEBHOOK_MALFORMED", "GITHUB_WEBHOOK_SIGNATURE_INVALID", "IDEMPOTENCY_KEY_CONFLICTS_WITH_ROW", "IMPORT_IN_PROGRESS", "IMPORT_NOT_FOUND", "IMPORT_TOO_LARGE", "INVALID_CAPABILITIES", "INVALID_CONTACT_PROPERTY_VALUE", "INVALID_CSV", "INVALID_DATE", "INVALID_DATE_RANGE", "INVALID_DATE_WINDOW", "INVALID_EMAIL", "INVALID_FROM_ADDRESS", "INVALID_SEGMENT_RULE", "INVALID_TIMEZONE", "INVALID_ZONE", "MAILBOX_NOT_FOUND", "MAIL_ATTACHMENT_CID_UNREFERENCED", "MAIL_ATTACHMENT_FETCH_FAILED", "MAIL_ATTACHMENT_INVALID", "MAIL_ATTACHMENT_TOO_LARGE", "MAIL_ATTACHMENT_TYPE_BLOCKED", "MAIL_ATTACHMENTS_NOT_IN_BATCH", "MAIL_ASSIGNEE_NOT_MEMBER", "MAIL_DOMAIN_CANNOT_RECEIVE", "MAIL_DOMAIN_CANNOT_SEND", "MAIL_DRAFT_EXISTS", "MAIL_DRAFT_NOT_AUTHOR", "MAIL_DRAFT_NOT_EDITABLE", "MAIL_DRAFT_NOT_FOUND", "MAIL_DRAFT_NOT_PENDING", "MAIL_DRAFT_SELF_APPROVAL", "MAIL_DRAFT_VERSION_CONFLICT", "MAIL_EMAIL_NOT_SCHEDULED", "MAIL_FORWARD_CONFIRMATION_NOT_FOUND", "MAIL_FORWARD_DESTINATION_CONFIRMED", "MAIL_FORWARD_DESTINATION_EXISTS", "MAIL_FORWARD_DESTINATION_IN_USE", "MAIL_FORWARD_DESTINATION_NOT_FOUND", "MAIL_FORWARD_DESTINATION_UNCONFIRMED", "MAIL_FROM_HOST_IN_USE", "MAIL_FROM_NOT_SENDING", "MAIL_HEADER_NOT_ALLOWED", "MAIL_KEY_DOMAIN_SCOPE", "MAIL_LABEL_EXISTS", "MAIL_LABEL_LIMIT", "MAIL_LABEL_NOT_FOUND", "MAIL_REPLY_NO_RECIPIENT", "MAIL_ROUTE_EXISTS", "MAIL_ROUTE_LOOP", "MAIL_ROUTE_NOT_FOUND", "MAIL_ROUTE_STORE_MAILBOX_REQUIRED", "MAIL_SCHEDULE_OUT_OF_RANGE", "MAIL_SCHEDULE_UNPARSEABLE", "MAIL_SEARCH_INVALID", "PROVIDER_ERROR", "PROVIDER_PERMISSION_DENIED", "PROVIDER_TOKEN_REJECTED", "PROVIDER_UNAVAILABLE", "PROVIDER_ZONE_NOT_FOUND", "PRINCIPAL_NOT_PERMITTED", "RECIPIENT_LIMIT", "RECIPIENT_SUPPRESSED", "REGION_NOT_AVAILABLE", "RESERVED_PROPERTY_KEY", "SEGMENT_EXISTS", "SEGMENT_IN_USE", "SEGMENT_LIMIT", "SEGMENT_NOT_FOUND", "SEGMENT_RULE_BASED", "SEGMENT_TYPE_FIXED", "SES_IDENTITY_DELETE_FAILED", "SHARE_LINK_NOT_FOUND", "SMTP_AUTH_PARTIAL", "SMTP_CONFIG_NOT_FOUND", "SMTP_PASSWORD_REQUIRED", "SUPPRESSION_NOT_FOUND", "TEMPLATE_DATA_INVALID", "TEMPLATE_EXISTS", "TEMPLATE_KIND_NOT_SENDABLE", "TEMPLATE_MANAGED_IN_GITHUB", "TEMPLATE_NO_DRAFT", "TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_SYNCED", "TEMPLATE_RENDER_FAILED", "TEMPLATE_VERSION_NOT_FOUND", "TEMPLATE_SYNTAX_ERROR", "TLS_ENFORCED_NOT_AVAILABLE", "THREAD_MESSAGE_NOT_FOUND", "THREAD_NOT_FOUND", "TOPIC_EXISTS", "TOPIC_IN_USE", "TOPIC_LIMIT", "TOPIC_NOT_FOUND", "TRACKING_NOT_AVAILABLE", "UNKNOWN_CONTACT_PROPERTY", "UNSUBSCRIBE_LINK_REQUIRED", "USAGE_LIMIT_REACHED", "domain_not_verified_by_provider", "from_domain_not_verified", "no_default_sender", "sender_domain_not_in_workspace"];
+    values: readonly ["BAD_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "PAYMENT_REQUIRED", "FORBIDDEN", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "REQUEST_TIMEOUT", "CONFLICT", "GONE", "PRECONDITION_FAILED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "UNPROCESSABLE_ENTITY", "PRECONDITION_REQUIRED", "RATE_LIMITED", "INTERNAL_SERVER_ERROR", "NOT_IMPLEMENTED", "BAD_GATEWAY", "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT", "SERVICE_NOT_ENABLED", "MCP_NOT_PERMITTED", "MCP_WORKSPACE_MISMATCH", "PAK_NOT_PERMITTED", "IDEMPOTENCY_KEY_REUSE", "IDEMPOTENCY_IN_PROGRESS", "INVALID_CURSOR", "INVALID_FORMAT", "INVALID_IDENTIFIER", "REFERENCE_NOT_FOUND", "RESOURCE_IN_USE", "WEBHOOK_ENDPOINT_LIMIT", "WEBHOOK_ENDPOINT_NOT_FOUND", "WEBHOOK_ENDPOINT_NOT_SUBSCRIBED", "WEBHOOK_EVENT_NOT_FOUND", "WEBHOOK_EVENT_TYPE_UNKNOWN", "IDEMPOTENCY_KEY_REQUIRED", "APPROVAL_REQUIRED", "ATTACHMENT_NOT_FOUND", "AUDIENCE_REQUIRED", "BROADCAST_AUDIENCE_EMPTY", "BROADCAST_CONTENT_CONFLICT", "BROADCAST_NOT_CANCELABLE", "BROADCAST_NOT_DELETABLE", "BROADCAST_NOT_DRAFT", "BROADCAST_NOT_FOUND", "BROADCAST_NOT_READY", "CAPABILITY_NOT_VERIFIED", "CONTACT_EXISTS", "CONTACT_LIMIT", "CONTACT_NOT_FOUND", "CONTACT_PROPERTY_EXISTS", "CONTACT_PROPERTY_LIMIT", "CONTACT_PROPERTY_NOT_FOUND", "DATE_RANGE_BEYOND_RETENTION", "DATE_RANGE_TOO_WIDE", "DATE_WINDOW_TOO_WIDE", "DKIM_KEY_MISSING", "DNS_CONFLICTS", "DOMAIN_ALREADY_REGISTERED", "DOMAIN_CLAIM_EXISTS", "DOMAIN_CLAIM_NOT_FOUND", "DOMAIN_CLAIM_NOT_PENDING", "DOMAIN_CLAIM_NOT_VERIFIED", "DOMAIN_CONNECT_DISABLED", "DOMAIN_CONNECT_MAIL_FROM_LABEL", "DOMAIN_CONNECT_NOT_SENDING", "DOMAIN_CONNECT_UNAVAILABLE", "DOMAIN_HAS_MAILBOXES", "DOMAIN_NOT_CLAIMABLE", "DOMAIN_NOT_FOUND", "EMAIL_CONTENT_CONFLICT", "EMAIL_NOT_FOUND", "EMAIL_SHARE_NOT_FOUND", "API_LOG_NOT_FOUND", "EMAIL_UNAVAILABLE", "FROM_DOMAIN_MISMATCH", "GITHUB_APP_ALREADY_CONFIGURED", "GITHUB_APP_INSTALLATION_FORBIDDEN", "GITHUB_APP_NOT_CONFIGURED", "GITHUB_APP_NOT_INSTALLED", "GITHUB_APP_OWNER_REJECTED", "GITHUB_APP_SETUP_EXPIRED", "GITHUB_APP_SETUP_FAILED", "GITHUB_APP_SUSPENDED", "GITHUB_APP_VERIFY_FAILED", "GITHUB_OAUTH_CONNECT_RETIRED", "GITHUB_REPO_NOT_INSTALLED", "GITHUB_WEBHOOK_MALFORMED", "GITHUB_WEBHOOK_SIGNATURE_INVALID", "IDEMPOTENCY_KEY_CONFLICTS_WITH_ROW", "IMPORT_IN_PROGRESS", "IMPORT_NOT_FOUND", "IMPORT_TOO_LARGE", "INVALID_CAPABILITIES", "INVALID_CONTACT_PROPERTY_VALUE", "INVALID_CSV", "INVALID_DATE", "INVALID_DATE_RANGE", "INVALID_DATE_WINDOW", "INVALID_EMAIL", "INVALID_FROM_ADDRESS", "INVALID_SEGMENT_RULE", "INVALID_TIMEZONE", "INVALID_ZONE", "MAILBOX_NOT_FOUND", "MAIL_ATTACHMENT_CID_UNREFERENCED", "MAIL_ATTACHMENT_FETCH_FAILED", "MAIL_ATTACHMENT_INVALID", "MAIL_ATTACHMENT_TOO_LARGE", "MAIL_ATTACHMENT_TYPE_BLOCKED", "MAIL_ATTACHMENTS_NOT_IN_BATCH", "MAIL_ASSIGNEE_NOT_MEMBER", "MAIL_DOMAIN_CANNOT_RECEIVE", "MAIL_DOMAIN_CANNOT_SEND", "MAIL_DRAFT_EXISTS", "MAIL_DRAFT_NOT_AUTHOR", "MAIL_DRAFT_NOT_EDITABLE", "MAIL_DRAFT_NOT_FOUND", "MAIL_DRAFT_NOT_PENDING", "MAIL_DRAFT_SELF_APPROVAL", "MAIL_DRAFT_VERSION_CONFLICT", "MAIL_BODY_REDACTED", "MAIL_EMAIL_NOT_SENT", "MAIL_EMAIL_NOT_SCHEDULED", "MAIL_FORWARD_CONFIRMATION_NOT_FOUND", "MAIL_FORWARD_DESTINATION_CONFIRMED", "MAIL_FORWARD_DESTINATION_EXISTS", "MAIL_FORWARD_DESTINATION_IN_USE", "MAIL_FORWARD_DESTINATION_NOT_FOUND", "MAIL_FORWARD_DESTINATION_UNCONFIRMED", "MAIL_FROM_HOST_IN_USE", "MAIL_FROM_NOT_SENDING", "MAIL_HEADER_NOT_ALLOWED", "MAIL_KEY_DOMAIN_SCOPE", "MAIL_LABEL_EXISTS", "MAIL_LABEL_LIMIT", "MAIL_LABEL_NOT_FOUND", "MAIL_REPLY_NO_RECIPIENT", "MAIL_ROUTE_EXISTS", "MAIL_ROUTE_LOOP", "MAIL_ROUTE_NOT_FOUND", "MAIL_ROUTE_STORE_MAILBOX_REQUIRED", "MAIL_SCHEDULE_OUT_OF_RANGE", "MAIL_SCHEDULE_UNPARSEABLE", "MAIL_SEARCH_INVALID", "PROVIDER_ERROR", "PROVIDER_PERMISSION_DENIED", "PROVIDER_TOKEN_REJECTED", "PROVIDER_UNAVAILABLE", "PROVIDER_ZONE_NOT_FOUND", "PRINCIPAL_NOT_PERMITTED", "RECIPIENT_LIMIT", "RECIPIENT_SUPPRESSED", "REGION_NOT_AVAILABLE", "RESERVED_PROPERTY_KEY", "SEGMENT_EXISTS", "SEGMENT_IN_USE", "SEGMENT_LIMIT", "SEGMENT_NOT_FOUND", "SEGMENT_RULE_BASED", "SEGMENT_TYPE_FIXED", "SES_IDENTITY_DELETE_FAILED", "SHARE_LINK_NOT_FOUND", "SMTP_AUTH_PARTIAL", "SMTP_CONFIG_NOT_FOUND", "SMTP_PASSWORD_REQUIRED", "SUPPRESSION_NOT_FOUND", "TEMPLATE_DATA_INVALID", "TEMPLATE_EXISTS", "TEMPLATE_KIND_NOT_SENDABLE", "TEMPLATE_MANAGED_IN_GITHUB", "TEMPLATE_NO_DRAFT", "TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_SYNCED", "TEMPLATE_RENDER_FAILED", "TEMPLATE_VERSION_NOT_FOUND", "TEMPLATE_SYNTAX_ERROR", "TLS_ENFORCED_NOT_AVAILABLE", "THREAD_MESSAGE_NOT_FOUND", "THREAD_NOT_FOUND", "TOPIC_EXISTS", "TOPIC_IN_USE", "TOPIC_LIMIT", "TOPIC_NOT_FOUND", "TRACKING_NOT_AVAILABLE", "UNKNOWN_CONTACT_PROPERTY", "UNSUBSCRIBE_LINK_REQUIRED", "USAGE_LIMIT_REACHED", "domain_not_verified_by_provider", "from_domain_not_verified", "no_default_sender", "sender_domain_not_in_workspace"];
 };
 
 export { NotFoundError }
@@ -4620,6 +4707,22 @@ export type paths = {
             cookie?: never;
         };
         get: operations["PublicDomainSetupController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/email-share/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicEmailShareController_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5460,6 +5563,38 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/v1/workspaces/{workspace_id}/emails/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EmailsController_resend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/emails/{id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EmailsController_share"];
+        delete: operations["EmailsController_unshare"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspace_id}/forward-destinations": {
         parameters: {
             query?: never;
@@ -5772,6 +5907,38 @@ export type paths = {
             cookie?: never;
         };
         get: operations["LimitsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ApiLogController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{workspace_id}/logs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ApiLogController_get"];
         put?: never;
         post?: never;
         delete?: never;
