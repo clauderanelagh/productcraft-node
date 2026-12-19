@@ -1,6 +1,6 @@
 {
   "name": "@productcraft/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The productcraft command line: send email, check delivery, verify sending domains, replay webhook events and push templates from your terminal or CI. Built on @productcraft/mail.",
   "type": "module",
   "bin": {
