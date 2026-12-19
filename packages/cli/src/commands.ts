@@ -2,6 +2,7 @@
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import { APIError, ProductCraftError } from "@productcraft/mail";
 import { API_KEY_ENV, CLI_VERSION, CliError, Context, UsageError, WORKSPACE_ENV, type CliIO } from "./context.js";
+import { LOGIN_COMMANDS } from "./login.js";
 import { MAIL_COMMANDS } from "./mail.js";
 
 export interface Command {
@@ -18,7 +19,7 @@ export interface Command {
   run(ctx: Context): Promise<number>;
 }
 
-const COMMANDS: Command[] = [...MAIL_COMMANDS];
+const COMMANDS: Command[] = [...LOGIN_COMMANDS, ...MAIL_COMMANDS];
 
 const GLOBAL_OPTIONS = {
   "api-key": { type: "string" },
@@ -32,7 +33,8 @@ const VALUE_FLAGS = new Set(["--api-key", "--workspace", "--base-url"]);
 
 const GLOBAL_HELP = `Global options:
   --api-key <key>       Workspace API key. Default: the ${API_KEY_ENV} environment variable (preferred:
-                        a flag lands in your shell history). The key is never written to disk.
+                        a flag lands in your shell history), else the key "productcraft login --save"
+                        stored. Nothing is written to disk without --save.
   --workspace <id>      Workspace UUID or slug. Default: ${WORKSPACE_ENV}, else the key's own workspace.
   --json                Print the API response as JSON (for scripts and jq).
   -h, --help            Show help for any command.
