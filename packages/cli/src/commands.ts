@@ -86,7 +86,12 @@ function commandHelp(c: Command): string {
 }
 
 /** Prints an error the way every command reports one; returns the exit code. */
-function report(io: CliIO, json: boolean, e: unknown, hint?: string): number {
+function report(io: CliIO, json: boolean, err: unknown, hint?: string): number {
+  // The SDK wraps a failed workspace lookup (e.g. a revoked key) in a ConfigurationError whose cause
+  // is the API error: report the API error, so its code and request_id are shown.
+  const cause = err instanceof Error ? err.cause : undefined;
+  const wrapped = !(err instanceof APIError) && cause instanceof APIError;
+  const e = wrapped ? cause : err;
   if (e instanceof APIError) {
     if (json) {
       io.stderr(
@@ -96,6 +101,7 @@ function report(io: CliIO, json: boolean, e: unknown, hint?: string): number {
       const lines = [`Error: ${e.message}`, `  code:       ${e.code ?? "(none)"} (HTTP ${e.status})`, `  request_id: ${e.requestId ?? "(none)"}`];
       if (e.details) lines.push(`  details:    ${JSON.stringify(e.details)}`);
       for (const f of e.errors) lines.push(`  ${f.param}: ${f.message}`);
+      if (wrapped) lines.push(`  while:      looking up the API key's workspace (pass --workspace to skip the lookup)`);
       if (e.status === 401) lines.push(`  Check the API key (${API_KEY_ENV} or --api-key).`);
       if (e.docUrl) lines.push(`  docs:       ${e.docUrl}`);
       io.stderr(`${lines.join("\n")}\n`);

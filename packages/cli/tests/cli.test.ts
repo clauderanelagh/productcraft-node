@@ -158,6 +158,34 @@ describe("mail send", () => {
   });
 });
 
+describe("workspace lookup", () => {
+  it("reports a rejected key during the workspace lookup with the API error's code and request_id", async () => {
+    const lookups: string[] = [];
+    const mock = createMockFetch();
+    const fetch = async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes("/v1/api-keys/self")) {
+        lookups.push(url);
+        return error(401, "UNAUTHORIZED", "Invalid API key");
+      }
+      return mock(input, init);
+    };
+    const err: string[] = [];
+    const code = await run(["mail", "domains", "list"], {
+      env: { PRODUCTCRAFT_API_KEY: "pcft_live_revoked" },
+      stdout: () => {},
+      stderr: (s) => void err.push(s),
+      fetch,
+    });
+    expect(code).toBe(1);
+    expect(lookups).toHaveLength(1);
+    expect(err.join("")).toContain("UNAUTHORIZED (HTTP 401)");
+    expect(err.join("")).toContain("request_id: req_123");
+    expect(err.join("")).toContain("looking up the API key's workspace");
+    expect(mock.calls).toHaveLength(0);
+  });
+});
+
 describe("mail domains", () => {
   const domains = {
     data: [

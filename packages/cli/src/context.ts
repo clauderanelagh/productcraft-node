@@ -64,7 +64,7 @@ export class Context {
     const apiKey = this.flags["api-key"] ?? this.io.env[API_KEY_ENV];
     if (!apiKey) {
       throw new UsageError(
-        `No API key. Set ${API_KEY_ENV} (create a key in the console under Settings > API keys), or pass --api-key.`,
+        `No API key. Set ${API_KEY_ENV} (create one in the console under Workspace > API keys), or pass --api-key.`,
       );
     }
     const workspaceId = this.flags.workspace ?? this.io.env[WORKSPACE_ENV];
