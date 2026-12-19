@@ -91,6 +91,12 @@ importers:
         specifier: workspace:*
         version: link:../auth
 
+  packages/cli:
+    dependencies:
+      '@productcraft/mail':
+        specifier: workspace:^
+        version: link:../mail
+
   packages/core:
     dependencies:
       openapi-fetch:

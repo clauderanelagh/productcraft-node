@@ -1,0 +1,64 @@
+{
+  "name": "@productcraft/cli",
+  "version": "0.0.0",
+  "description": "The productcraft command line: send email, check delivery, verify sending domains, replay webhook events and push templates from your terminal or CI. Built on @productcraft/mail.",
+  "type": "module",
+  "bin": {
+    "productcraft": "./bin/productcraft.js"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/**",
+    "dist/**",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.3"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "tsc -p tests/tsconfig.json && vitest run"
+  },
+  "keywords": [
+    "productcraft",
+    "cli",
+    "mail",
+    "email",
+    "transactional-email"
+  ],
+  "author": "ProductCraft",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clauderanelagh/productcraft-node.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://productcraft.co/docs/sdks/cli",
+  "bugs": {
+    "url": "https://github.com/clauderanelagh/productcraft-node/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@productcraft/mail": "workspace:^"
+  }
+}

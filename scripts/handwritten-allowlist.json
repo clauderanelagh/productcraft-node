@@ -57,6 +57,10 @@
     {
       "glob": "packages/notify-react/src/**",
       "why": "React components and hooks over the Notify browser core (provider, useInbox, usePreferences, NotifyInbox, NotifyPreferences, strings, the Markdown subset renderer); not an API surface, all state stays in @productcraft/notify-js (sdk-standard section 6, task 020)."
+    },
+    {
+      "glob": "packages/cli/src/**",
+      "why": "The productcraft command line: argument parsing, help, output formatting and template file loading over the generated Mail client; it makes no HTTP calls of its own (task mail-api/020 in the monorepo)."
     }
   ],
   "indexLineExceptions": {
