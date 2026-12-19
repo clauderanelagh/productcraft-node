@@ -15,18 +15,33 @@ Node 20.3 or later.
 
 ## Credentials
 
-Create a workspace API key in the console and put it in the environment:
+The quickest way, no copy and paste:
+
+```sh
+productcraft login
+# Open this link to approve, and check the code matches:
+#   https://console.productcraft.co/agent-access?code=WDJB-MJHT
+# ...
+#   export PRODUCTCRAFT_API_KEY=pcft_live_...
+```
+
+It prints a link and a code. Open the link, sign in (or sign up), check the code, pick a workspace and approve; the key is printed in the terminal once, with an `export` line. `--preset mail-send` asks for less (the person approving can narrow it, never widen it); no key from `login` can create keys, manage members, roles, policies or billing, or delete the workspace. Coding agents can run the same flow over plain HTTP: [productcraft.co/docs/ai/api-key](https://productcraft.co/docs/ai/api-key).
+
+Nothing is written to disk unless you pass `--save`, which stores the key in `$XDG_CONFIG_HOME/productcraft/credentials.json` (default `~/.config/productcraft/credentials.json`, mode 0600); commands use it when `PRODUCTCRAFT_API_KEY` is not set.
+
+Or create a workspace API key in the console and put it in the environment:
 
 ```sh
 export PRODUCTCRAFT_API_KEY=pcft_live_...
 ```
 
-`--api-key <key>` works too, but a flag ends up in your shell history. The CLI never writes the key to disk. The workspace is the key's own; pass `--workspace <uuid-or-slug>` or set `PRODUCTCRAFT_WORKSPACE_ID` to skip the one lookup request.
+`--api-key <key>` works too, but a flag ends up in your shell history. The workspace is the key's own; pass `--workspace <uuid-or-slug>` or set `PRODUCTCRAFT_WORKSPACE_ID` to skip the one lookup request.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
+| `productcraft login` | Get a workspace API key by approving this terminal in the browser (`--preset`, `--save`). |
 | `productcraft mail send` | Send HTML, text or a saved template (`--template welcome --data '{"first_name":"Ada"}'`), with cc/bcc, reply-to, tags, headers, attachments and `--scheduled-at`. |
 | `productcraft mail domains list` | Every domain with its status, DNS health, send/receive and region. |
 | `productcraft mail domains verify <id or name>` | Check the DNS records now and print each record's state. Exits 1 until the domain is active. |

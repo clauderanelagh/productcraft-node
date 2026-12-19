@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
 import { Mail } from "@productcraft/mail";
 
 declare const __PC_CLI_VERSION__: string;
@@ -45,6 +47,25 @@ export const API_KEY_ENV = "PRODUCTCRAFT_API_KEY";
 export const WORKSPACE_ENV = "PRODUCTCRAFT_WORKSPACE_ID";
 export const MAIL_BASE_URL_ENV = "PRODUCTCRAFT_MAIL_BASE_URL";
 
+/**
+ * Where `productcraft login --save` keeps the key: `$XDG_CONFIG_HOME/productcraft/credentials.json`,
+ * else `~/.config/productcraft/credentials.json`. Written only with `--save`, mode 0600.
+ */
+export function credentialsPath(env: Record<string, string | undefined>): string {
+  const base = env.XDG_CONFIG_HOME || join(env.HOME || homedir(), ".config");
+  return join(base, "productcraft", "credentials.json");
+}
+
+/** The key saved by `productcraft login --save`, or undefined. */
+export function savedApiKey(env: Record<string, string | undefined>): string | undefined {
+  try {
+    const parsed = JSON.parse(readFileSync(credentialsPath(env), "utf8")) as { api_key?: unknown };
+    return typeof parsed.api_key === "string" && parsed.api_key ? parsed.api_key : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Everything a command needs: parsed flags, positionals, output helpers and a lazily built client. */
 export class Context {
   #mail: Mail | undefined;
@@ -58,13 +79,16 @@ export class Context {
     return this.flags.json === true;
   }
 
-  /** The Mail client. The key comes from `--api-key` or `PRODUCTCRAFT_API_KEY` and is never stored. */
+  /**
+   * The Mail client. The key comes from `--api-key`, else `PRODUCTCRAFT_API_KEY`, else the file
+   * `productcraft login --save` wrote. The CLI only writes a key to disk with `login --save`.
+   */
   mail(): Mail {
     if (this.#mail) return this.#mail;
-    const apiKey = this.flags["api-key"] ?? this.io.env[API_KEY_ENV];
+    const apiKey = this.flags["api-key"] ?? this.io.env[API_KEY_ENV] ?? savedApiKey(this.io.env);
     if (!apiKey) {
       throw new UsageError(
-        `No API key. Set ${API_KEY_ENV} (create one in the console under Workspace > API keys), or pass --api-key.`,
+        `No API key. Run "productcraft login", or set ${API_KEY_ENV} (create one in the console under Workspace > API keys), or pass --api-key.`,
       );
     }
     const workspaceId = this.flags.workspace ?? this.io.env[WORKSPACE_ENV];
