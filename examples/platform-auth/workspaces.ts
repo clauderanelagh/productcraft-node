@@ -4,6 +4,11 @@ import { PlatformAuth } from "@productcraft/platform-auth";
 
 const platform = new PlatformAuth();
 
+// workspaces.agentAccess.approve: Approve an agent access request into this workspace.
+{
+  const agentAccessApproved = await platform.workspaces.agentAccess.approve("acme", { user_code: "WDJB-MJHT" });
+}
+
 // workspaces.apiKeys.create: Mint a new PAK. Choose what it can do with `preset` (a ready-made set such as `mail-send`) or `policy_ids` (managed policies you wrote), never both. The plaintext `token` is returned ONCE — store it now, then call `GET /v1/api-keys/self` with it to check what it can do. The minter can grant at most their own effective permissions. Cookie/JWT only — PAKs cannot mint other PAKs. Send an `Idempotency-Key` to make a retry safe: a retry of a mint that succeeded mints nothing and answers `409 PAK_ALREADY_MINTED` with that key's `id` (the token itself is never cached).
 {
   const mintPak = await platform.workspaces.apiKeys.create("acme", { name: "Production mail", preset: "mail-send" });

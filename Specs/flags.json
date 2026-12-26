@@ -3015,7 +3015,7 @@
             "type": "string"
           }
         ],
-        "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://productcraft.co/docs/errors#<code>.",
+        "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://groundkit.dev/docs/errors#<code>.",
         "x-enum-descriptions": {
           "ALREADY_REVIEWED": "You already reviewed this change request.",
           "APPROVAL_POLICY_HUMAN_ONLY": "Only a person signed in to the console can change an environment approval policy.",
@@ -3109,7 +3109,7 @@
           "WEBHOOK_EVENT_NOT_FOUND": "No webhook event with this id in this workspace.",
           "WEBHOOK_EVENT_TYPE_UNKNOWN": "The event type is not one this product sends."
         },
-        "x-pc-error-docs": "https://productcraft.co/docs/errors#{code}",
+        "x-pc-error-docs": "https://groundkit.dev/docs/errors#{code}",
         "x-pc-error-status": {
           "IDEMPOTENCY_IN_PROGRESS": 409,
           "IDEMPOTENCY_KEY_REUSE": 409,
@@ -7895,7 +7895,7 @@
   },
   "info": {
     "contact": {},
-    "description": "Feature flags and remote settings for the ProductCraft platform. Manage projects, environments, configs, flags, targeting rules and segments here; SDKs download a compact config per environment and evaluate flags locally, so user attributes never leave your app.\n\n## Rate limits\n\nEvery `/v1` route is limited per client IP to 20 requests per second and 600 per minute. Each response carries `X-RateLimit-Limit-short`, `X-RateLimit-Remaining-short`, `X-RateLimit-Reset-short` (the one-second window) and the same three with `-long` (the one-minute window). Over either limit the response is `429` with code `RATE_LIMITED` and a `Retry-After` header in seconds.\n\nFlags counts these limits per credential (API key or session), not per IP, and allows at most 120 writes (POST, PUT, PATCH, DELETE) a minute within them.",
+    "description": "Feature flags and remote settings for the Groundkit platform. Manage projects, environments, configs, flags, targeting rules and segments here; SDKs download a compact config per environment and evaluate flags locally, so user attributes never leave your app.\n\n## Rate limits\n\nEvery `/v1` route is limited per client IP to 20 requests per second and 600 per minute. Each response carries `X-RateLimit-Limit-short`, `X-RateLimit-Remaining-short`, `X-RateLimit-Reset-short` (the one-second window) and the same three with `-long` (the one-minute window). Over either limit the response is `429` with code `RATE_LIMITED` and a `Retry-After` header in seconds.\n\nFlags counts these limits per credential (API key or session), not per IP, and allows at most 120 writes (POST, PUT, PATCH, DELETE) a minute within them.",
     "title": "Flags API",
     "version": "0.1.0"
   },
@@ -13185,7 +13185,7 @@
     },
     "/v1/workspaces/{workspace_id}/limits": {
       "get": {
-        "description": "The Flags limits that apply to this workspace and how much of the counted ones it uses. `projects` is the workspace plan's project limit when the plan limit is enforced (see https://productcraft.co/pricing); otherwise it is the largest limit any plan includes.",
+        "description": "The Flags limits that apply to this workspace and how much of the counted ones it uses. `projects` is the workspace plan's project limit when the plan limit is enforced (see https://groundkit.dev/pricing); otherwise it is the largest limit any plan includes.",
         "operationId": "LimitsController_get",
         "parameters": [
           {
@@ -23308,6 +23308,10 @@
   "servers": [
     {
       "description": "Flags API",
+      "url": "https://api.flags.groundkit.dev"
+    },
+    {
+      "description": "Flags API (previous domain, still served)",
       "url": "https://api.flags.productcraft.co"
     }
   ],

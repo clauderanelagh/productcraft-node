@@ -104,7 +104,7 @@ const mail = new Mail();
   const page = await mail.domains.shareLinks.list("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", {}, { timeout: 5_000 });
 }
 
-// domains.smtpConfig.reset: Drop the per-domain override; sends from this domain fall back to the workspace default (or ProductCraft Mail's own sending).
+// domains.smtpConfig.reset: Drop the per-domain override; sends from this domain fall back to the workspace default (or Groundkit Mail's own sending).
 {
   await mail.domains.smtpConfig.reset("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
 }
