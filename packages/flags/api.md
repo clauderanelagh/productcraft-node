@@ -704,7 +704,7 @@ const importResult = await flags.imports.create({
 
 Get Flags limits and usage.
 
-The Flags limits that apply to this workspace and how much of the counted ones it uses. `projects` is the workspace plan's project limit when the plan limit is enforced (see https://productcraft.co/pricing); otherwise it is the largest limit any plan includes.
+The Flags limits that apply to this workspace and how much of the counted ones it uses. `projects` is the workspace plan's project limit when the plan limit is enforced (see https://groundkit.dev/pricing); otherwise it is the largest limit any plan includes.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|

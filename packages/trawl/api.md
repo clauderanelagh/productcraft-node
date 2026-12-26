@@ -13,9 +13,9 @@ Every method of `Trawl`, grouped by resource. Types are under the `Trawl` namesp
 
 Remaining Trawl steps for this workspace, whether the balance is low, and recent ledger entries.
 
-**Deprecated:** The credit balance no longer limits anything; Trawl usage is limited by the plan's monthly agent steps (see https://productcraft.co/pricing). Kept for this major; removed from the SDK in the next one.
+**Deprecated:** The credit balance no longer limits anything; Trawl usage is limited by the plan's monthly agent steps (see https://groundkit.dev/pricing). Kept for this major; removed from the SDK in the next one.
 
-Deprecated: this credit balance no longer limits anything. Trawl usage is limited by the workspace plan's monthly agent steps (https://productcraft.co/pricing): usage and the allowance are under Workspace > Billing, and a new job answers 429 `USAGE_LIMIT_REACHED` once the allowance is used. Still served for existing callers: the old ledger balance in steps, whether it is under the old low-balance line, and the 50 most recent ledger entries, newest first.
+Deprecated: this credit balance no longer limits anything. Trawl usage is limited by the workspace plan's monthly agent steps (https://groundkit.dev/pricing): usage and the allowance are under Workspace > Billing, and a new job answers 429 `USAGE_LIMIT_REACHED` once the allowance is used. Still served for existing callers: the old ledger balance in steps, whether it is under the old low-balance line, and the 50 most recent ledger entries, newest first.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|

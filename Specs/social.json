@@ -5888,7 +5888,7 @@
                 "$ref": "#/components/schemas/SocialErrorCode"
               }
             ],
-            "description": "Stable, machine-readable error code; branch on this, not on `message`. Always present. A route-specific code when the route defines one, otherwise the generic code for the status (`NOT_FOUND`, `VALIDATION_ERROR`, `RATE_LIMITED`, ...). Open set: accept codes you do not know. Each code is documented at https://productcraft.co/docs/errors#<code>.",
+            "description": "Stable, machine-readable error code; branch on this, not on `message`. Always present. A route-specific code when the route defines one, otherwise the generic code for the status (`NOT_FOUND`, `VALIDATION_ERROR`, `RATE_LIMITED`, ...). Open set: accept codes you do not know. Each code is documented at https://groundkit.dev/docs/errors#<code>.",
             "example": "NOT_FOUND"
           },
           "details": {
@@ -9817,7 +9817,7 @@
             "type": "string"
           }
         ],
-        "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://productcraft.co/docs/errors#<code>.",
+        "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://groundkit.dev/docs/errors#<code>.",
         "x-enum-descriptions": {
           "ASSET_INVALID_CONTAINER": "Uploaded bytes are not an MP4/MOV/WebM container.",
           "ASSET_INVALID_SIZE": "Video must declare a positive integer byte_size.",
@@ -9894,7 +9894,7 @@
           "WEBHOOK_EVENT_NOT_FOUND": "No webhook event with this id in this workspace.",
           "WEBHOOK_EVENT_TYPE_UNKNOWN": "The event type is not one this product sends."
         },
-        "x-pc-error-docs": "https://productcraft.co/docs/errors#{code}",
+        "x-pc-error-docs": "https://groundkit.dev/docs/errors#{code}",
         "x-pc-error-status": {
           "ASSET_TRANSCODE_FAILED": 200,
           "IDEMPOTENCY_IN_PROGRESS": 409,
@@ -10880,7 +10880,7 @@
           },
           "url": {
             "description": "New subscriber URL.",
-            "example": "https://example.com/webhooks/productcraft",
+            "example": "https://example.com/webhooks/groundkit",
             "type": "string"
           }
         },
@@ -42414,7 +42414,7 @@
         "operationId": "CommunityController_list",
         "parameters": [
           {
-            "description": "ProductCraft workspace UUID owning the community.",
+            "description": "Groundkit workspace UUID owning the community.",
             "example": "11111111-1111-1111-1111-111111111111",
             "in": "path",
             "name": "workspace_id",
@@ -42596,7 +42596,7 @@
         "operationId": "CommunityController_create",
         "parameters": [
           {
-            "description": "ProductCraft workspace UUID owning the community.",
+            "description": "Groundkit workspace UUID owning the community.",
             "example": "11111111-1111-1111-1111-111111111111",
             "in": "path",
             "name": "workspace_id",
@@ -42820,7 +42820,7 @@
         "operationId": "CommunityController_delete",
         "parameters": [
           {
-            "description": "ProductCraft workspace UUID owning the community.",
+            "description": "Groundkit workspace UUID owning the community.",
             "example": "11111111-1111-1111-1111-111111111111",
             "in": "path",
             "name": "workspace_id",
@@ -42955,7 +42955,7 @@
         "operationId": "CommunityController_get",
         "parameters": [
           {
-            "description": "ProductCraft workspace UUID owning the community.",
+            "description": "Groundkit workspace UUID owning the community.",
             "example": "11111111-1111-1111-1111-111111111111",
             "in": "path",
             "name": "workspace_id",
@@ -43097,7 +43097,7 @@
         "operationId": "CommunityController_update",
         "parameters": [
           {
-            "description": "ProductCraft workspace UUID owning the community.",
+            "description": "Groundkit workspace UUID owning the community.",
             "example": "11111111-1111-1111-1111-111111111111",
             "in": "path",
             "name": "workspace_id",
@@ -43626,7 +43626,7 @@
         "operationId": "AnalyticsController_getCommunityAnalytics",
         "parameters": [
           {
-            "description": "ProductCraft workspace UUID.",
+            "description": "Groundkit workspace UUID.",
             "example": "11111111-1111-1111-1111-111111111111",
             "in": "path",
             "name": "workspace_id",
@@ -51093,6 +51093,10 @@
   "servers": [
     {
       "description": "Social API",
+      "url": "https://social.groundkit.dev"
+    },
+    {
+      "description": "Social API (previous domain, still served)",
       "url": "https://social.productcraft.co"
     }
   ],
@@ -51130,7 +51134,7 @@
       "name": "communities"
     },
     {
-      "description": "Integrations that connect a community to another ProductCraft product.",
+      "description": "Integrations that connect a community to another Groundkit product.",
       "name": "connections"
     },
     {

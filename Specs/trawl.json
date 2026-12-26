@@ -142,7 +142,7 @@
           },
           "url": {
             "description": "Destination URL (https required in prod).",
-            "example": "https://example.com/webhooks/productcraft",
+            "example": "https://example.com/webhooks/groundkit",
             "type": "string"
           }
         },
@@ -236,7 +236,7 @@
       },
       "CreditsLowEvent": {
         "deprecated": true,
-        "description": "Deprecated, no longer sent. It warned about the old Trawl credit balance; Trawl usage is now limited by your plan's monthly agent steps (https://productcraft.co/pricing). Existing subscriptions stay valid. Job events also carry the keys of the previous webhook body (`event`, `occurred_at`, `job`) until its sunset; read `type`, `created_at` and `data` instead.",
+        "description": "Deprecated, no longer sent. It warned about the old Trawl credit balance; Trawl usage is now limited by your plan's monthly agent steps (https://groundkit.dev/pricing). Existing subscriptions stay valid. Job events also carry the keys of the previous webhook body (`event`, `occurred_at`, `job`) until its sunset; read `type`, `created_at` and `data` instead.",
         "example": {
           "created_at": "2026-11-05T09:00:00.000Z",
           "data": {
@@ -384,7 +384,7 @@
                 "$ref": "#/components/schemas/TrawlErrorCode"
               }
             ],
-            "description": "Stable, machine-readable error code; branch on this, not on `message`. Always present. A route-specific code when the route defines one, otherwise the generic code for the status (`NOT_FOUND`, `VALIDATION_ERROR`, `RATE_LIMITED`, ...). Open set: accept codes you do not know. Each code is documented at https://productcraft.co/docs/errors#<code>.",
+            "description": "Stable, machine-readable error code; branch on this, not on `message`. Always present. A route-specific code when the route defines one, otherwise the generic code for the status (`NOT_FOUND`, `VALIDATION_ERROR`, `RATE_LIMITED`, ...). Open set: accept codes you do not know. Each code is documented at https://groundkit.dev/docs/errors#<code>.",
             "example": "NOT_FOUND"
           },
           "details": {
@@ -1029,7 +1029,7 @@
             "type": "string"
           }
         ],
-        "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://productcraft.co/docs/errors#<code>.",
+        "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://groundkit.dev/docs/errors#<code>.",
         "x-enum-descriptions": {
           "BAD_GATEWAY": "An upstream service returned an invalid response.",
           "BAD_REQUEST": "The request is malformed (not valid JSON, a bad header, an unusable parameter).",
@@ -1074,7 +1074,7 @@
           "WEBHOOK_EVENT_NOT_FOUND": "No webhook event with this id in this workspace.",
           "WEBHOOK_EVENT_TYPE_UNKNOWN": "The event type is not one this product sends."
         },
-        "x-pc-error-docs": "https://productcraft.co/docs/errors#{code}",
+        "x-pc-error-docs": "https://groundkit.dev/docs/errors#{code}",
         "x-pc-error-status": {
           "IDEMPOTENCY_IN_PROGRESS": 409,
           "IDEMPOTENCY_KEY_REUSE": 409,
@@ -1199,7 +1199,7 @@
         "properties": {
           "balance_steps": {
             "deprecated": true,
-            "description": "Deprecated: the old credit ledger balance, the same number the deprecated `GET /v1/workspaces/{workspaceId}/credits` returns. It no longer limits anything. Trawl usage is limited by the workspace plan's monthly agent steps (https://productcraft.co/pricing); read `in_window.steps_used` for usage.",
+            "description": "Deprecated: the old credit ledger balance, the same number the deprecated `GET /v1/workspaces/{workspaceId}/credits` returns. It no longer limits anything. Trawl usage is limited by the workspace plan's monthly agent steps (https://groundkit.dev/pricing); read `in_window.steps_used` for usage.",
             "example": 8650,
             "type": "number"
           },
@@ -1290,7 +1290,7 @@
           },
           "url": {
             "description": "New destination URL.",
-            "example": "https://example.com/webhooks/productcraft",
+            "example": "https://example.com/webhooks/groundkit",
             "type": "string"
           }
         },
@@ -2242,7 +2242,7 @@
   },
   "info": {
     "contact": {},
-    "description": "AI web extraction for the ProductCraft platform: submit a URL and a JSON Schema, get back structured JSON. Jobs run asynchronously; poll the job or subscribe a webhook endpoint for its result.\n\n## Rate limits\n\nEvery `/v1` route is limited per client IP to 20 requests per second and 600 per minute. Each response carries `X-RateLimit-Limit-short`, `X-RateLimit-Remaining-short`, `X-RateLimit-Reset-short` (the one-second window) and the same three with `-long` (the one-minute window). Over either limit the response is `429` with code `RATE_LIMITED` and a `Retry-After` header in seconds.",
+    "description": "AI web extraction for the Groundkit platform: submit a URL and a JSON Schema, get back structured JSON. Jobs run asynchronously; poll the job or subscribe a webhook endpoint for its result.\n\n## Rate limits\n\nEvery `/v1` route is limited per client IP to 20 requests per second and 600 per minute. Each response carries `X-RateLimit-Limit-short`, `X-RateLimit-Remaining-short`, `X-RateLimit-Reset-short` (the one-second window) and the same three with `-long` (the one-minute window). Over either limit the response is `429` with code `RATE_LIMITED` and a `Retry-After` header in seconds.",
     "title": "Trawl API",
     "version": "0.1.0"
   },
@@ -2251,7 +2251,7 @@
     "/v1/workspaces/{workspace_id}/credits": {
       "get": {
         "deprecated": true,
-        "description": "Deprecated: this credit balance no longer limits anything. Trawl usage is limited by the workspace plan's monthly agent steps (https://productcraft.co/pricing): usage and the allowance are under Workspace > Billing, and a new job answers 429 `USAGE_LIMIT_REACHED` once the allowance is used. Still served for existing callers: the old ledger balance in steps, whether it is under the old low-balance line, and the 50 most recent ledger entries, newest first.",
+        "description": "Deprecated: this credit balance no longer limits anything. Trawl usage is limited by the workspace plan's monthly agent steps (https://groundkit.dev/pricing): usage and the allowance are under Workspace > Billing, and a new job answers 429 `USAGE_LIMIT_REACHED` once the allowance is used. Still served for existing callers: the old ledger balance in steps, whether it is under the old low-balance line, and the 50 most recent ledger entries, newest first.",
         "operationId": "CreditsController_get",
         "parameters": [
           {
@@ -2377,7 +2377,7 @@
           "bind": [
             "workspace_id"
           ],
-          "deprecated": "The credit balance no longer limits anything; Trawl usage is limited by the plan's monthly agent steps (see https://productcraft.co/pricing).",
+          "deprecated": "The credit balance no longer limits anything; Trawl usage is limited by the plan's monthly agent steps (see https://groundkit.dev/pricing).",
           "method": "retrieve",
           "paginated": false,
           "resource": "credits"
@@ -6730,6 +6730,10 @@
   "servers": [
     {
       "description": "Trawl API",
+      "url": "https://api.trawl.groundkit.dev"
+    },
+    {
+      "description": "Trawl API (previous domain, still served)",
       "url": "https://api.trawl.productcraft.co"
     }
   ],
@@ -6840,7 +6844,7 @@
             "description": "Any 2xx acknowledges the event. Answer with any 2xx within 15 s to acknowledge it; anything else, or no answer, is retried after 1 min, 5 min, 30 min, 2 h, 6 h, 24 h."
           }
         },
-        "summary": "Deprecated, no longer sent. It warned about the old Trawl credit balance; Trawl usage is now limited by your plan's monthly agent steps (https://productcraft.co/pricing). Existing subscriptions stay valid.",
+        "summary": "Deprecated, no longer sent. It warned about the old Trawl credit balance; Trawl usage is now limited by your plan's monthly agent steps (https://groundkit.dev/pricing). Existing subscriptions stay valid.",
         "tags": [
           "webhooks"
         ],

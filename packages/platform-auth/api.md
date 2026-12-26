@@ -49,6 +49,99 @@ await platform.account.erase();
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#delete-v1-account)
 
+## agentAccess
+
+### `platform.agentAccess.start(params, options?)`
+
+`POST /v1/agent-access/requests` → `PlatformAuth.AgentAccessRequestStarted`
+
+Ask for a workspace API key (an agent or CLI, no credential needed).
+
+Starts an agent access request. Show the person `verification_uri_complete` (or `verification_uri` and `user_code`); they sign in, check the code and approve once. Meanwhile poll `POST /v1/agent-access/token` every `interval` seconds; the request expires after 15 minutes. Retrying this call starts a second request (the first simply expires), so it takes no `Idempotency-Key`. Rate-limited per client IP: 10 a minute and 30 an hour.
+
+- Params: `PlatformAuth.AgentAccessStartParams`
+- Public: no API key, browser-safe
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `VALIDATION_ERROR`: missing or overlong `client_name`, an unknown `preset`, or an overlong `reason`. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Too many requests from this address (`RATE_LIMITED`); see `Retry-After`. |
+| 503 | `InternalServerError` | `SERVICE_UNAVAILABLE` | The rate-limit store is unreachable, so the request is refused rather than unlimited (`SERVICE_UNAVAILABLE`). Retry shortly. |
+
+```ts
+const agentAccessRequestStarted = await platform.agentAccess.start({ client_name: "Claude Code" });
+```
+
+[HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-agent-access-requests)
+
+### `platform.agentAccess.token(params, options?)`
+
+`POST /v1/agent-access/token` → `PlatformAuth.IssuedAgentKey`
+
+Collect the API key once a person approves (poll).
+
+Poll with the `device_code` every `interval` seconds. Until someone decides, answers 400 `AUTHORIZATION_PENDING`; polling faster answers 400 `SLOW_DOWN` with a longer `details.interval` (use it from then on). After approval the first poll returns the key, exactly once; every later poll answers `EXPIRED_TOKEN`. Errors are RFC 8628 §3.5 in the standard error envelope. Rate-limited per client IP (120 a minute).
+
+- Params: `PlatformAuth.AgentAccessTokenParams`
+- Public: no API key, browser-safe
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `AUTHORIZATION_PENDING`, `SLOW_DOWN`, `ACCESS_DENIED`, `EXPIRED_TOKEN` | `AUTHORIZATION_PENDING` (keep polling), `SLOW_DOWN` (wait `details.interval` seconds between polls from now on), `ACCESS_DENIED` (a person denied it, or the approver can no longer grant it; stop), `EXPIRED_TOKEN` (expired, unknown, or the key was already collected; start a new request), or `VALIDATION_ERROR` (no `device_code`). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Too many polls from this address (`RATE_LIMITED`); see `Retry-After`. |
+
+```ts
+const issuedAgentKey = await platform.agentAccess.token({ device_code: "pcft_dac_3q2p5Jd9yQ0p6Yx1t8Hn4bGm2Kc7Lw9Zr5Fv1Sx6Te0" });
+```
+
+[HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-agent-access-token)
+
+## agentAccess.requests
+
+### `platform.agentAccess.requests.deny(userCode, options?)`
+
+`POST /v1/agent-access/requests/{user_code}/deny` → `PlatformAuth.AgentAccessDenied`
+
+Deny an agent access request.
+
+The agent's next poll answers `ACCESS_DENIED`. Recorded in the audit log of each of your workspaces. A retry of a denial answers 409 `AGENT_ACCESS_REQUEST_NOT_PENDING`, so it takes no `Idempotency-Key`.
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 401 | `AuthenticationError` | `UNAUTHORIZED`, `SESSION_REVOKED` | Missing, malformed or invalid session. Also a session that has been signed out (`SESSION_REVOKED`). |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_NOT_PERMITTED`, `MCP_NOT_PERMITTED` | Called with a workspace API key or an MCP/OAuth token (`PAK_NOT_PERMITTED`, `MCP_NOT_PERMITTED`): only a person signed in to the console decides on an agent access request. An agent can never approve its own request. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `AGENT_ACCESS_REQUEST_NOT_FOUND` | No request with this code (`AGENT_ACCESS_REQUEST_NOT_FOUND`). |
+| 409 | `ConflictError` | `CONFLICT`, `AGENT_ACCESS_REQUEST_NOT_PENDING` | Already approved or denied (`AGENT_ACCESS_REQUEST_NOT_PENDING`, `details.status`). |
+| 410 | `APIError` | `GONE`, `AGENT_ACCESS_REQUEST_EXPIRED` | The request expired before anyone decided (`AGENT_ACCESS_REQUEST_EXPIRED`). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const agentAccessDenied = await platform.agentAccess.requests.deny("WDJB-MJHT");
+```
+
+[HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-agent-access-requests-user-code-deny)
+
+### `platform.agentAccess.requests.retrieve(userCode, options?)`
+
+`GET /v1/agent-access/requests/{user_code}` → `PlatformAuth.AgentAccessRequest`
+
+Read an agent access request by its code.
+
+What the approval page shows: who says they are asking (unverified), what for, the access asked for and the narrower presets you may grant instead. Changes nothing.
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 401 | `AuthenticationError` | `UNAUTHORIZED`, `SESSION_REVOKED` | Missing, malformed or invalid session. Also a session that has been signed out (`SESSION_REVOKED`). |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_NOT_PERMITTED`, `MCP_NOT_PERMITTED` | Called with a workspace API key or an MCP/OAuth token (`PAK_NOT_PERMITTED`, `MCP_NOT_PERMITTED`): only a person signed in to the console decides on an agent access request. An agent can never approve its own request. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `AGENT_ACCESS_REQUEST_NOT_FOUND` | No request with this code (`AGENT_ACCESS_REQUEST_NOT_FOUND`). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const agentAccessRequest = await platform.agentAccess.requests.retrieve("WDJB-MJHT");
+```
+
+[HTTP reference](https://productcraft.co/docs/platform/api-reference#get-v1-agent-access-requests-user-code)
+
 ## apiKeys
 
 ### `platform.apiKeys.self(options?)`
@@ -1184,7 +1277,7 @@ const jwks = await platform.wellKnown.jwks();
 
 OAuth 2.1 authorization server metadata (RFC 8414).
 
-Discovery document for third-party clients (Claude Desktop, Cursor, the ProductCraft MCP server). PKCE with `S256` is mandatory; no other code-challenge method is advertised or accepted. `scopes_supported` lists **presets**, not scopes: authority is the policy document on the grant (`authority_model`).
+Discovery document for third-party clients (Claude Desktop, Cursor, the Groundkit MCP server). PKCE with `S256` is mandatory; no other code-challenge method is advertised or accepted. `scopes_supported` lists **presets**, not scopes: authority is the policy document on the grant (`authority_model`).
 
 - Public: no API key, browser-safe
 
@@ -1306,6 +1399,34 @@ const workspace = await platform.workspaces.update("acme", { display_name: "Acme
 
 [HTTP reference](https://productcraft.co/docs/platform/api-reference#patch-v1-workspaces-workspace-slug)
 
+## workspaces.agentAccess
+
+### `platform.workspaces.agentAccess.approve(workspaceSlug, params, options?)`
+
+`POST /v1/workspaces/{workspace_slug}/agent-access/approve` → `PlatformAuth.AgentAccessApproved`
+
+Approve an agent access request into this workspace.
+
+The agent collects a workspace API key on its next poll: an ordinary key named `Agent: <client_name>`, created by you, bound to the chosen preset. You may narrow the preset (`allowed_presets`), never widen it, and the key never holds more than you do. Agent keys never create keys, manage members, roles, policies or billing, or delete the workspace; if this workspace's copy of the preset was edited to include such actions, or to allow more than the agent asked for, the approval is refused. Agent keys always expire (default 90 days). A retry of an approval answers 409 `AGENT_ACCESS_REQUEST_NOT_PENDING`, so it takes no `Idempotency-Key`.
+
+- Params: `PlatformAuth.WorkspaceAgentAccessApproveParams`
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `AGENT_ACCESS_PRESET_NOT_ALLOWED` | `VALIDATION_ERROR` (bad `expires_in_days` or `preset`), or `AGENT_ACCESS_PRESET_NOT_ALLOWED`: the preset is wider than the agent asked for. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED`, `SESSION_REVOKED` | Missing, malformed or invalid session. Also a session that has been signed out (`SESSION_REVOKED`). |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_NOT_PERMITTED`, `MCP_NOT_PERMITTED`, `NOT_A_MEMBER`, `INSUFFICIENT_PERMISSIONS`, `STEP_UP_REQUIRED` | Called with a workspace API key or an MCP/OAuth token (`PAK_NOT_PERMITTED`, `MCP_NOT_PERMITTED`): only a person signed in to the console decides on an agent access request. An agent can never approve its own request. Also: not a member (`NOT_A_MEMBER`), no `workspace.apikey.create`, the key would hold actions you do not (`INSUFFICIENT_PERMISSIONS`), or no "Confirm it's you" in the last 10 minutes (`STEP_UP_REQUIRED`, `details.methods`). |
+| 404 | `NotFoundError` | `NOT_FOUND`, `AGENT_ACCESS_REQUEST_NOT_FOUND` | Workspace not found, or No request with this code (`AGENT_ACCESS_REQUEST_NOT_FOUND`). |
+| 409 | `ConflictError` | `CONFLICT`, `AGENT_ACCESS_REQUEST_NOT_PENDING`, `AGENT_ACCESS_PRESET_NOT_ALLOWED` | Already approved or denied (`AGENT_ACCESS_REQUEST_NOT_PENDING`, `details.status`). Or `AGENT_ACCESS_PRESET_NOT_ALLOWED`: this workspace's copy of the preset was edited to include actions agent keys never get, or more than the agent asked for (`details.reason`, `details.actions`). |
+| 410 | `APIError` | `GONE`, `AGENT_ACCESS_REQUEST_EXPIRED` | The request expired before anyone decided (`AGENT_ACCESS_REQUEST_EXPIRED`). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const agentAccessApproved = await platform.workspaces.agentAccess.approve("acme", { user_code: "WDJB-MJHT" });
+```
+
+[HTTP reference](https://productcraft.co/docs/platform/api-reference#post-v1-workspaces-workspace-slug-agent-access-approve)
+
 ## workspaces.apiKeys
 
 ### `platform.workspaces.apiKeys.create(workspaceSlug, params, options?)`
@@ -1362,7 +1483,7 @@ List the API keys in this workspace.
 
 Newest first, as the standard cursor-paginated `{data, pagination}` envelope (20 per page, at most 100). Plaintext tokens are never returned, only prefixes and metadata.
 
-**Deprecated legacy shape:** a request that sends neither `limit` nor `cursor` gets a bare JSON array of every key (capped at 1000), unless its `User-Agent` is a ProductCraft SDK (`productcraft-…`), which always gets the envelope. The array is kept only for `@productcraft/platform-auth` 0.0.x clients and is removed in the platform API's next major version; send `limit` (or use an SDK).
+**Deprecated legacy shape:** a request that sends neither `limit` nor `cursor` gets a bare JSON array of every key (capped at 1000), unless its `User-Agent` is a Groundkit SDK (`productcraft-…`), which always gets the envelope. The array is kept only for `@productcraft/platform-auth` 0.0.x clients and is removed in the platform API's next major version; send `limit` (or use an SDK).
 
 - Params: `PlatformAuth.WorkspaceApiKeyListParams`
 - Paginated: `for await` iterates every item; `await` gives one page
@@ -1651,7 +1772,7 @@ const workspaceAvatarFromUrlPreview = await platform.workspaces.avatar.previewFr
 
 Set the workspace image from a website or image address.
 
-Resolves the address exactly like `POST …/avatar/from-url/preview`, then stores the result like an upload: re-encoded to webp (at most 512 px) in ProductCraft storage, never hotlinked. The normalised address is kept as the workspace's `avatar_source_url`, so calling this again with it refreshes the image. Uploading a file or clearing the image clears it. Gated by `workspace.settings.update`.
+Resolves the address exactly like `POST …/avatar/from-url/preview`, then stores the result like an upload: re-encoded to webp (at most 512 px) in Groundkit storage, never hotlinked. The normalised address is kept as the workspace's `avatar_source_url`, so calling this again with it refreshes the image. Uploading a file or clearing the image clears it. Gated by `workspace.settings.update`.
 
 - Params: `PlatformAuth.WorkspaceAvatarSetFromUrlParams`
 - Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
@@ -2307,6 +2428,15 @@ const workspaceServiceState = await platform.workspaces.services.updateSettings(
 | `INVALID_CREDENTIALS` | The credentials were not accepted. |
 | `SESSION_REVOKED` | The session behind this token was signed out or revoked. |
 | `ACTIONS_NOT_GRANTABLE` | The policy grants actions the caller does not hold. |
+| `ACCESS_DENIED` | Agent access: a person denied the request, or the approver can no longer grant it. Stop polling. |
+| `AGENT_ACCESS_PRESET_NOT_ALLOWED` | The chosen preset is wider than the agent asked for, or the workspace's preset policy holds actions agent keys never get (`details.reason`, `details.actions`). |
+| `AGENT_ACCESS_REQUEST_EXPIRED` | The agent access request expired before anyone decided; the agent must start a new one. |
+| `AGENT_ACCESS_REQUEST_NOT_FOUND` | No agent access request with this code. |
+| `AGENT_ACCESS_REQUEST_NOT_PENDING` | The agent access request was already approved or denied (`details.status`). |
+| `AUTHORIZATION_PENDING` | Agent access: nobody has approved or denied the request yet; poll again after `interval` seconds. |
+| `EXPIRED_TOKEN` | Agent access: the request expired, is unknown, or its key was already collected. Start a new request. |
+| `INSUFFICIENT_PERMISSIONS` | You lack a permission this needs, or would grant a permission you do not hold yourself; `message` says which. |
+| `SLOW_DOWN` | Agent access: polling too fast; wait `details.interval` seconds between polls from now on. |
 | `ACCOUNT_DEACTIVATED` | Account deactivated. |
 | `ACCOUNT_SUSPENDED` | Account suspended. |
 | `ACTIVE_SUBSCRIPTION_ON_SHARED_WORKSPACE` | Deleting the account would leave a workspace other members keep with a subscription still charging you; `details.workspaces` lists them. Cancel each from Billing (it stays active until the end of the period), then delete. |

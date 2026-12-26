@@ -9,7 +9,7 @@ const mail = new Mail();
   const smtpConfigList = await mail.smtpConfig.list();
 }
 
-// smtpConfig.reset: Revert the workspace to ProductCraft Mail's own sending
+// smtpConfig.reset: Revert the workspace to Groundkit Mail's own sending
 {
   await mail.smtpConfig.reset();
 }

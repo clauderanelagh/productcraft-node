@@ -190,7 +190,7 @@ Auth stats for a workspace.
 
 Active end users over 1, 7 and 30 days, total and new end users, production app count, last end-user activity and a daily active-users series, for the workspace's **production** apps only.
 
-**Active** means the end user signed in successfully or refreshed a session. Customer backends verify access tokens locally against the JWKS, so use between two refreshes is invisible to ProductCraft; resolution is bounded by each app's access-token lifetime.
+**Active** means the end user signed in successfully or refreshed a session. Customer backends verify access tokens locally against the JWKS, so use between two refreshes is invisible to Groundkit; resolution is bounded by each app's access-token lifetime.
 
 Days are UTC. Counts only: no end-user identifiers. Cached for up to 60 seconds (`generated_at`).
 
@@ -1066,7 +1066,7 @@ const customDomain = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f"
 
 Add a custom domain (such as auth.acme.com) for this app's sign-in.
 
-Returns the two records to publish: a CNAME from the host to `edge_target`, and a TXT token at `_productcraft-auth.<host>` that proves the domain is yours. The zone and its DNS provider are detected, and the first check runs straight away, so `records[].state` and `conflicts` already say what is missing or in the way. Publish the records by hand, import `…/export`, or let `…/apply` write them with a short-lived provider token. The domain turns `active` once both records are seen. Sign-in tokens keep the canonical issuer (`https://api.auth.productcraft.co/{slug}`), so nothing changes for code that verifies them. One custom domain per app. While the feature is in early access it is switched on per workspace.
+Returns the two records to publish: a CNAME from the host to `edge_target`, and a TXT token at `_groundkit-auth.<host>` that proves the domain is yours (`_productcraft-auth.<host>` for domains added before the move to Groundkit). The zone and its DNS provider are detected, and the first check runs straight away, so `records[].state` and `conflicts` already say what is missing or in the way. Publish the records by hand, import `…/export`, or let `…/apply` write them with a short-lived provider token. The domain turns `active` once both records are seen. Sign-in tokens keep the canonical issuer (`https://api.auth.productcraft.co/{slug}`), so nothing changes for code that verifies them. One custom domain per app. While the feature is in early access it is switched on per workspace.
 
 - Params: `Auth.CustomDomainCreateParams`
 - Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
@@ -1093,7 +1093,7 @@ const customDomain = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f"
 
 Remove the custom domain.
 
-The host stops serving this app at once and its certificate is no longer renewed. Your DNS records are not touched: delete the CNAME and the `_productcraft-auth` TXT record at your DNS provider. Sign-ins on the canonical host are unaffected.
+The host stops serving this app at once and its certificate is no longer renewed. Your DNS records are not touched: delete the CNAME and the ownership TXT record (`_groundkit-auth`, or `_productcraft-auth` on older domains) at your DNS provider. Sign-ins on the canonical host are unaffected.
 
 - Credential: [`workspace_key`](#workspace_key)
 
@@ -4077,7 +4077,7 @@ Limits, all checked before the address is looked up: one email per address every
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PASSWORDLESS_DISABLED`, `BOT_PROTECTION_FAILED` | `PASSWORDLESS_DISABLED`: email sign-in is off for this app. Also: sign-in is disabled, a presented Platform API Key is invalid or lacks `auth.signup.create` on this app, `BOT_PROTECTION_FAILED`, or the app is suspended / archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` in the path matches no app (or no live rename alias for one). This is about the **app**, not the account — it is decided before any identifier, code or credential in the body is looked at, so it is never a signal about whether an account or a contact exists. |
-| 412 | `APIError` | `PRECONDITION_FAILED`, `ENVOI_NOT_ENABLED`, `ENVOI_SENDER_NOT_CONFIGURED`, `ENVOI_SENDER_NOT_READY`, `ENVOI_TEST_SENDER_MEMBERS_ONLY`, `ENVOI_TEMPLATE_NOT_CONFIGURED`, `ENVOI_APP_NOT_BOUND_TO_WORKSPACE` | The app cannot send the email: Mail notifications are off (`ENVOI_NOT_ENABLED`), no sender (`ENVOI_SENDER_NOT_CONFIGURED`), the workspace sender cannot send yet: none chosen or its domain is not verified (`ENVOI_SENDER_NOT_READY`, `details.reason`), the workspace sends from the shared ProductCraft test sender and the address is not a workspace member (`ENVOI_TEST_SENDER_MEMBERS_ONLY`), no sign-in template (`ENVOI_TEMPLATE_NOT_CONFIGURED`) or no workspace (`ENVOI_APP_NOT_BOUND_TO_WORKSPACE`). Decided before the address is looked up. |
+| 412 | `APIError` | `PRECONDITION_FAILED`, `ENVOI_NOT_ENABLED`, `ENVOI_SENDER_NOT_CONFIGURED`, `ENVOI_SENDER_NOT_READY`, `ENVOI_TEST_SENDER_MEMBERS_ONLY`, `ENVOI_TEMPLATE_NOT_CONFIGURED`, `ENVOI_APP_NOT_BOUND_TO_WORKSPACE` | The app cannot send the email: Mail notifications are off (`ENVOI_NOT_ENABLED`), no sender (`ENVOI_SENDER_NOT_CONFIGURED`), the workspace sender cannot send yet: none chosen or its domain is not verified (`ENVOI_SENDER_NOT_READY`, `details.reason`), the workspace sends from the shared Groundkit test sender and the address is not a workspace member (`ENVOI_TEST_SENDER_MEMBERS_ONLY`), no sign-in template (`ENVOI_TEMPLATE_NOT_CONFIGURED`) or no workspace (`ENVOI_APP_NOT_BOUND_TO_WORKSPACE`). Decided before the address is looked up. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | The request body was sent as `application/x-www-form-urlencoded` (`UNSUPPORTED_MEDIA_TYPE`). This API is JSON-only: a form body is a CORS-simple request that skips preflight, so accepting one would widen the CSRF surface. Send `application/json`. Rejected in `main.ts` before routing, on every non-GET request. |
 | 429 | `RateLimitError` | `RATE_LIMITED`, `PASSWORDLESS_RATE_LIMITED` | `PASSWORDLESS_RATE_LIMITED`: one of the per-address, per-IP or per-app send limits above. Also: Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `BOT_PROTECTION_UNAVAILABLE`, `ENVOI_NOT_WIRED` | `BOT_PROTECTION_UNAVAILABLE`, or Mail is not reachable from this deployment (`ENVOI_NOT_WIRED`). |
@@ -6139,7 +6139,7 @@ An access token from this app's client-credentials grant (`POST /{app_slug}/v1/o
 
 ### `workspace_key`
 
-A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_KEY`) or a signed-in ProductCraft platform session token. Its workspace policy decides what it may do.
+A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_KEY`) or a signed-in Groundkit platform session token. Its workspace policy decides what it may do.
 
 ## Error codes
 
@@ -6219,7 +6219,7 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `ENVOI_NOT_WIRED` | Mail client not wired in this deployment. |
 | `ENVOI_SENDER_NOT_CONFIGURED` | No sender address is set for this notification. |
 | `ENVOI_SENDER_NOT_READY` | The workspace default sender cannot send yet (none chosen, or its domain is not verified). |
-| `ENVOI_TEST_SENDER_MEMBERS_ONLY` | The workspace sends from the shared ProductCraft test sender (no verified domain yet), which only emails members of the workspace; this address is not one. |
+| `ENVOI_TEST_SENDER_MEMBERS_ONLY` | The workspace sends from the shared Groundkit test sender (no verified domain yet), which only emails members of the workspace; this address is not one. |
 | `ENVOI_TEMPLATE_NOT_CONFIGURED` | No Mail template is set for this notification. |
 | `FEATURE_NOT_ENABLED` | Custom domains are not available for this workspace yet. |
 | `HOSTNAME_RESERVED` | That host name is reserved and cannot be used. |
@@ -6254,7 +6254,7 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `SIGN_IN_TEST_INVALID` | This sign-in test link is unknown, already used or expired. Start a new test from the console. |
 | `SLUG_TAKEN` | The clone needs a slug of its own. |
 | `SLUG_UUID_SHAPED` | A slug cannot look like a UUID. |
-| `STEP_UP_REQUIRED` | A person's ProductCraft session must confirm it is them (a fresh two-step check or password, `POST /v1/auth/step-up` on the Platform API) before a bulk change, import or export of end users; `details.methods` lists how. Workspace API keys, MCP connections and OAuth tokens are never asked. |
+| `STEP_UP_REQUIRED` | A person's Groundkit session must confirm it is them (a fresh two-step check or password, `POST /v1/auth/step-up` on the Platform API) before a bulk change, import or export of end users; `details.methods` lists how. Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | `TENANT_API_KEYS_APP_PROXY_ONLY` | Tenant API keys for this app are managed through the app, not directly. |
 | `TENANT_API_KEYS_FORBIDDEN` | Your tenant role cannot manage API keys. |
 | `TENANT_API_KEYS_NOT_ENABLED` | Tenant API keys are not enabled for this app. |

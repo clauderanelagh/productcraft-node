@@ -60,6 +60,44 @@ export type components = {
             can_delete: boolean;
             message: string | null;
         };
+        AgentAccessApprovedDto: {
+            expires_at: string;
+            key_expires_in_days: components["schemas"]["ApiKeyExpiryDays"];
+            preset: components["schemas"]["ApiKeyPresetKey"];
+            status: components["schemas"]["AgentAccessApprovedStatus"];
+            workspace_id: string;
+        };
+        AgentAccessApprovedStatus: "approved";
+        AgentAccessDeniedDto: {
+            status: components["schemas"]["AgentAccessDeniedStatus"];
+        };
+        AgentAccessDeniedStatus: "denied";
+        AgentAccessRequestDto: {
+            allowed_presets: components["schemas"]["AgentPresetDto"][];
+            client_name: string;
+            client_name_verified: boolean;
+            created_at: string;
+            expires_at: string;
+            reason: string | null;
+            requested_preset: components["schemas"]["RequestedAgentPresetDto"];
+            status: components["schemas"]["AgentAccessRequestStatus"];
+            user_code: string;
+        };
+        AgentAccessRequestStartedDto: {
+            device_code: string;
+            expires_in: number;
+            interval: number;
+            user_code: string;
+            verification_uri: string;
+            verification_uri_complete: string;
+        };
+        AgentAccessRequestStatus: "pending" | "approved" | "denied" | "issued" | "failed" | "expired";
+        AgentPresetDto: {
+            description: string;
+            key: components["schemas"]["ApiKeyPresetKey"];
+            label: string;
+        };
+        ApiKeyExpiryDays: 30 | 90 | 365;
         ApiKeyPresetKey: "mail-send" | "waitlist-write" | "trawl-jobs" | "flags" | "flags-dev" | "notify-send" | "notify-readonly" | "mail-inbox" | "mail-full" | "waitlist-full" | "social-full" | "notify-full" | "auth-readonly" | "auth-full" | "readonly" | "full";
         ApiKeyProduct: "auth" | "mail" | "waitlist" | "social" | "trawl" | "flags" | "notify";
         ApiKeySelfResponseDto: {
@@ -77,6 +115,11 @@ export type components = {
             slug: string;
         };
         ApiKeyStatus: "active" | "expired" | "revoked";
+        ApproveAgentAccessDto: {
+            expires_in_days?: components["schemas"]["ApiKeyExpiryDays"];
+            preset?: components["schemas"]["ApiKeyPresetKey"];
+            user_code: string;
+        };
         AssertionAuthorizationRequestDto: {
             action: string;
             resource?: string;
@@ -393,6 +436,7 @@ export type components = {
             api_key_id: string;
             created_by: string | null;
             is_valid: boolean;
+            name: string;
             policy: components["schemas"]["PolicyStatementDto"][];
             workspace_id: string;
             workspace_slug: string | null;
@@ -452,6 +496,17 @@ export type components = {
             workspace_id?: string;
         };
         InviteStatus: "pending" | "expired" | "revoked" | "used_up" | "role_deleted";
+        IssuedAgentKeyDto: {
+            actions: string[];
+            allowed: string[];
+            api_key: string;
+            expires_at: string | null;
+            key_id: string;
+            name: string;
+            preset: components["schemas"]["ApiKeyPresetKey"];
+            workspace_id: string;
+            workspace_slug: string | null;
+        };
         JwkDto: {
             alg: string;
             kid: string;
@@ -648,7 +703,7 @@ export type components = {
             policy_id: string | null;
             product: components["schemas"]["ApiKeyProduct"] | null;
         };
-        PlatformErrorCode: ("BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "ACTIONS_NOT_GRANTABLE" | "ACCOUNT_DEACTIVATED" | "ACCOUNT_SUSPENDED" | "ACTIVE_SUBSCRIPTION_ON_SHARED_WORKSPACE" | "ALREADY_A_MEMBER" | "AVATAR_URL_UNUSABLE" | "BILLING_UNAVAILABLE" | "CROSS_ORIGIN_REJECTED" | "EMAIL_NOT_VERIFIED" | "HUMAN_SESSION_REQUIRED" | "INVITE_EMAIL_MISMATCH" | "INVITE_EXHAUSTED" | "INVITE_EXPIRED" | "INVITE_INVALID" | "INVITE_NOT_FOUND" | "INVITE_REVOKED" | "INVITE_ROLE_DELETED" | "LIMIT_EXCEEDED" | "LAST_MEMBER" | "MEMBER_RANK_EXCEEDED" | "MFA_CHALLENGE_INVALID" | "MFA_CODE_INVALID" | "MFA_ENROLLMENT_REQUIRED" | "MFA_FACTOR_EXISTS" | "MFA_FACTOR_NOT_FOUND" | "MFA_REQUIRED_BY_WORKSPACE" | "NOT_A_MEMBER" | "OAUTH_GRANT_ADMIN_REVOKED" | "OWNER_ROLE_REQUIRED" | "PAK_ALREADY_MINTED" | "PAK_EXPIRED" | "PAK_NAME_REQUIRED" | "PAK_NAME_TOO_LONG" | "PAK_NOT_FOUND" | "PAK_REVOKED" | "PASSWORD_NOT_SET" | "PASSWORD_RESET_INVALID" | "PASSWORD_REUSED" | "POLICY_INVALID" | "POLICY_NAME_TAKEN" | "POLICY_NOT_FOUND" | "ROLE_HAS_MEMBERS" | "ROLE_NAME_TAKEN" | "ROLE_NOT_FOUND" | "ROLE_SYSTEM_IMMUTABLE" | "SERVICE_NOT_ACTIVATED" | "SERVICE_UNKNOWN" | "SIGNUP_NOT_ALLOWED" | "SOLE_OWNER" | "STEP_UP_REQUIRED" | "TOO_MANY_ATTEMPTS" | "UNSUBSCRIBE_TOKEN_INVALID" | "WEAK_PASSWORD" | "WORKSPACE_NOT_FOUND" | "WORKSPACE_KEY_REQUIRED") | string;
+        PlatformErrorCode: ("BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "ACTIONS_NOT_GRANTABLE" | "ACCESS_DENIED" | "AGENT_ACCESS_PRESET_NOT_ALLOWED" | "AGENT_ACCESS_REQUEST_EXPIRED" | "AGENT_ACCESS_REQUEST_NOT_FOUND" | "AGENT_ACCESS_REQUEST_NOT_PENDING" | "AUTHORIZATION_PENDING" | "EXPIRED_TOKEN" | "INSUFFICIENT_PERMISSIONS" | "SLOW_DOWN" | "ACCOUNT_DEACTIVATED" | "ACCOUNT_SUSPENDED" | "ACTIVE_SUBSCRIPTION_ON_SHARED_WORKSPACE" | "ALREADY_A_MEMBER" | "AVATAR_URL_UNUSABLE" | "BILLING_UNAVAILABLE" | "CROSS_ORIGIN_REJECTED" | "EMAIL_NOT_VERIFIED" | "HUMAN_SESSION_REQUIRED" | "INVITE_EMAIL_MISMATCH" | "INVITE_EXHAUSTED" | "INVITE_EXPIRED" | "INVITE_INVALID" | "INVITE_NOT_FOUND" | "INVITE_REVOKED" | "INVITE_ROLE_DELETED" | "LIMIT_EXCEEDED" | "LAST_MEMBER" | "MEMBER_RANK_EXCEEDED" | "MFA_CHALLENGE_INVALID" | "MFA_CODE_INVALID" | "MFA_ENROLLMENT_REQUIRED" | "MFA_FACTOR_EXISTS" | "MFA_FACTOR_NOT_FOUND" | "MFA_REQUIRED_BY_WORKSPACE" | "NOT_A_MEMBER" | "OAUTH_GRANT_ADMIN_REVOKED" | "OWNER_ROLE_REQUIRED" | "PAK_ALREADY_MINTED" | "PAK_EXPIRED" | "PAK_NAME_REQUIRED" | "PAK_NAME_TOO_LONG" | "PAK_NOT_FOUND" | "PAK_REVOKED" | "PASSWORD_NOT_SET" | "PASSWORD_RESET_INVALID" | "PASSWORD_REUSED" | "POLICY_INVALID" | "POLICY_NAME_TAKEN" | "POLICY_NOT_FOUND" | "ROLE_HAS_MEMBERS" | "ROLE_NAME_TAKEN" | "ROLE_NOT_FOUND" | "ROLE_SYSTEM_IMMUTABLE" | "SERVICE_NOT_ACTIVATED" | "SERVICE_UNKNOWN" | "SIGNUP_NOT_ALLOWED" | "SOLE_OWNER" | "STEP_UP_REQUIRED" | "TOO_MANY_ATTEMPTS" | "UNSUBSCRIBE_TOKEN_INVALID" | "WEAK_PASSWORD" | "WORKSPACE_NOT_FOUND" | "WORKSPACE_KEY_REQUIRED") | string;
         PolicyActionAccess: "read" | "write" | "manage";
         PolicyBindingCountDto: {
             pak: number;
@@ -672,6 +727,9 @@ export type components = {
             id: string;
             is_system: boolean;
             name: string;
+        };
+        PollAgentAccessDto: {
+            device_code: string;
         };
         PreviewPakDto: {
             policy_ids?: string[];
@@ -712,6 +770,12 @@ export type components = {
         };
         RequestPasswordResetDto: {
             email: string;
+        };
+        RequestedAgentPresetDto: {
+            allowed: string[];
+            description: string;
+            key: components["schemas"]["ApiKeyPresetKey"];
+            label: string;
         };
         ResetPasswordDto: {
             new_password: string;
@@ -769,8 +833,12 @@ export type components = {
             email: string;
             invite_code?: string;
             password: string;
+            referrer_host?: string;
             session_duration?: ("short" | "long") | number;
             username: string;
+            utm_campaign?: string;
+            utm_medium?: string;
+            utm_source?: string;
         };
         SignupMode: "open" | "invite_only";
         SignupPolicyDto: {
@@ -783,6 +851,11 @@ export type components = {
             error?: string;
             included: boolean;
             source: components["schemas"]["AuditFeedSource"];
+        };
+        StartAgentAccessRequestDto: {
+            client_name: string;
+            preset?: components["schemas"]["ApiKeyPresetKey"];
+            reason?: string;
         };
         StartFactorDto: {
             label?: string;
@@ -1185,6 +1258,70 @@ export type paths = {
         get: operations["AccountController_deletionCheck"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agent-access/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AgentAccessPublicController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agent-access/requests/{user_code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AgentAccessController_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agent-access/requests/{user_code}/deny": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AgentAccessController_deny"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agent-access/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AgentAccessPublicController_poll"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2263,6 +2400,22 @@ export type paths = {
         patch: operations["WorkspaceController_updateWorkspace"];
         trace?: never;
     };
+    "/v1/workspaces/{workspace_slug}/agent-access/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WorkspaceAgentAccessController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workspaces/{workspace_slug}/api-keys": {
         parameters: {
             query?: never;
@@ -2696,135 +2849,167 @@ namespace PlatformAuth {
     // (undocumented)
     type AccountDeletionCheck = __AccountDeletionCheck;
     // (undocumented)
+    type AgentAccessApproved = __AgentAccessApproved;
+    // (undocumented)
+    type AgentAccessApprovedStatus = __AgentAccessApprovedStatus;
+    // (undocumented)
+    type AgentAccessDenied = __AgentAccessDenied;
+    // (undocumented)
+    type AgentAccessDeniedStatus = __AgentAccessDeniedStatus;
+    // (undocumented)
+    type AgentAccessRequest = __AgentAccessRequest;
+    // (undocumented)
+    type AgentAccessRequestStarted = __AgentAccessRequestStarted;
+    // (undocumented)
+    type AgentAccessRequestStatus = __AgentAccessRequestStatus;
+    // (undocumented)
+    type AgentAccessStartParams = __AgentAccessStartParams;
+    // (undocumented)
+    type AgentAccessTokenParams = __AgentAccessTokenParams;
+    const // (undocumented)
+    AgentAccessApprovedStatus: {
+        values: readonly ["approved"];
+    };
+    // (undocumented)
+    type AgentPreset = __AgentPreset;
+    const // (undocumented)
+    AgentAccessDeniedStatus: {
+        values: readonly ["denied"];
+    };
+    // (undocumented)
     type ApiKeyPresetKey = __ApiKeyPresetKey;
+    const // (undocumented)
+    AgentAccessRequestStatus: {
+        values: readonly ["pending", "approved", "denied", "issued", "failed", "expired"];
+    };
     // (undocumented)
     type ApiKeyProduct = __ApiKeyProduct;
-    // (undocumented)
-    type ApiKeySelf = __ApiKeySelf;
-    // (undocumented)
-    type ApiKeySelfWorkspace = __ApiKeySelfWorkspace;
-    // (undocumented)
-    type ApiKeyStatus = __ApiKeyStatus;
-    // (undocumented)
-    type APIPromise<T> = __APIPromise<T>;
-    // (undocumented)
-    type AuditActorType = __AuditActorType;
-    // (undocumented)
-    type AuditFeed = __AuditFeed;
-    // (undocumented)
-    type AuditFeedSource = __AuditFeedSource;
     const // (undocumented)
     ApiKeyPresetKey: {
         values: readonly ["mail-send", "waitlist-write", "trawl-jobs", "flags", "flags-dev", "notify-send", "notify-readonly", "mail-inbox", "mail-full", "waitlist-full", "social-full", "notify-full", "auth-readonly", "auth-full", "readonly", "full"];
     };
     // (undocumented)
-    type AuthLogoutParams = __AuthLogoutParams;
+    type ApiKeySelf = __ApiKeySelf;
     const // (undocumented)
     ApiKeyProduct: {
         values: readonly ["auth", "mail", "waitlist", "social", "trawl", "flags", "notify"];
     };
     // (undocumented)
-    type AuthMfaSendCodeParams = __AuthMfaSendCodeParams;
+    type ApiKeySelfWorkspace = __ApiKeySelfWorkspace;
     const // (undocumented)
     ApiKeyStatus: {
         values: readonly ["active", "expired", "revoked"];
     };
     // (undocumented)
-    type AuthMfaVerifyParams = __AuthMfaVerifyParams;
+    type ApiKeyStatus = __ApiKeyStatus;
     const // (undocumented)
     AuditActorType: {
         values: readonly ["platform_user", "system", "pat"];
     };
     // (undocumented)
-    type AuthorizationServerMetadata = __AuthorizationServerMetadata;
+    type APIPromise<T> = __APIPromise<T>;
     const // (undocumented)
     AuditFeedSource: {
         values: readonly ["workspace_audit", "heimdall_audit", "agora_moderation"];
     };
     // (undocumented)
-    type AuthPasswordRequestResetParams = __AuthPasswordRequestResetParams;
+    type AuditActorType = __AuditActorType;
     const // (undocumented)
     EmailNotificationCategory: {
         values: readonly ["mail_domain_alerts", "usage_alerts", "flags_change_requests", "flags_stale_digest"];
     };
     // (undocumented)
-    type AuthPasswordResetParams = __AuthPasswordResetParams;
+    type AuditFeed = __AuditFeed;
     const // (undocumented)
     EmailNotificationSettingSource: {
         values: readonly ["console", "unsubscribe", "operator"];
     };
     // (undocumented)
-    type AuthRefreshParams = __AuthRefreshParams;
+    type AuditFeedSource = __AuditFeedSource;
     const // (undocumented)
     InviteStatus: {
         values: readonly ["pending", "expired", "revoked", "used_up", "role_deleted"];
     };
     // (undocumented)
-    type AuthSigninParams = __AuthSigninParams;
+    type AuthLogoutParams = __AuthLogoutParams;
     const // (undocumented)
     McpProduct: {
         values: readonly ["auth", "mail", "waitlist", "social", "trawl", "flags", "notify"];
     };
     // (undocumented)
-    type AuthSigninResponse = __AuthSigninResponse;
+    type AuthMfaSendCodeParams = __AuthMfaSendCodeParams;
     const // (undocumented)
     MfaFactorStatus: {
         values: readonly ["active"];
     };
     // (undocumented)
-    type AuthSignupParams = __AuthSignupParams;
+    type AuthMfaVerifyParams = __AuthMfaVerifyParams;
     const // (undocumented)
     MfaFactorType: {
         values: readonly ["totp", "email", "webauthn"];
     };
     // (undocumented)
-    type AuthStepUpSendCodeParams = __AuthStepUpSendCodeParams;
+    type AuthorizationServerMetadata = __AuthorizationServerMetadata;
     const // (undocumented)
     PolicyActionAccess: {
         values: readonly ["read", "write", "manage"];
     };
     // (undocumented)
-    type AuthStepUpVerifyParams = __AuthStepUpVerifyParams;
+    type AuthPasswordRequestResetParams = __AuthPasswordRequestResetParams;
     const // (undocumented)
     PolicyEffect: {
         values: readonly ["allow", "deny"];
     };
     // (undocumented)
-    type AvatarUrl = __AvatarUrl;
+    type AuthPasswordResetParams = __AuthPasswordResetParams;
     const // (undocumented)
     SignupMode: {
         values: readonly ["open", "invite_only"];
     };
     // (undocumented)
-    type BoundPolicySummary = __BoundPolicySummary;
+    type AuthRefreshParams = __AuthRefreshParams;
     const // (undocumented)
     StatsGranularity: {
         values: readonly ["day"];
     };
     // (undocumented)
-    type ClientOptions = __ClientOptions;
+    type AuthSigninParams = __AuthSigninParams;
     const // (undocumented)
     StatsMetric: {
         values: readonly ["audit_events"];
     };
     // (undocumented)
-    type CodeSent = __CodeSent;
+    type AuthSigninResponse = __AuthSigninResponse;
     const // (undocumented)
     StatsWindow: {
         values: readonly ["1d", "7d", "30d"];
     };
     // (undocumented)
-    type ConnectedClient = __ConnectedClient;
+    type AuthSignupParams = __AuthSignupParams;
     const // (undocumented)
     StepUpMethod: {
         values: readonly ["totp", "email", "webauthn", "recovery_code", "password", "reauthenticate"];
     };
     // (undocumented)
-    type ConnectedClientList = __ConnectedClientList;
+    type AuthStepUpSendCodeParams = __AuthStepUpSendCodeParams;
     const // (undocumented)
     WorkspaceImageSourceKind: {
         values: readonly ["image", "apple_touch_icon", "icon", "manifest_icon", "favicon"];
     };
+    // (undocumented)
+    type AuthStepUpVerifyParams = __AuthStepUpVerifyParams;
+    // (undocumented)
+    type AvatarUrl = __AvatarUrl;
+    // (undocumented)
+    type BoundPolicySummary = __BoundPolicySummary;
+    // (undocumented)
+    type ClientOptions = __ClientOptions;
+    // (undocumented)
+    type CodeSent = __CodeSent;
+    // (undocumented)
+    type ConnectedClient = __ConnectedClient;
+    // (undocumented)
+    type ConnectedClientList = __ConnectedClientList;
     // (undocumented)
     type DeletionBlocker = __DeletionBlocker;
     // (undocumented)
@@ -2869,6 +3054,8 @@ namespace PlatformAuth {
     type IntrospectWorkspaceMfa = __IntrospectWorkspaceMfa;
     // (undocumented)
     type InviteStatus = __InviteStatus;
+    // (undocumented)
+    type IssuedAgentKey = __IssuedAgentKey;
     // (undocumented)
     type Jwk = __Jwk;
     // (undocumented)
@@ -2978,6 +3165,8 @@ namespace PlatformAuth {
     // (undocumented)
     type RecoveryCodes = __RecoveryCodes;
     // (undocumented)
+    type RequestedAgentPreset = __RequestedAgentPreset;
+    // (undocumented)
     type RequestOptions = __RequestOptions;
     // (undocumented)
     type RevokeOtherSessions = __RevokeOtherSessions;
@@ -3031,6 +3220,8 @@ namespace PlatformAuth {
     type WorkspaceActionCatalog = __WorkspaceActionCatalog;
     // (undocumented)
     type WorkspaceActionCatalogEntry = __WorkspaceActionCatalogEntry;
+    // (undocumented)
+    type WorkspaceAgentAccessApproveParams = __WorkspaceAgentAccessApproveParams;
     // (undocumented)
     type WorkspaceApiKeyCreateParams = __WorkspaceApiKeyCreateParams;
     // (undocumented)
@@ -3138,11 +3329,11 @@ export { PlatformAuth }
 export default PlatformAuth;
 
 // @public
-export type PlatformAuthErrorCode = "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "ACTIONS_NOT_GRANTABLE" | "ACCOUNT_DEACTIVATED" | "ACCOUNT_SUSPENDED" | "ACTIVE_SUBSCRIPTION_ON_SHARED_WORKSPACE" | "ALREADY_A_MEMBER" | "AVATAR_URL_UNUSABLE" | "BILLING_UNAVAILABLE" | "CROSS_ORIGIN_REJECTED" | "EMAIL_NOT_VERIFIED" | "HUMAN_SESSION_REQUIRED" | "INVITE_EMAIL_MISMATCH" | "INVITE_EXHAUSTED" | "INVITE_EXPIRED" | "INVITE_INVALID" | "INVITE_NOT_FOUND" | "INVITE_REVOKED" | "INVITE_ROLE_DELETED" | "LIMIT_EXCEEDED" | "LAST_MEMBER" | "MEMBER_RANK_EXCEEDED" | "MFA_CHALLENGE_INVALID" | "MFA_CODE_INVALID" | "MFA_ENROLLMENT_REQUIRED" | "MFA_FACTOR_EXISTS" | "MFA_FACTOR_NOT_FOUND" | "MFA_REQUIRED_BY_WORKSPACE" | "NOT_A_MEMBER" | "OAUTH_GRANT_ADMIN_REVOKED" | "OWNER_ROLE_REQUIRED" | "PAK_ALREADY_MINTED" | "PAK_EXPIRED" | "PAK_NAME_REQUIRED" | "PAK_NAME_TOO_LONG" | "PAK_NOT_FOUND" | "PAK_REVOKED" | "PASSWORD_NOT_SET" | "PASSWORD_RESET_INVALID" | "PASSWORD_REUSED" | "POLICY_INVALID" | "POLICY_NAME_TAKEN" | "POLICY_NOT_FOUND" | "ROLE_HAS_MEMBERS" | "ROLE_NAME_TAKEN" | "ROLE_NOT_FOUND" | "ROLE_SYSTEM_IMMUTABLE" | "SERVICE_NOT_ACTIVATED" | "SERVICE_UNKNOWN" | "SIGNUP_NOT_ALLOWED" | "SOLE_OWNER" | "STEP_UP_REQUIRED" | "TOO_MANY_ATTEMPTS" | "UNSUBSCRIBE_TOKEN_INVALID" | "WEAK_PASSWORD" | "WORKSPACE_NOT_FOUND" | "WORKSPACE_KEY_REQUIRED" | (string & {});
+export type PlatformAuthErrorCode = "BAD_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "PAYMENT_REQUIRED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "NOT_ACCEPTABLE" | "REQUEST_TIMEOUT" | "CONFLICT" | "GONE" | "PRECONDITION_FAILED" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "UNPROCESSABLE_ENTITY" | "PRECONDITION_REQUIRED" | "RATE_LIMITED" | "INTERNAL_SERVER_ERROR" | "NOT_IMPLEMENTED" | "BAD_GATEWAY" | "SERVICE_UNAVAILABLE" | "GATEWAY_TIMEOUT" | "SERVICE_NOT_ENABLED" | "MCP_NOT_PERMITTED" | "MCP_WORKSPACE_MISMATCH" | "PAK_NOT_PERMITTED" | "IDEMPOTENCY_KEY_REUSE" | "IDEMPOTENCY_IN_PROGRESS" | "INVALID_CURSOR" | "INVALID_FORMAT" | "INVALID_IDENTIFIER" | "REFERENCE_NOT_FOUND" | "RESOURCE_IN_USE" | "INVALID_CREDENTIALS" | "SESSION_REVOKED" | "ACTIONS_NOT_GRANTABLE" | "ACCESS_DENIED" | "AGENT_ACCESS_PRESET_NOT_ALLOWED" | "AGENT_ACCESS_REQUEST_EXPIRED" | "AGENT_ACCESS_REQUEST_NOT_FOUND" | "AGENT_ACCESS_REQUEST_NOT_PENDING" | "AUTHORIZATION_PENDING" | "EXPIRED_TOKEN" | "INSUFFICIENT_PERMISSIONS" | "SLOW_DOWN" | "ACCOUNT_DEACTIVATED" | "ACCOUNT_SUSPENDED" | "ACTIVE_SUBSCRIPTION_ON_SHARED_WORKSPACE" | "ALREADY_A_MEMBER" | "AVATAR_URL_UNUSABLE" | "BILLING_UNAVAILABLE" | "CROSS_ORIGIN_REJECTED" | "EMAIL_NOT_VERIFIED" | "HUMAN_SESSION_REQUIRED" | "INVITE_EMAIL_MISMATCH" | "INVITE_EXHAUSTED" | "INVITE_EXPIRED" | "INVITE_INVALID" | "INVITE_NOT_FOUND" | "INVITE_REVOKED" | "INVITE_ROLE_DELETED" | "LIMIT_EXCEEDED" | "LAST_MEMBER" | "MEMBER_RANK_EXCEEDED" | "MFA_CHALLENGE_INVALID" | "MFA_CODE_INVALID" | "MFA_ENROLLMENT_REQUIRED" | "MFA_FACTOR_EXISTS" | "MFA_FACTOR_NOT_FOUND" | "MFA_REQUIRED_BY_WORKSPACE" | "NOT_A_MEMBER" | "OAUTH_GRANT_ADMIN_REVOKED" | "OWNER_ROLE_REQUIRED" | "PAK_ALREADY_MINTED" | "PAK_EXPIRED" | "PAK_NAME_REQUIRED" | "PAK_NAME_TOO_LONG" | "PAK_NOT_FOUND" | "PAK_REVOKED" | "PASSWORD_NOT_SET" | "PASSWORD_RESET_INVALID" | "PASSWORD_REUSED" | "POLICY_INVALID" | "POLICY_NAME_TAKEN" | "POLICY_NOT_FOUND" | "ROLE_HAS_MEMBERS" | "ROLE_NAME_TAKEN" | "ROLE_NOT_FOUND" | "ROLE_SYSTEM_IMMUTABLE" | "SERVICE_NOT_ACTIVATED" | "SERVICE_UNKNOWN" | "SIGNUP_NOT_ALLOWED" | "SOLE_OWNER" | "STEP_UP_REQUIRED" | "TOO_MANY_ATTEMPTS" | "UNSUBSCRIBE_TOKEN_INVALID" | "WEAK_PASSWORD" | "WORKSPACE_NOT_FOUND" | "WORKSPACE_KEY_REQUIRED" | (string & {});
 
 // @public (undocumented)
 export const PlatformAuthErrorCode: {
-    values: readonly ["BAD_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "PAYMENT_REQUIRED", "FORBIDDEN", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "REQUEST_TIMEOUT", "CONFLICT", "GONE", "PRECONDITION_FAILED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "UNPROCESSABLE_ENTITY", "PRECONDITION_REQUIRED", "RATE_LIMITED", "INTERNAL_SERVER_ERROR", "NOT_IMPLEMENTED", "BAD_GATEWAY", "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT", "SERVICE_NOT_ENABLED", "MCP_NOT_PERMITTED", "MCP_WORKSPACE_MISMATCH", "PAK_NOT_PERMITTED", "IDEMPOTENCY_KEY_REUSE", "IDEMPOTENCY_IN_PROGRESS", "INVALID_CURSOR", "INVALID_FORMAT", "INVALID_IDENTIFIER", "REFERENCE_NOT_FOUND", "RESOURCE_IN_USE", "INVALID_CREDENTIALS", "SESSION_REVOKED", "ACTIONS_NOT_GRANTABLE", "ACCOUNT_DEACTIVATED", "ACCOUNT_SUSPENDED", "ACTIVE_SUBSCRIPTION_ON_SHARED_WORKSPACE", "ALREADY_A_MEMBER", "AVATAR_URL_UNUSABLE", "BILLING_UNAVAILABLE", "CROSS_ORIGIN_REJECTED", "EMAIL_NOT_VERIFIED", "HUMAN_SESSION_REQUIRED", "INVITE_EMAIL_MISMATCH", "INVITE_EXHAUSTED", "INVITE_EXPIRED", "INVITE_INVALID", "INVITE_NOT_FOUND", "INVITE_REVOKED", "INVITE_ROLE_DELETED", "LIMIT_EXCEEDED", "LAST_MEMBER", "MEMBER_RANK_EXCEEDED", "MFA_CHALLENGE_INVALID", "MFA_CODE_INVALID", "MFA_ENROLLMENT_REQUIRED", "MFA_FACTOR_EXISTS", "MFA_FACTOR_NOT_FOUND", "MFA_REQUIRED_BY_WORKSPACE", "NOT_A_MEMBER", "OAUTH_GRANT_ADMIN_REVOKED", "OWNER_ROLE_REQUIRED", "PAK_ALREADY_MINTED", "PAK_EXPIRED", "PAK_NAME_REQUIRED", "PAK_NAME_TOO_LONG", "PAK_NOT_FOUND", "PAK_REVOKED", "PASSWORD_NOT_SET", "PASSWORD_RESET_INVALID", "PASSWORD_REUSED", "POLICY_INVALID", "POLICY_NAME_TAKEN", "POLICY_NOT_FOUND", "ROLE_HAS_MEMBERS", "ROLE_NAME_TAKEN", "ROLE_NOT_FOUND", "ROLE_SYSTEM_IMMUTABLE", "SERVICE_NOT_ACTIVATED", "SERVICE_UNKNOWN", "SIGNUP_NOT_ALLOWED", "SOLE_OWNER", "STEP_UP_REQUIRED", "TOO_MANY_ATTEMPTS", "UNSUBSCRIBE_TOKEN_INVALID", "WEAK_PASSWORD", "WORKSPACE_NOT_FOUND", "WORKSPACE_KEY_REQUIRED"];
+    values: readonly ["BAD_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "PAYMENT_REQUIRED", "FORBIDDEN", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "REQUEST_TIMEOUT", "CONFLICT", "GONE", "PRECONDITION_FAILED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "UNPROCESSABLE_ENTITY", "PRECONDITION_REQUIRED", "RATE_LIMITED", "INTERNAL_SERVER_ERROR", "NOT_IMPLEMENTED", "BAD_GATEWAY", "SERVICE_UNAVAILABLE", "GATEWAY_TIMEOUT", "SERVICE_NOT_ENABLED", "MCP_NOT_PERMITTED", "MCP_WORKSPACE_MISMATCH", "PAK_NOT_PERMITTED", "IDEMPOTENCY_KEY_REUSE", "IDEMPOTENCY_IN_PROGRESS", "INVALID_CURSOR", "INVALID_FORMAT", "INVALID_IDENTIFIER", "REFERENCE_NOT_FOUND", "RESOURCE_IN_USE", "INVALID_CREDENTIALS", "SESSION_REVOKED", "ACTIONS_NOT_GRANTABLE", "ACCESS_DENIED", "AGENT_ACCESS_PRESET_NOT_ALLOWED", "AGENT_ACCESS_REQUEST_EXPIRED", "AGENT_ACCESS_REQUEST_NOT_FOUND", "AGENT_ACCESS_REQUEST_NOT_PENDING", "AUTHORIZATION_PENDING", "EXPIRED_TOKEN", "INSUFFICIENT_PERMISSIONS", "SLOW_DOWN", "ACCOUNT_DEACTIVATED", "ACCOUNT_SUSPENDED", "ACTIVE_SUBSCRIPTION_ON_SHARED_WORKSPACE", "ALREADY_A_MEMBER", "AVATAR_URL_UNUSABLE", "BILLING_UNAVAILABLE", "CROSS_ORIGIN_REJECTED", "EMAIL_NOT_VERIFIED", "HUMAN_SESSION_REQUIRED", "INVITE_EMAIL_MISMATCH", "INVITE_EXHAUSTED", "INVITE_EXPIRED", "INVITE_INVALID", "INVITE_NOT_FOUND", "INVITE_REVOKED", "INVITE_ROLE_DELETED", "LIMIT_EXCEEDED", "LAST_MEMBER", "MEMBER_RANK_EXCEEDED", "MFA_CHALLENGE_INVALID", "MFA_CODE_INVALID", "MFA_ENROLLMENT_REQUIRED", "MFA_FACTOR_EXISTS", "MFA_FACTOR_NOT_FOUND", "MFA_REQUIRED_BY_WORKSPACE", "NOT_A_MEMBER", "OAUTH_GRANT_ADMIN_REVOKED", "OWNER_ROLE_REQUIRED", "PAK_ALREADY_MINTED", "PAK_EXPIRED", "PAK_NAME_REQUIRED", "PAK_NAME_TOO_LONG", "PAK_NOT_FOUND", "PAK_REVOKED", "PASSWORD_NOT_SET", "PASSWORD_RESET_INVALID", "PASSWORD_REUSED", "POLICY_INVALID", "POLICY_NAME_TAKEN", "POLICY_NOT_FOUND", "ROLE_HAS_MEMBERS", "ROLE_NAME_TAKEN", "ROLE_NOT_FOUND", "ROLE_SYSTEM_IMMUTABLE", "SERVICE_NOT_ACTIVATED", "SERVICE_UNKNOWN", "SIGNUP_NOT_ALLOWED", "SOLE_OWNER", "STEP_UP_REQUIRED", "TOO_MANY_ATTEMPTS", "UNSUBSCRIBE_TOKEN_INVALID", "WEAK_PASSWORD", "WORKSPACE_NOT_FOUND", "WORKSPACE_KEY_REQUIRED"];
 };
 
 export { PollOptions }
