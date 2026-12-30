@@ -157,7 +157,6 @@ jobs:
             - `https://api.mail.productcraft.co/docs-json`
             - `https://social.productcraft.co/docs-json`
             - `https://api.waitlist.productcraft.co/docs-json`
-            - `https://api.trawl.productcraft.co/docs-json`
             - `https://api.flags.productcraft.co/docs-json`
             - `https://api.notify.productcraft.co/docs-json`
           branch: chore/refresh-specs

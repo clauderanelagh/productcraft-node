@@ -53,7 +53,7 @@ describe("example variable names", () => {
     expect(resultVar("import", "mail", "contacts.imports", "Item")).toBe("importItem");
   });
 
-  it("names an example result after the thing, not its shape (Trawl's WebhookEndpointWithSecret)", async () => {
+  it("names an example result after the thing, not its shape (WebhookEndpointWithSecret)", async () => {
     // @ts-expect-error plain ESM script without type declarations
     const { resultNoun } = await import("../../../scripts/gen-sdk/emit-code.mjs");
     expect(resultNoun("WebhookEndpointWithSecret")).toBe("WebhookEndpoint");

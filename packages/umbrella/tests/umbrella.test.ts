@@ -29,7 +29,7 @@ describe("credentials", () => {
   it("apiKey is a shorthand for auth: { type: 'apiKey' }", async () => {
     const r = recorder();
     const pc = new ProductCraft({ apiKey: "pcft_live_short", workspaceId: WS, fetch: r.fetch });
-    await pc.trawl.jobs.list();
+    await pc.notify.categories.list();
     await pc.waitlist.lists.list();
     expect(r.seen.map((q) => q.headers.get("authorization"))).toEqual(["Bearer pcft_live_short", "Bearer pcft_live_short"]);
   });
@@ -56,7 +56,7 @@ describe("shared config", () => {
   it("fans out workspaceId, headers, maxRetries and fetch to every product", async () => {
     const r = recorder(() => Response.json({ code: "NOT_FOUND", message: "nope" }, { status: 404 }));
     const pc = new ProductCraft({ apiKey: "k", workspaceId: WS, fetch: r.fetch, maxRetries: 0, defaultHeaders: { "x-trace": "t1" } });
-    await expect(pc.trawl.jobs.list()).rejects.toBeInstanceOf(NotFoundError);
+    await expect(pc.waitlist.lists.list()).rejects.toBeInstanceOf(NotFoundError);
     await expect(pc.mail.domains.list()).rejects.toBeInstanceOf(NotFoundError);
     await expect(pc.flags.projects.list()).rejects.toBeInstanceOf(NotFoundError);
     await expect(pc.notify.categories.list()).rejects.toBeInstanceOf(NotFoundError);
@@ -72,7 +72,7 @@ describe("shared config", () => {
   it("retries per the shared maxRetries", async () => {
     const r = recorder(() => new Response("{}", { status: 503, headers: { "retry-after-ms": "1" } }));
     const pc = new ProductCraft({ apiKey: "k", workspaceId: WS, fetch: r.fetch, maxRetries: 1 });
-    await expect(pc.trawl.jobs.list()).rejects.toThrow();
+    await expect(pc.waitlist.lists.list()).rejects.toThrow();
     expect(r.seen).toHaveLength(2);
   });
 
@@ -85,7 +85,7 @@ describe("shared config", () => {
       overrides: { mail: { baseUrl: "https://mail.example.test" }, platformAuth: { baseUrl: "https://old.example.test" }, platform: { timeout: 5 } },
     });
     await pc.mail.domains.list();
-    await pc.trawl.jobs.list();
+    await pc.waitlist.lists.list();
     await pc.platform.stats.retrieve();
     expect(new URL(r.seen[0]!.url).host).toBe("mail.example.test");
     expect(r.seen[0]!.headers.get("authorization")).toBe("Bearer k");
@@ -98,7 +98,7 @@ describe("shared config", () => {
     const r = recorder();
     const pc = new ProductCraft({ apiKey: "k", fetch: r.fetch });
     vi.stubEnv("PRODUCTCRAFT_WORKSPACE_ID", "changed-later");
-    await pc.trawl.jobs.list();
+    await pc.waitlist.lists.list();
     await pc.mail.domains.list();
     expect(r.seen.every((q) => q.url.includes(`/v1/workspaces/${WS}/`))).toBe(true);
   });
@@ -106,7 +106,7 @@ describe("shared config", () => {
   it("without a workspaceId, every product shares one key lookup", async () => {
     const r = recorder((q) => (q.url.endsWith("/v1/api-keys/self") ? Response.json({ workspace: { id: WS } }) : Response.json(page)));
     const pc = new ProductCraft({ apiKey: "pcft_live_lookup", fetch: r.fetch });
-    await Promise.all([pc.trawl.jobs.list(), pc.mail.domains.list(), pc.social.communities.list(), pc.waitlist.lists.list()]);
+    await Promise.all([pc.notify.categories.list(), pc.mail.domains.list(), pc.social.communities.list(), pc.waitlist.lists.list()]);
     const lookups = r.seen.filter((q) => q.url.endsWith("/v1/api-keys/self"));
     expect(lookups).toHaveLength(1);
     expect(r.seen.filter((q) => q.url.includes(`/v1/workspaces/${WS}/`))).toHaveLength(4);

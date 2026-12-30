@@ -1,6 +1,6 @@
 # ProductCraft Node SDK
 
-Node.js and TypeScript SDKs for the [ProductCraft](https://productcraft.co) APIs: Auth, Mail, Waitlist, Social, Trawl, Flags, Notify and Platform. Resources and verbs you can guess (`mail.emails.send()`, `waitlist.lists.list()`, `trawl.jobs.createAndPoll()`), every parameter and response typed, and the plumbing built in: retries, timeouts, auto-pagination, idempotency keys, typed errors and webhook verification.
+Node.js and TypeScript SDKs for the [ProductCraft](https://productcraft.co) APIs: Auth, Mail, Waitlist, Social, Flags, Notify and Platform. Resources and verbs you can guess (`mail.emails.send()`, `waitlist.lists.list()`, `social.communities.list()`), every parameter and response typed, and the plumbing built in: retries, timeouts, auto-pagination, idempotency keys, typed errors and webhook verification.
 
 Every package is generated from its API's live OpenAPI document, so the SDK and the API cannot drift apart. The contract every package is built to is [docs/sdk-standard.md](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/sdk-standard.md).
 
@@ -9,7 +9,7 @@ Every package is generated from its API's live OpenAPI document, so the SDK and 
 Install one product, or the umbrella for all of them:
 
 ```sh
-npm install @productcraft/mail      # or auth, waitlist, social, trawl, flags, notify, platform-auth
+npm install @productcraft/mail      # or auth, waitlist, social, flags, notify, platform-auth
 npm install productcraft            # every product from one import
 ```
 
@@ -73,7 +73,6 @@ try {
 | [`@productcraft/mail`](https://github.com/clauderanelagh/productcraft-node/tree/main/packages/mail#readme) | Transactional email, templates, domains, the delivery log, contacts, broadcasts | [api.md](https://github.com/clauderanelagh/productcraft-node/blob/main/packages/mail/api.md) | [guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/mail-1.0.0.md) |
 | [`@productcraft/waitlist`](https://github.com/clauderanelagh/productcraft-node/tree/main/packages/waitlist#readme) | Waitlists, public signup forms, variants, referrals and leaderboards | [api.md](https://github.com/clauderanelagh/productcraft-node/blob/main/packages/waitlist/api.md) | [guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/waitlist-1.0.0.md) |
 | [`@productcraft/social`](https://github.com/clauderanelagh/productcraft-node/tree/main/packages/social#readme) | Communities, posts, feeds, stories, conversations, moderation | [api.md](https://github.com/clauderanelagh/productcraft-node/blob/main/packages/social/api.md) | [1.1 guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/social-1.1.0.md) |
-| [`@productcraft/trawl`](https://github.com/clauderanelagh/productcraft-node/tree/main/packages/trawl#readme) | AI web extraction jobs | [api.md](https://github.com/clauderanelagh/productcraft-node/blob/main/packages/trawl/api.md) | [guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/trawl-1.0.0.md) |
 | [`@productcraft/flags`](https://github.com/clauderanelagh/productcraft-node/tree/main/packages/flags#readme) | Feature flags: `FlagsClient` (local evaluation; Node, browsers and React Native) and the management API | [api.md](https://github.com/clauderanelagh/productcraft-node/blob/main/packages/flags/api.md) | new in 0.1; browser build in 0.2 |
 | [`@productcraft/platform-auth`](https://github.com/clauderanelagh/productcraft-node/tree/main/packages/platform-auth#readme) | Your ProductCraft workspaces: members, roles, IAM policies, API keys, services | [api.md](https://github.com/clauderanelagh/productcraft-node/blob/main/packages/platform-auth/api.md) | [guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/platform-auth-1.0.0.md) |
 | [`@productcraft/notify`](https://github.com/clauderanelagh/productcraft-node/tree/main/packages/notify#readme) | Notifications across an in-app inbox, email, web push, APNs and FCM; `notify.client({ token })` for browsers and apps | [api.md](https://github.com/clauderanelagh/productcraft-node/blob/main/packages/notify/api.md) | new in 0.1 (preview) |
@@ -95,7 +94,7 @@ try {
 - **Errors by class.** `BadRequestError`, `AuthenticationError`, `PaymentRequiredError`, `PermissionDeniedError`, `NotFoundError`, `ConflictError`, `UnprocessableEntityError`, `RateLimitError`, `InternalServerError`, `APIConnectionError` and `APITimeoutError`, all carrying `status`, `code`, `requestId` and `docUrl`. `instanceof` works across products.
 - **Per-request options.** `idempotencyKey`, `timeout`, `maxRetries`, `headers` and `signal` on every call.
 - **Raw responses.** Every returned object has a non-enumerable `lastResponse` (`requestId`, `status`, `headers`); `.withResponse()` on any call adds the `Response` and the parsed rate-limit headers.
-- **Webhooks.** `x.webhooks.unwrap({ payload, headers })` verifies the Standard Webhooks signature and returns a typed event (Mail, Waitlist, Social, Trawl and Auth).
+- **Webhooks.** `x.webhooks.unwrap({ payload, headers })` verifies the Standard Webhooks signature and returns a typed event (Mail, Waitlist, Social and Auth).
 - **Testing.** `@productcraft/<product>/testing` exports `createMockFetch()`, which answers every operation with its spec example.
 - **Escape hatch.** `x.client` is the typed [`openapi-fetch`](https://openapi-ts.dev/openapi-fetch/) client over the same credential and base URL, for anything you want to call by path.
 

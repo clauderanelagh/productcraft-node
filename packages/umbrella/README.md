@@ -1,6 +1,6 @@
 # productcraft
 
-All-in-one Node.js / TypeScript SDK for the [ProductCraft](https://productcraft.co) platform: Auth, Mail, Waitlist, Social, Trawl, Flags, Notify and Platform from one import, one key and one shared config.
+All-in-one Node.js / TypeScript SDK for the [ProductCraft](https://productcraft.co) platform: Auth, Mail, Waitlist, Social, Flags, Notify and Platform from one import, one key and one shared config.
 
 ```bash
 npm install productcraft
@@ -8,7 +8,7 @@ npm install productcraft
 
 Node 20.3 or later, Bun, Deno and edge runtimes.
 
-Upgrading from 0.3? See the [1.0 migration guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/productcraft-1.0.0.md).
+Upgrading from 1.x? 2.0 only removes the discontinued Trawl product: see the [2.0 migration guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/productcraft-2.0.0.md). Upgrading from 0.3? See the [1.0 migration guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/productcraft-1.0.0.md).
 
 ## When to use this
 
@@ -18,7 +18,6 @@ Install **`productcraft`** when one backend calls more than one ProductCraft pro
 - [`@productcraft/mail`](https://www.npmjs.com/package/@productcraft/mail): transactional email, templates, domains, contacts, broadcasts
 - [`@productcraft/waitlist`](https://www.npmjs.com/package/@productcraft/waitlist): waitlists, signups, variants, referrals, leaderboards
 - [`@productcraft/social`](https://www.npmjs.com/package/@productcraft/social): communities, posts, feeds, stories, conversations, moderation
-- [`@productcraft/trawl`](https://www.npmjs.com/package/@productcraft/trawl): AI web extraction jobs
 - [`@productcraft/flags`](https://www.npmjs.com/package/@productcraft/flags): feature flags (the management API here; evaluate flags with its `FlagsClient`)
 - [`@productcraft/notify`](https://www.npmjs.com/package/@productcraft/notify): notifications across an in-app inbox, email, web push, APNs and FCM (the server API here; browsers and apps use `notify.client({ token })`)
 - [`@productcraft/platform-auth`](https://www.npmjs.com/package/@productcraft/platform-auth): workspaces, members, roles, IAM policies, API keys
@@ -42,13 +41,8 @@ await pc.mail.emails.send({
   html: "<p>Thanks for signing up.</p>",
 });
 
-// Waitlist and Trawl: list calls auto-paginate with for await.
+// Waitlist: list calls auto-paginate with for await.
 for await (const list of pc.waitlist.lists.list()) console.log(list.id, list.slug);
-const job = await pc.trawl.jobs.create({
-  description: "The product title on each page",
-  json_schema: { type: "object", properties: { title: { type: "string" } }, required: ["title"] },
-});
-console.log(job.id, job.status);
 
 // Auth: sign an end user in to one of your apps, then verify their token offline.
 const session = await pc.auth.consumer("my-app").signin({ identifier: "ada@example.com", password: "…" });
@@ -58,7 +52,7 @@ if (session.result === "session") {
 }
 ```
 
-`pc.auth`, `pc.mail`, `pc.waitlist`, `pc.social`, `pc.trawl`, `pc.flags`, `pc.notify` and `pc.platform` (also reachable as `pc.platformAuth`, its 0.x name) are the same classes the per-product packages export, each built on first access, so an app that only uses `pc.mail` never constructs the others. `pc.flags` is the Flags management client (projects, flags, targeting, SDK keys); to evaluate flags in your app, use `FlagsClient` from `@productcraft/flags` with an SDK key. Each product's README lists its resources and methods.
+`pc.auth`, `pc.mail`, `pc.waitlist`, `pc.social`, `pc.flags`, `pc.notify` and `pc.platform` (also reachable as `pc.platformAuth`, its 0.x name) are the same classes the per-product packages export, each built on first access, so an app that only uses `pc.mail` never constructs the others. `pc.flags` is the Flags management client (projects, flags, targeting, SDK keys); to evaluate flags in your app, use `FlagsClient` from `@productcraft/flags` with an SDK key. Each product's README lists its resources and methods.
 
 ## Configuration
 
@@ -103,7 +97,7 @@ try {
   else throw err;
 }
 
-// Each product's type namespace: Mail.Domain, Trawl.Job, Waitlist.Entry, …
+// Each product's type namespace: Mail.Domain, Waitlist.Entry, …
 const status: Mail.DomainStatus = "active";
 ```
 

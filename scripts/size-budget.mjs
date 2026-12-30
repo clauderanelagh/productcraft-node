@@ -152,12 +152,6 @@ import { NotifyProvider, useInbox, usePreferences, useNotifyClient } from "@prod
 const App = () => { const i = useInbox({ onNew() {} }); const p = usePreferences(); useNotifyClient(); return createElement("p", null, i.counts.unread, p.status); };
 export const run = () => createElement(NotifyProvider, { getToken: () => "t" }, createElement(App));`,
   },
-  "@productcraft/trawl": {
-    dir: "packages/trawl",
-    code: `import { Trawl } from "@productcraft/trawl";
-const trawl = new Trawl({ apiKey: "pcft_live_x", workspaceId: "ws" });
-export const run = () => trawl.jobs.createAndPoll({ description: "Title", json_schema: { type: "object" } });`,
-  },
 };
 
 const record = process.argv.includes("--record");

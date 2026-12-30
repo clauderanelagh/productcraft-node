@@ -20,8 +20,8 @@ const MONO = {
   id: "msg_2Yb6sdk",
   ts: 1762400000,
   signature: "v1,KVwtcx/da7biOJEZRywOH3mBw1jd0WmZm29JMEGvs80= v1,iFKrd+Hysk3t4QwAVcr9ZT9PyASoKrBCL8Z7/E1vT9Q=",
-  legacySecret: "trawl-test-secret",
-  legacyHeader: "t=1762400000,v1=bf6dd3b6ac87809995e8e4fb462ff40e7b545287bbe4733ed7537f2c31dddff8",
+  legacySecret: "legacy-test-secret",
+  legacyHeader: "t=1762400000,v1=3381bd3ca95082aa607343c616864e24bf54d8ace9c7193e59e9731960bda239",
 };
 const monoNow = MONO.ts * 1000;
 
@@ -84,14 +84,14 @@ describe("verifyWebhook: Standard Webhooks", () => {
 
 describe("verifyWebhook: legacy X-<Product>-Signature", () => {
   it("verifies the monorepo signPayload vector (t=,v1=hex)", async () => {
-    await expect(verifyWebhook({ payload: MONO.body, headers: { "X-Trawl-Signature": MONO.legacyHeader }, secret: MONO.legacySecret, now: monoNow })).resolves.toEqual(JSON.parse(MONO.body));
+    await expect(verifyWebhook({ payload: MONO.body, headers: { "X-Waitlist-Signature": MONO.legacyHeader }, secret: MONO.legacySecret, now: monoNow })).resolves.toEqual(JSON.parse(MONO.body));
     await expect(verifyWebhook({ payload: MONO.body, headers: new Headers({ "x-auth-signature": MONO.legacyHeader }), secret: [MONO.current, MONO.legacySecret], now: monoNow })).resolves.toBeTruthy();
   });
 
   it("rejects tampering, a stale timestamp and a malformed header", async () => {
-    await expect(verifyWebhook({ payload: MONO.body + " ", headers: { "x-trawl-signature": MONO.legacyHeader }, secret: MONO.legacySecret, now: monoNow })).rejects.toBeInstanceOf(WebhookVerificationError);
-    await expect(verifyWebhook({ payload: MONO.body, headers: { "x-trawl-signature": MONO.legacyHeader }, secret: MONO.legacySecret, now: monoNow + 301_000 })).rejects.toThrow(/too old/);
-    await expect(verifyWebhook({ payload: MONO.body, headers: { "x-trawl-signature": "v1=abc" }, secret: MONO.legacySecret, now: monoNow })).rejects.toThrow(/Malformed/);
+    await expect(verifyWebhook({ payload: MONO.body + " ", headers: { "x-waitlist-signature": MONO.legacyHeader }, secret: MONO.legacySecret, now: monoNow })).rejects.toBeInstanceOf(WebhookVerificationError);
+    await expect(verifyWebhook({ payload: MONO.body, headers: { "x-waitlist-signature": MONO.legacyHeader }, secret: MONO.legacySecret, now: monoNow + 301_000 })).rejects.toThrow(/too old/);
+    await expect(verifyWebhook({ payload: MONO.body, headers: { "x-waitlist-signature": "v1=abc" }, secret: MONO.legacySecret, now: monoNow })).rejects.toThrow(/Malformed/);
   });
 });
 

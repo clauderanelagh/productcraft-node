@@ -1,6 +1,6 @@
 # Migrating to productcraft 1.0
 
-`productcraft` 1.0 is the umbrella over the generated 1.x products: `pc.auth` (`@productcraft/auth` 1.x), `pc.mail`, `pc.waitlist`, `pc.trawl`, `pc.platform` (1.0) and `pc.social` (1.1). It adds one shared config and resource methods on every product. There was no stable 0.4.0; 0.4 shipped only as a `next` preview, so this guide covers 0.3.x to 1.0.
+`productcraft` 1.0 is the umbrella over the generated 1.x products: `pc.auth` (`@productcraft/auth` 1.x), `pc.mail`, `pc.waitlist`, `pc.platform` (1.0) and `pc.social` (1.1). It adds one shared config and resource methods on every product. There was no stable 0.4.0; 0.4 shipped only as a `next` preview, so this guide covers 0.3.x to 1.0.
 
 Node 20.3 or later is required (Node 18 is end-of-life).
 
@@ -11,7 +11,7 @@ Node 20.3 or later is required (Node 18 is end-of-life).
 Only what breaks in the products themselves. The umbrella's own 0.3 surface (`auth`, `overrides`, `pc.platformAuth`, `.client` on every product) still works.
 
 - **`pc.auth`** is `@productcraft/auth` 1.x. Every 0.6 and 0.8 method name still works as a deprecated alias, but query parameters use their snake_case wire names, list methods return pages and `AuthHttpError`'s `data`/`statusText` are `body`/`status`. See the [Auth 1.0 guide](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/auth-1.0.0.md).
-- **Mail, Waitlist, Trawl, Platform and Social** keep `.client` unchanged; their resource methods are new. See the [Mail](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/mail-1.0.0.md), [Waitlist](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/waitlist-1.0.0.md), [Trawl](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/trawl-1.0.0.md), [Platform](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/platform-auth-1.0.0.md) and [Social](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/social-1.1.0.md) guides.
+- **Mail, Waitlist, Platform and Social** keep `.client` unchanged; their resource methods are new. See the [Mail](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/mail-1.0.0.md), [Waitlist](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/waitlist-1.0.0.md), [Platform](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/platform-auth-1.0.0.md) and [Social](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/social-1.1.0.md) guides.
 - **A workspace key in a browser** throws unless you pass `dangerouslyAllowBrowser: true`.
 
 ## Constructing the client
@@ -36,14 +36,14 @@ const client = new ProductCraft({
 ## Calls
 
 ```ts before
-const { data, error } = await pc.trawl.client.GET("/v1/workspaces/{workspace_id}/jobs", {
+const { data, error } = await pc.waitlist.client.GET("/v1/workspaces/{workspace_id}/waitlists", {
   params: { path: { workspace_id: "<ws>" } },
 });
 if (error) throw error;
 ```
 
 ```ts
-for await (const job of pc.trawl.jobs.list()) console.log(job.id, job.status);
+for await (const list of pc.waitlist.lists.list()) console.log(list.id, list.slug);
 
 try {
   await pc.mail.domains.retrieve("0b8a3f9e-5d1c-4e2a-9f6b-7c3d2e1a0f4b");

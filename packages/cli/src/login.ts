@@ -22,7 +22,6 @@ const PRESETS = [
   "waitlist-full",
   "waitlist-write",
   "social-full",
-  "trawl-jobs",
   "flags",
   "flags-dev",
   "notify-full",

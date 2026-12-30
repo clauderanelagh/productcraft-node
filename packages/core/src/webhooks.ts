@@ -10,7 +10,7 @@
  *   Standard Webhooks support).
  * - **Legacy** `X-<Product>-Signature: t=<unix>,v1=<hex>`, HMAC-SHA256
  *   over `<t>.<body>` with the secret's UTF-8 bytes (Auth audit sink,
- *   Trawl, Social, Mail's first scheme).
+ *   Social, Mail's first scheme).
  *
  * Uses `crypto.subtle` only (Node 20.3+, Bun, Deno, edge) and compares in
  * constant time.

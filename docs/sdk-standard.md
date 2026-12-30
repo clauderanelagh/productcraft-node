@@ -1,5 +1,7 @@
 # The ProductCraft Node SDK standard
 
+> Trawl, named in the dated history below as the first generated product, was discontinued on 2026-12-30 and its package removed (`@productcraft/trawl` is deprecated on npm).
+
 Status: program complete (2026-11-07): every package is on the generator and at a stable 1.x. Adopted 2026-11-05, revised 2026-11-06 after two design reviews (section 13 records what changed and what was rejected). Owner: the SDK maintainer (`clauderanelagh`). This document is the contract every `@productcraft/*` package is built to. The ordered work that gets us there lives in `tasks/` (this repo) and in `tasks/<app>/` in the monorepo; section 11 lists it.
 
 ## 1. Why this exists
@@ -59,12 +61,6 @@ for await (const entry of waitlist.lists.entries.list(list.id)) { … }
 const pub = new Waitlist().public({ workspace: "acme", waitlist: "beta" });     // no key, browser-safe
 await pub.entries.create({ email: "ada@example.com", name: "Ada Lovelace" });
 
-// Trawl
-type Tiers = { tiers: { name: string; price: string }[] };
-const job = await trawl.jobs.createAndPoll<Tiers>({ description: "Pricing tiers", json_schema: schema, suggested_urls: ["https://…"] });
-job.result?.tiers[0].name;                                                     // typed by the generic
-await trawl.jobs.cancel(job.id);
-
 // Social: community-scoped resources hang off a bound scope; .as(actorId) fills actor_id
 const community = social.community("3f0c…").as(actorId);
 const post = await community.posts.create({ body: "Hello" });
@@ -86,10 +82,10 @@ const claims = await auth.verifyToken(jwt, { app: "my-app" });                  
 Types are public and named like Stripe's, exported as a namespace per product:
 
 ```ts
-import type { Mail, Trawl } from "productcraft";
+import type { Mail, Waitlist } from "productcraft";
 const params: Mail.DomainCreateParams = { name: "mail.example.com" };
 function show(d: Mail.Domain) { … }
-let j: Trawl.Job;
+let e: Waitlist.Entry;
 ```
 
 ### 2.3 Cross-cutting behaviour
@@ -114,7 +110,7 @@ const { data, response, requestId, rateLimit } = await mail.domains.list().withR
 
 // Errors are classes you can catch, across ESM/CJS and duplicate installs.
 try {
-  await trawl.jobs.retrieve("00000000-0000-0000-0000-000000000000");
+  await mail.domains.retrieve("00000000-0000-0000-0000-000000000000");
 } catch (err) {
   if (err instanceof NotFoundError) console.log(err.code, err.requestId, err.docUrl);
   else if (err instanceof BadRequestError) err.errors.forEach(e => console.log(e.param, e.message));
@@ -185,7 +181,7 @@ Component schemas carry `x-pc-sdk-model: "Domain"` (derived by stripping `Respon
 
 | Parameter | How it is bound |
 |---|---|
-| `workspace_id` (Mail, Waitlist, Trawl, Platform stats) | client default (`workspaceId` option, environment, or `/v1/api-keys/self` for workspace keys, section 2.1); overridable per request via `options.workspaceId` (needed for bearer tokens that span workspaces) |
+| `workspace_id` (Mail, Waitlist, Platform stats) | client default (`workspaceId` option, environment, or `/v1/api-keys/self` for workspace keys, section 2.1); overridable per request via `options.workspaceId` (needed for bearer tokens that span workspaces) |
 | `community_id` (Social) | `social.community(id)` returns a scope object; `.as(actorId)` on it fills `actor_id` in any body or query that declares it, unless the call passes one |
 | `app_id` (Auth admin) | `auth.admin.app(id)` (`auth.app(id)` kept as an alias) |
 | `app_slug` (Auth consumer) | `auth.consumer(slug)`, falling back to `PRODUCTCRAFT_AUTH_APP` |
@@ -226,7 +222,7 @@ Written by hand once. Every generated method calls `this._client.request(spec)`.
 | Retries | Default `maxRetries: 2`. Retried: network errors, 408, 409 with `code: "IDEMPOTENCY_IN_PROGRESS"`, 429, 500, 502, 503, 504. **A POST or PATCH without an idempotency key is never retried**, not even on connection errors (`fetch` cannot tell whether bytes were sent). GET, PUT and DELETE are. Backoff: `min(8s, 0.5s * 2^n)` with full jitter. A `Retry-After` header (seconds or HTTP date) or `retry-after-ms` overrides the backoff when it is 60 s or less; above that we fail fast with `RateLimitError`. |
 | Idempotency on the server | The SDK relies on monorepo/021's change: a request that finds the key locked returns `409 IDEMPOTENCY_IN_PROGRESS` with `Retry-After` instead of executing again. When Redis is unavailable the server still runs the request without idempotency (fail-open, a deliberate availability choice, documented in the README's idempotency section); a retry during a Redis outage can therefore execute twice. |
 | Timeouts | Default 60 s per attempt, `timeout` option on client and per request. Each attempt gets `AbortSignal.any([userSignal, timeoutSignal])`. Worst case with defaults is about 3 attempts x 60 s plus backoff (about 3 minutes); the README states it and shows `signal: AbortSignal.timeout(ms)` for an overall deadline. A timeout throws `APITimeoutError`; a caller abort throws `APIUserAbortError`. |
-| Errors | `ProductCraftError` is the base class. `APIError` adds `status`, `code` (the envelope's `code`), `message` (string; an array `message` is joined), `errors` (`{ param, message, code }[]` from the envelope's `errors`, empty when absent), `details` (the envelope's route-specific `details` object, e.g. `{ fqdn, reason }`), `docUrl` (`https://productcraft.co/docs/errors#<code>`), `requestId` (`X-Request-Id` header, else the envelope's `request_id`), `headers` and `body`. Subclasses by status: `BadRequestError` 400, `AuthenticationError` 401, `PaymentRequiredError` 402 (a spending balance is exhausted, e.g. Trawl `TRAWL_CREDITS_EXHAUSTED`; not retried), `PermissionDeniedError` 403, `NotFoundError` 404, `ConflictError` 409 (`IdempotencyKeyReuseError` when `code === "IDEMPOTENCY_KEY_REUSE"`), `UnprocessableEntityError` 422, `RateLimitError` 429 (`retryAfter`, in seconds), `InternalServerError` 5xx. Plus `APIConnectionError`, `APITimeoutError`, `APIUserAbortError`, `ConfigurationError`, `WebhookVerificationError`. `code` is typed as the API's open enum (`MailErrorCode \| (string & {})`). Every class is branded with `Symbol.for("productcraft.error.<Name>")` and a `static [Symbol.hasInstance]`, so `instanceof` works across the ESM and CJS builds and across duplicate copies of core. |
+| Errors | `ProductCraftError` is the base class. `APIError` adds `status`, `code` (the envelope's `code`), `message` (string; an array `message` is joined), `errors` (`{ param, message, code }[]` from the envelope's `errors`, empty when absent), `details` (the envelope's route-specific `details` object, e.g. `{ fqdn, reason }`), `docUrl` (`https://productcraft.co/docs/errors#<code>`), `requestId` (`X-Request-Id` header, else the envelope's `request_id`), `headers` and `body`. Subclasses by status: `BadRequestError` 400, `AuthenticationError` 401, `PaymentRequiredError` 402 (a spending balance is exhausted; not retried), `PermissionDeniedError` 403, `NotFoundError` 404, `ConflictError` 409 (`IdempotencyKeyReuseError` when `code === "IDEMPOTENCY_KEY_REUSE"`), `UnprocessableEntityError` 422, `RateLimitError` 429 (`retryAfter`, in seconds), `InternalServerError` 5xx. Plus `APIConnectionError`, `APITimeoutError`, `APIUserAbortError`, `ConfigurationError`, `WebhookVerificationError`. `code` is typed as the API's open enum (`MailErrorCode \| (string & {})`). Every class is branded with `Symbol.for("productcraft.error.<Name>")` and a `static [Symbol.hasInstance]`, so `instanceof` works across the ESM and CJS builds and across duplicate copies of core. |
 | Per-request options | `{ idempotencyKey, timeout, maxRetries, headers, signal, workspaceId, fetch }`, always the last argument. |
 | Headers we send | `User-Agent: productcraft-node/<pkg>@<version> node/<ver>`, `X-PC-SDK-Retry-Count` on retries. |
 | Logging | `logLevel: "off" \| "warn" \| "debug"` (env `PRODUCTCRAFT_LOG`) and a `logger` option (`{ debug, info, warn, error }`, pino- and console-compatible). Debug logs method, path, status, request id and attempt; never headers or bodies. |
@@ -330,7 +326,7 @@ The SDK can only be as good as the spec. These land in the monorepo, each before
 6. Webhook event payloads as named schemas, an `x-webhooks` map and a `WebhookEventType` enum, generated from `defineCatalogue`.
 7. `.addServer()` and tag descriptions on every API; the Social mis-attached decorators (`post.controller.ts:415-421`) fixed; Platform's `oneOf [envelope, array]` API-key list reduced to the envelope.
 8. Mail: the Resend-shaped raw send (`POST /emails`, monorepo mail-api/002) ships before the Mail SDK, so `mail.emails.send` is in 1.0. Nouns: `emails` is the call-level resource (send, batch, list, retrieve, metrics); `messages` is the per-recipient delivery log (list, retrieve, timeline, body, erase).
-9. `x-pc-sdk.poll` on Trawl job retrieve and Mail domain retrieve; `public: true` on Waitlist public routes.
+9. `x-pc-sdk.poll` on Mail domain retrieve; `public: true` on Waitlist public routes.
 
 ## 10. CI
 
@@ -379,7 +375,6 @@ The former task 011 (generated docs) is folded into 003 (the generator emits eve
 
 - Auth framework helpers (`@productcraft/auth/next` middleware, Express and Hono middleware next to auth-passport) and a separate `/browser` entry: post-1.0 minors once the generated surface is stable.
 - Browser packages: `@productcraft/notify-js` (task 018) is the first package written only for browsers and React Native, with no Node-first build (task 019 gave `@productcraft/flags` a `browser` build of a Node client instead). The Node packages stay framework-free and keep their Node-first builds; a browser package depends on the generated product package for its calls and types, carries no framework dependency (framework wrappers such as `@productcraft/notify-react` sit on top of it), and keeps credentials in memory only.
-- Zod input for Trawl typed results (`jobs.create({ schema: zodSchema })`): the generic `createAndPoll<T>` ships now; zod support would add a peer dependency.
 
 ## 13. Decision log
 

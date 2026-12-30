@@ -17,7 +17,7 @@ node scripts/gen-sdk.mjs
 switched=" $(node scripts/gen-sdk.mjs --list | tr '\n' ' ') "
 
 # Unswitched surfaces: openapi-typescript (single .d.ts per surface)
-for surface in auth mail waitlist social platform-auth trawl; do
+for surface in auth mail waitlist social platform-auth; do
   [[ "$switched" == *" $surface "* ]] && continue
   spec="Specs/${surface}.json"
   out="packages/${surface}/src/_generated.d.ts"

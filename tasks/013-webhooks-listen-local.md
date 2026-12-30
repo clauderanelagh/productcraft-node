@@ -10,7 +10,7 @@
 
 ## Context
 
-App-trawl review, 2026-11-07: `webhooks.endpoints.test` only reaches a public https URL, so there is no local loop like `stripe listen --forward-to localhost:3000/webhooks`. Test signing is solved (`signWebhook` in every product's `/testing`, `webhooks.sign()` on the client); this task is the receive side.
+App review, 2026-11-07: `webhooks.endpoints.test` only reaches a public https URL, so there is no local loop like `stripe listen --forward-to localhost:3000/webhooks`. Test signing is solved (`signWebhook` in every product's `/testing`, `webhooks.sign()` on the client); this task is the receive side.
 
 Options:
 1. **Relay endpoint + CLI.** A `productcraft listen` CLI opens an authenticated long-lived connection (SSE or WebSocket) to a relay route in the shared webhooks lib; the lib delivers to a per-session virtual endpoint and the CLI re-signs with a session secret and POSTs to the local URL. Needs a new public API surface and an npm bin package. Costs nothing new, but it is a product decision on a new surface.
