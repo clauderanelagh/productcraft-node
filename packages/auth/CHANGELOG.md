@@ -1,5 +1,12 @@
 # @productcraft/auth
 
+## 1.11.1
+
+### Patch Changes
+
+- Updated dependencies [11e83d1]
+  - @productcraft/core@2.0.0
+
 ## 1.11.0
 
 ### Minor Changes

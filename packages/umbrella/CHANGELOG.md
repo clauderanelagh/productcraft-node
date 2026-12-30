@@ -1,5 +1,23 @@
 # productcraft
 
+## 2.0.0
+
+### Major Changes
+
+- 11e83d1: Remove Trawl, which was discontinued on 2026-12-30 (its API no longer runs). `productcraft` drops `pc.trawl`, the `Trawl` and `TrawlErrorCode` exports and `overrides.trawl`; `@productcraft/core` drops `PC_BASE_URL.trawl`; the CLI no longer offers the `trawl-jobs` key preset; `@productcraft/platform-auth` drops `trawl` from its product unions and `trawl-jobs` from its key presets. Nothing else changes. Migration guides: [productcraft 2.0](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/productcraft-2.0.0.md), [core 2.0](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/core-2.0.0.md), [platform-auth 2.0](https://github.com/clauderanelagh/productcraft-node/blob/main/docs/migrations/platform-auth-2.0.0.md). `@productcraft/trawl` is deprecated on npm.
+
+### Patch Changes
+
+- Updated dependencies [11e83d1]
+  - @productcraft/core@2.0.0
+  - @productcraft/platform-auth@2.0.0
+  - @productcraft/auth@1.11.1
+  - @productcraft/flags@0.7.2
+  - @productcraft/mail@2.2.1
+  - @productcraft/notify@1.1.2
+  - @productcraft/social@1.8.1
+  - @productcraft/waitlist@2.8.1
+
 ## 1.4.9
 
 ### Patch Changes
