@@ -21,7 +21,6 @@ declare -A surfaces=(
   [mail]="https://api.mail.productcraft.co/docs-json"
   [social]="https://social.productcraft.co/docs-json"
   [waitlist]="https://api.waitlist.productcraft.co/docs-json"
-  [trawl]="https://api.trawl.productcraft.co/docs-json"
   [flags]="https://api.flags.productcraft.co/docs-json"
   [notify]="https://api.notify.productcraft.co/docs-json"
 )

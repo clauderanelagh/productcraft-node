@@ -53,7 +53,6 @@ export const PC_BASE_URL = {
   mail: "https://api.mail.productcraft.co",
   waitlist: "https://api.waitlist.productcraft.co",
   social: "https://social.productcraft.co",
-  trawl: "https://api.trawl.productcraft.co",
   flags: "https://api.flags.productcraft.co",
   notify: "https://api.notify.productcraft.co",
 } as const;

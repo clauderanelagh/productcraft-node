@@ -35,19 +35,6 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
  *   resource `<resource>.*` that declare security `<scheme>`, called as `accessor({ token })`.
  */
 export const SURFACES = {
-  trawl: {
-    spec: "Specs/trawl.json",
-    packageDir: "packages/trawl",
-    packageName: "@productcraft/trawl",
-    sdkName: "trawl",
-    className: "Trawl",
-    clientVar: "trawl",
-    title: "ProductCraft Trawl API client (AI web extraction)",
-    baseUrlKey: "trawl",
-    docsUrl: "https://productcraft.co/docs/trawl",
-    webhookSecretEnv: "PRODUCTCRAFT_TRAWL_WEBHOOK_SECRET",
-    scopes: {},
-  },
   mail: {
     spec: "Specs/mail.json",
     packageDir: "packages/mail",

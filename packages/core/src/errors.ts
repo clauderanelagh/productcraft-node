@@ -210,9 +210,8 @@ export class AuthenticationError extends APIError {
   static override readonly brandName: string = "AuthenticationError";
 }
 /**
- * 402: the workspace is out of the balance the call spends, e.g. Trawl's
- * `TRAWL_CREDITS_EXHAUSTED` when a job is created at zero credits. Not
- * retried: it does not clear until credits are added.
+ * 402: the workspace is out of the balance the call spends. Not retried:
+ * it does not clear until the balance is topped up.
  */
 export class PaymentRequiredError extends APIError {
   static override readonly brandName: string = "PaymentRequiredError";

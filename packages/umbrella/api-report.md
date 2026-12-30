@@ -45,8 +45,6 @@ import { signWebhook } from '@productcraft/core';
 import { SignWebhookParams } from '@productcraft/core';
 import { Social } from '@productcraft/social';
 import { SocialErrorCode } from '@productcraft/social';
-import { Trawl } from '@productcraft/trawl';
-import { TrawlErrorCode } from '@productcraft/trawl';
 import { UnprocessableEntityError } from '@productcraft/core';
 import { verifyWebhook } from '@productcraft/core';
 import { VerifyWebhookParams } from '@productcraft/core';
@@ -135,8 +133,6 @@ export class ProductCraft {
     // (undocumented)
     get social(): Social;
     // (undocumented)
-    get trawl(): Trawl;
-    // (undocumented)
     get waitlist(): Waitlist;
 }
 
@@ -164,8 +160,6 @@ export interface ProductCraftOverrides {
     // (undocumented)
     social?: ClientOptions;
     // (undocumented)
-    trawl?: ClientOptions;
-    // (undocumented)
     waitlist?: ClientOptions;
 }
 
@@ -182,10 +176,6 @@ export { SignWebhookParams }
 export { Social }
 
 export { SocialErrorCode }
-
-export { Trawl }
-
-export { TrawlErrorCode }
 
 export { UnprocessableEntityError }
 

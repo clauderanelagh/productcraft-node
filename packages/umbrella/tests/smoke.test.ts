@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ProductCraft, Auth, Flags, Mail, Notify, Waitlist, Social, PlatformAuth, Trawl } from "../src/index.js";
+import { ProductCraft, Auth, Flags, Mail, Notify, Waitlist, Social, PlatformAuth } from "../src/index.js";
 
 describe("ProductCraft umbrella", () => {
   it("constructs every product from a single config", () => {
@@ -9,7 +9,6 @@ describe("ProductCraft umbrella", () => {
     expect(pc.waitlist).toBeInstanceOf(Waitlist);
     expect(pc.social).toBeInstanceOf(Social);
     expect(pc.platform).toBeInstanceOf(PlatformAuth);
-    expect(pc.trawl).toBeInstanceOf(Trawl);
     expect(pc.flags).toBeInstanceOf(Flags);
     expect(pc.notify).toBeInstanceOf(Notify);
   });
@@ -21,7 +20,6 @@ describe("ProductCraft umbrella", () => {
     expect(typeof pc.mail.emails.send).toBe("function");
     expect(typeof pc.waitlist.lists.list).toBe("function");
     expect(typeof pc.social.communities.list).toBe("function");
-    expect(typeof pc.trawl.jobs.create).toBe("function");
     expect(typeof pc.flags.projects.create).toBe("function");
     expect(typeof pc.notify.notifications.send).toBe("function");
     expect(typeof pc.notify.client({ token: "rt_x" }).inbox.list).toBe("function");

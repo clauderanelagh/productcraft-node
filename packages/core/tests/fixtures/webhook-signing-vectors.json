@@ -47,7 +47,7 @@
   "legacy": [
     {
       "name": "auth_signature",
-      "description": "The `t=<unix>,v1=<hex>` scheme: HMAC-SHA256 of \"<unix>.<body>\" keyed with the UTF-8 bytes of the whole secret string (never base64-decoded). Sent as `X-Auth-Signature` by the Auth audit sink and, during the deprecation window, by legacy endpoints of every product (X-Waitlist-Signature, X-Trawl-Signature, x-pcft-signature, X-Mail-Signature).",
+      "description": "The `t=<unix>,v1=<hex>` scheme: HMAC-SHA256 of \"<unix>.<body>\" keyed with the UTF-8 bytes of the whole secret string (never base64-decoded). Sent as `X-Auth-Signature` by the Auth audit sink and, during the deprecation window, by legacy endpoints of every product (X-Waitlist-Signature, x-pcft-signature, X-Mail-Signature).",
       "secret": "plain-test-secret-not-a-real-key",
       "header": "X-Auth-Signature",
       "value": "t=1793869200,v1=f28619fc6a67953900501538b3bff39a7355b3f40f4815575a514a6c127aa246",

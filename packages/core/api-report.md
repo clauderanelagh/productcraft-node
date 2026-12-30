@@ -292,7 +292,6 @@ export const PC_BASE_URL: {
     readonly mail: "https://api.mail.productcraft.co";
     readonly waitlist: "https://api.waitlist.productcraft.co";
     readonly social: "https://social.productcraft.co";
-    readonly trawl: "https://api.trawl.productcraft.co";
     readonly flags: "https://api.flags.productcraft.co";
     readonly notify: "https://api.notify.productcraft.co";
 };

@@ -60,8 +60,8 @@ export type components = {
             can_delete: boolean;
             message: string | null;
         };
-        ApiKeyPresetKey: "mail-send" | "waitlist-write" | "trawl-jobs" | "flags" | "flags-dev" | "notify-send" | "notify-readonly" | "mail-inbox" | "mail-full" | "waitlist-full" | "social-full" | "notify-full" | "auth-readonly" | "auth-full" | "readonly" | "full";
-        ApiKeyProduct: "auth" | "mail" | "waitlist" | "social" | "trawl" | "flags" | "notify";
+        ApiKeyPresetKey: "mail-send" | "waitlist-write" | "flags" | "flags-dev" | "notify-send" | "notify-readonly" | "mail-inbox" | "mail-full" | "waitlist-full" | "social-full" | "notify-full" | "auth-readonly" | "auth-full" | "readonly" | "full";
+        ApiKeyProduct: "auth" | "mail" | "waitlist" | "social" | "flags" | "notify";
         ApiKeySelfResponseDto: {
             actions: string[];
             allowed: string[];
@@ -201,7 +201,7 @@ export type components = {
         ConsentDecisionDto: {
             approved: boolean;
             policy?: components["schemas"]["PolicyStatementDto"][];
-            products?: ("auth" | "mail" | "waitlist" | "social" | "trawl" | "flags" | "notify")[] | null;
+            products?: ("auth" | "mail" | "waitlist" | "social" | "flags" | "notify")[] | null;
             workspace_id?: string;
         };
         ConsentDecisionResponseDto: {
@@ -210,7 +210,7 @@ export type components = {
         ConsentEscalationOptionDto: {
             action: string;
             label: string;
-            product: "auth" | "mail" | "waitlist" | "social" | "trawl" | "flags" | "notify";
+            product: "auth" | "mail" | "waitlist" | "social" | "flags" | "notify";
             reason: "grants_access" | "credentials" | "membership" | "message_bodies" | "external_send" | "destructive_workspace" | "app_configuration" | "spends_money";
         };
         ConsentPresetDto: {
@@ -220,7 +220,7 @@ export type components = {
         };
         ConsentProductDto: {
             label: string;
-            product: "auth" | "mail" | "waitlist" | "social" | "trawl" | "flags" | "notify";
+            product: "auth" | "mail" | "waitlist" | "social" | "flags" | "notify";
         };
         ConsentRequestDto: {
             client_id: string;
@@ -234,13 +234,13 @@ export type components = {
             products: components["schemas"]["ConsentProductDto"][];
             request_id: string;
             requested_policy: components["schemas"]["PolicyStatementDto"][];
-            requested_products: ("auth" | "mail" | "waitlist" | "social" | "trawl" | "flags" | "notify")[] | null;
+            requested_products: ("auth" | "mail" | "waitlist" | "social" | "flags" | "notify")[] | null;
             resource: string;
             workspaces: components["schemas"]["ConsentWorkspaceDto"][];
         };
         ConsentWorkspaceDto: {
             display_name: string;
-            enabled_products: ("auth" | "mail" | "waitlist" | "social" | "trawl" | "flags" | "notify")[];
+            enabled_products: ("auth" | "mail" | "waitlist" | "social" | "flags" | "notify")[];
             id: string;
             role: string;
             slug: string;
@@ -250,7 +250,7 @@ export type components = {
             expires_in_days?: 30 | 90 | 365 | null;
             name: string;
             policy_ids?: string[];
-            preset?: "mail-send" | "waitlist-write" | "trawl-jobs" | "flags" | "flags-dev" | "notify-send" | "notify-readonly" | "mail-inbox" | "mail-full" | "waitlist-full" | "social-full" | "notify-full" | "auth-readonly" | "auth-full" | "readonly" | "full";
+            preset?: "mail-send" | "waitlist-write" | "flags" | "flags-dev" | "notify-send" | "notify-readonly" | "mail-inbox" | "mail-full" | "waitlist-full" | "social-full" | "notify-full" | "auth-readonly" | "auth-full" | "readonly" | "full";
         } & ({
             policy_ids?: never;
             preset: string;
@@ -542,7 +542,7 @@ export type components = {
             updated_at: string;
             workspace_id: string;
         };
-        McpProduct: "auth" | "mail" | "waitlist" | "social" | "trawl" | "flags" | "notify";
+        McpProduct: "auth" | "mail" | "waitlist" | "social" | "flags" | "notify";
         MeProfileDto: {
             avatar_url: string | null;
             display_name: string | null;
@@ -675,7 +675,7 @@ export type components = {
         };
         PreviewPakDto: {
             policy_ids?: string[];
-            preset?: "mail-send" | "waitlist-write" | "trawl-jobs" | "flags" | "flags-dev" | "notify-send" | "notify-readonly" | "mail-inbox" | "mail-full" | "waitlist-full" | "social-full" | "notify-full" | "auth-readonly" | "auth-full" | "readonly" | "full";
+            preset?: "mail-send" | "waitlist-write" | "flags" | "flags-dev" | "notify-send" | "notify-readonly" | "mail-inbox" | "mail-full" | "waitlist-full" | "social-full" | "notify-full" | "auth-readonly" | "auth-full" | "readonly" | "full";
         } & ({
             policy_ids?: never;
             preset: string;
@@ -2715,13 +2715,13 @@ namespace PlatformAuth {
     type AuditFeedSource = __AuditFeedSource;
     const // (undocumented)
     ApiKeyPresetKey: {
-        values: readonly ["mail-send", "waitlist-write", "trawl-jobs", "flags", "flags-dev", "notify-send", "notify-readonly", "mail-inbox", "mail-full", "waitlist-full", "social-full", "notify-full", "auth-readonly", "auth-full", "readonly", "full"];
+        values: readonly ["mail-send", "waitlist-write", "flags", "flags-dev", "notify-send", "notify-readonly", "mail-inbox", "mail-full", "waitlist-full", "social-full", "notify-full", "auth-readonly", "auth-full", "readonly", "full"];
     };
     // (undocumented)
     type AuthLogoutParams = __AuthLogoutParams;
     const // (undocumented)
     ApiKeyProduct: {
-        values: readonly ["auth", "mail", "waitlist", "social", "trawl", "flags", "notify"];
+        values: readonly ["auth", "mail", "waitlist", "social", "flags", "notify"];
     };
     // (undocumented)
     type AuthMfaSendCodeParams = __AuthMfaSendCodeParams;
@@ -2763,7 +2763,7 @@ namespace PlatformAuth {
     type AuthSigninParams = __AuthSigninParams;
     const // (undocumented)
     McpProduct: {
-        values: readonly ["auth", "mail", "waitlist", "social", "trawl", "flags", "notify"];
+        values: readonly ["auth", "mail", "waitlist", "social", "flags", "notify"];
     };
     // (undocumented)
     type AuthSigninResponse = __AuthSigninResponse;

@@ -2,7 +2,7 @@
  * Env credential fallback across every product client (tasks/sdk/001).
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { Mail, Waitlist, Social, Trawl, PlatformAuth, ProductCraft } from "../src/index.js";
+import { Mail, Waitlist, Social, PlatformAuth, ProductCraft } from "../src/index.js";
 
 function captureAuthHeader(): { fetch: typeof fetch; seen: (string | null)[] } {
   const seen: (string | null)[] = [];
@@ -13,7 +13,7 @@ function captureAuthHeader(): { fetch: typeof fetch; seen: (string | null)[] } {
   return { fetch, seen };
 }
 
-const clients = { Mail, Waitlist, Social, Trawl, PlatformAuth } as const;
+const clients = { Mail, Waitlist, Social, PlatformAuth } as const;
 
 describe("product clients env fallback", () => {
   afterEach(() => {
@@ -75,7 +75,7 @@ describe("product clients env fallback", () => {
     const ff = captureAuthHeader();
     const pc = new ProductCraft({ baseUrl: "https://x.example", fetch: ff.fetch });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (pc.trawl.client as any).GET("/a");
+    await (pc.waitlist.client as any).GET("/a");
     expect(ff.seen[0]).toBe("Bearer pcft_live_env");
   });
 });

@@ -3,7 +3,7 @@
 // and its public type namespace is real types, not `any`. The .d.ts bundler
 // flattens `T.Job` to `Job`, so a namespace member written as
 // `export type Job = T.Job` became `type Job = Job` (TS2456), which consumers
-// with skipLibCheck on silently see as `any` (@productcraft/trawl 1.0.0).
+// with skipLibCheck on silently see as `any` (the first generated package, 1.0.0).
 //
 // Usage: node scripts/check-dts.mjs   (after `pnpm run build`)
 

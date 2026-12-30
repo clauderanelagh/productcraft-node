@@ -101,7 +101,7 @@ jobs:
           # Tokenless publish via npm trusted publishing (runner OIDC,
           # `id-token: write`). No NPM_TOKEN: when one was passed, the action
           # preferred it over OIDC. Every package (productcraft and
-          # @productcraft/{auth,auth-passport,core,mail,waitlist,social,trawl,
+          # @productcraft/{auth,auth-passport,core,mail,waitlist,social,
           # platform-auth} since 2026-10-23, flags-engine since 2026-11-09,
           # flags since 2026-11-10, notify since 2026-11-10) has a GitHub
           # Actions trusted publisher for THIS workflow file, and their publishing access is
