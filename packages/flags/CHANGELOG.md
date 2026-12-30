@@ -1,5 +1,12 @@
 # @productcraft/flags
 
+## 0.7.2
+
+### Patch Changes
+
+- Updated dependencies [11e83d1]
+  - @productcraft/core@2.0.0
+
 ## 0.7.1
 
 ### Patch Changes

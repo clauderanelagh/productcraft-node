@@ -1,5 +1,12 @@
 # @productcraft/mail
 
+## 2.2.1
+
+### Patch Changes
+
+- Updated dependencies [11e83d1]
+  - @productcraft/core@2.0.0
+
 ## 2.2.0
 
 ### Minor Changes
