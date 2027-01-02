@@ -710,7 +710,7 @@ const variant = await waitlist.lists.variants.update("3f0c3c1e-8a2b-4c55-9d3f-0a
 
 Read workspace-level Waitlist defaults.
 
-The settings plus `email_setup` (whether Waitlist emails can go out and what is missing; the sender domain and template names are checked against Mail, cached for up to 60 seconds) and `skipped_sends` (emails not sent in the last 7 days because the setup was incomplete). Waitlist never falls back to a ProductCraft sender: an email that cannot go out is recorded, not sent.
+The settings plus `email_setup` (whether Waitlist emails can go out and what is missing; the sender domain and template names are checked against Mail, cached for up to 60 seconds) and `skipped_sends` (emails not sent in the last 7 days because the setup was incomplete). Waitlist never falls back to a Groundkit sender: an email that cannot go out is recorded, not sent.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
@@ -1137,7 +1137,7 @@ The sign-up your form posts. No API key, callable from a browser; a waitlist wit
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `ORIGIN_NOT_ALLOWED`, `SERVICE_NOT_ENABLED` | `ORIGIN_NOT_ALLOWED`: the request came from a web origin (`Origin` header) that is not on the waitlist's `allowed_origins` list. Requests without an `Origin` header (server-side calls) are not checked. A CORS preflight from such an origin gets the same 403. Code `SERVICE_NOT_ENABLED` instead: Waitlist is turned off for this workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `WAITLIST_NOT_FOUND` | Code `WAITLIST_NOT_FOUND`: no such waitlist, or its workspace was deleted. The answer is the same in both cases. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Email already on this waitlist Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `LIMIT_EXCEEDED`, `CONFIRMATION_EMAIL_MEMBERS_ONLY` | Waitlist is not active or is full. Code `LIMIT_EXCEEDED` instead: the workspace has as many sign-ups as its plan allows (Free: 1,000 across all its waitlists; `details`: `resource`, `max`, `current`). The owner can upgrade under Workspace > Billing; sign-ups already on the list are kept. Code `CONFIRMATION_EMAIL_MEMBERS_ONLY`: email confirmation is on and the workspace has no verified sender yet, so its email goes out from the shared ProductCraft test sender, which only emails members of the workspace; this address is not one. Nothing is stored; show the message to the visitor. |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `LIMIT_EXCEEDED`, `CONFIRMATION_EMAIL_MEMBERS_ONLY` | Waitlist is not active or is full. Code `LIMIT_EXCEEDED` instead: the workspace has as many sign-ups as its plan allows (Free: 1,000 across all its waitlists; `details`: `resource`, `max`, `current`). The owner can upgrade under Workspace > Billing; sign-ups already on the list are kept. Code `CONFIRMATION_EMAIL_MEMBERS_ONLY`: email confirmation is on and the workspace has no verified sender yet, so its email goes out from the shared Groundkit test sender, which only emails members of the workspace; this address is not one. Nothing is stored; show the message to the visitor. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Too many requests from this IP Per-IP limit: more than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `CONFIRMATION_EMAIL_UNAVAILABLE` | Code `CONFIRMATION_EMAIL_UNAVAILABLE`: email confirmation is on but the confirmation email cannot be sent right now (Waitlist emails off, no confirmation template, or no verified sender; `details.reason`). Nothing is stored. Show the message to the visitor. |
 
@@ -1176,7 +1176,7 @@ const publicOwnEntry = await waitlist.public({ workspace: "acme", waitlist: "bet
 
 Send the confirmation email again.
 
-For a visitor who lost the email. Always answers 202 with `accepted: true`, whether or not the address signed up, so it cannot be used to find out who is on the list. An email goes out only to an `unconfirmed` sign-up, and an address gets at most one confirmation email per workspace (three across ProductCraft) in any 24 hours. No API key.
+For a visitor who lost the email. Always answers 202 with `accepted: true`, whether or not the address signed up, so it cannot be used to find out who is on the list. An email goes out only to an `unconfirmed` sign-up, and an address gets at most one confirmation email per workspace (three across Groundkit) in any 24 hours. No API key.
 
 - Params: `Waitlist.EntryResendConfirmationParams`
 - Public: no API key, browser-safe
@@ -1186,7 +1186,7 @@ For a visitor who lost the email. Always answers 202 with `accepted: true`, whet
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Validation failure (not an email address). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `SERVICE_NOT_ENABLED` | Code `SERVICE_NOT_ENABLED`: Waitlist is turned off for this workspace (data is kept; it answers again once the owner turns it back on). |
 | 404 | `NotFoundError` | `NOT_FOUND`, `WAITLIST_NOT_FOUND` | Code `WAITLIST_NOT_FOUND`: no such waitlist, or it is not active. |
-| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `CONFIRMATION_EMAIL_MEMBERS_ONLY` | Code `CONFIRMATION_EMAIL_MEMBERS_ONLY`: the workspace sends from the shared ProductCraft test sender, which only emails its members; this address is not one. |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `CONFIRMATION_EMAIL_MEMBERS_ONLY` | Code `CONFIRMATION_EMAIL_MEMBERS_ONLY`: the workspace sends from the shared Groundkit test sender, which only emails its members; this address is not one. |
 | 429 | `RateLimitError` | `RATE_LIMITED` | Too many requests from this IP. Per-IP limit: more than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `CONFIRMATION_EMAIL_UNAVAILABLE` | Code `CONFIRMATION_EMAIL_UNAVAILABLE`: the waitlist cannot send confirmation emails right now (Waitlist emails off, no confirmation template, or no verified sender); `details.reason` says which. Decided before the address is looked up. |
 
@@ -1293,7 +1293,7 @@ const publicLeaderboard = await waitlist.public({ workspace: "acme", waitlist: "
 | `ACCESS_CODE_INVALID` | No such access code on this waitlist. |
 | `ACCESS_CODE_USED` | The access code has already been redeemed. |
 | `CONFIRMATION_EMAIL_UNAVAILABLE` | Email confirmation is on but the confirmation email cannot be sent right now (`details.reason`); nothing was stored. |
-| `CONFIRMATION_EMAIL_MEMBERS_ONLY` | The workspace has no verified sender yet and sends from the shared ProductCraft test sender, which only emails members of the workspace; nothing was stored. |
+| `CONFIRMATION_EMAIL_MEMBERS_ONLY` | The workspace has no verified sender yet and sends from the shared Groundkit test sender, which only emails members of the workspace; nothing was stored. |
 | `EMAILS_OFF` | Email confirmation cannot be turned on while Waitlist emails are off. |
 | `EMAIL_SENDER_NOT_VERIFIED` | The workspace has no sender, or its domain is not verified in Mail (`details.reason`). |
 | `ENTRY_LINK_INVALID` | The confirmation or status link is not valid, or its sign-up expired or was deleted. |

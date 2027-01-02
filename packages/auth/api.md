@@ -27,7 +27,7 @@ The new app starts with emails to its users turned on: they go out from the work
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller email not verified, or caller lacks `auth.create` on the target workspace. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Slug already taken. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const app = await auth.apps.create({
@@ -53,7 +53,7 @@ Delete an app permanently.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.delete`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found or caller is not a member. |
 | 409 | `ConflictError` | `CONFLICT`, `RESOURCE_IN_USE` | `RESOURCE_IN_USE`: other records still reference the app, so nothing was deleted. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.apps.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -75,7 +75,7 @@ List apps in workspaces the caller is a member of. Pass `workspace_id` to scope 
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid pagination cursor. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const app of auth.apps.list()) {
@@ -99,7 +99,7 @@ Get app details.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const app = await auth.apps.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -121,7 +121,7 @@ Update app display name, slug, metadata, and retention settings.
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `AUTH_SETTINGS_IN_METADATA`, `SLUG_UUID_SHAPED` | Validation failure — including a retention value outside 30-3650 days (audit) or 7-365 days (webhook attempts), or `AUTH_SETTINGS_IN_METADATA`: `metadata.auth` differs from the stored sign-in settings (change those with `PATCH /v1/apps/{appId}/auth-config`); or `SLUG_UUID_SHAPED`: the new slug looks like a UUID. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 409 | `ConflictError` | `CONFLICT`, `SLUG_TAKEN` | `SLUG_TAKEN`: the new slug is taken by another app or as a recent alias. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const app = await auth.apps.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { audit_retention_days: 365 });
@@ -150,7 +150,7 @@ The raw file as the body, once: `curl -T users.ndjson '<upload_url>'`. No `Autho
 | 410 | `APIError` | `GONE` | `upload_url_expired`: the URL is older than 15 minutes. Create a new upload. |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | `body_too_large`: over 20 MiB. Split the file. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | A `Content-Type` that is not the upload's format or `application/octet-stream`, or a `Content-Encoding`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const importUploadReceipt = await auth.endUsers.imports.uploads.send("pciu_3q2-7wQx0bWc9n4bPz1yV8kq5sHn6dRt0aLm2uFe4gY", { body: "raw body", content_type: "application/octet-stream" });
@@ -174,7 +174,7 @@ Returns total Auth apps owned by workspaces the caller is a member of, end-users
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const platformUserStats = await auth.stats.me();
@@ -190,7 +190,7 @@ Auth stats for a workspace.
 
 Active end users over 1, 7 and 30 days, total and new end users, production app count, last end-user activity and a daily active-users series, for the workspace's **production** apps only.
 
-**Active** means the end user signed in successfully or refreshed a session. Customer backends verify access tokens locally against the JWKS, so use between two refreshes is invisible to ProductCraft; resolution is bounded by each app's access-token lifetime.
+**Active** means the end user signed in successfully or refreshed a session. Customer backends verify access tokens locally against the JWKS, so use between two refreshes is invisible to Groundkit; resolution is bounded by each app's access-token lifetime.
 
 Days are UTC. Counts only: no end-user identifiers. Cached for up to 60 seconds (`generated_at`).
 
@@ -203,7 +203,7 @@ Days are UTC. Counts only: no end-user identifiers. Cached for up to 60 seconds 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `SERVICE_NOT_ENABLED` | Caller lacks `auth.read` on the workspace (including non-members), or Auth is not enabled on it (`SERVICE_NOT_ENABLED`). |
 | 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found. Today an unknown workspace answers 403 like every other workspace route, so callers cannot probe which ids exist. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const authWorkspaceStats = await auth.stats.retrieve();
@@ -240,7 +240,7 @@ Create a second app in the same workspace whose configuration matches this one �
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.create` on the source app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Source app not found. |
 | 409 | `ConflictError` | `CONFLICT`, `SLUG_TAKEN`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `SLUG_TAKEN`: the slug is already taken (including as a live rename alias). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const cloneApp = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").clone({ environment: "staging", slug: "acme-app-staging" });
@@ -263,7 +263,7 @@ Update app status (active, suspended, archived).
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found or caller is not a member. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const app = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").updateStatus({ status: "suspended" });
@@ -290,7 +290,7 @@ Mint a new hdk_live_* API key with an explicit permission scope. The raw key is 
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.create` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `idempotency_secret_not_replayable`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`: `Idempotency-Key` reused with a different request body. `idempotency_secret_not_replayable`: a retry of a create that already succeeded; `details.key_id` names that key, whose secret is not shown again. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const createApiKey = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").apiKeys.create({ name: "CI deploy bot", permissions: ["user.read", "user.list"] });
@@ -310,7 +310,7 @@ Revoke an API key. The key stops authenticating immediately; the row is kept (so
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No such key in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").apiKeys.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -332,7 +332,7 @@ List API keys for an app (no raw secret), newest first. Cursor-paginated: 20/pag
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Malformed `cursor`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const apiKey of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").apiKeys.list()) {
@@ -358,7 +358,7 @@ Mint a replacement for an existing key, carrying its name and permissions over. 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No such key in this app. |
 | 409 | `ConflictError` | `CONFLICT`, `idempotency_secret_not_replayable`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | The key is revoked or already expired, so there is nothing to roll over from: mint a new key instead. Or `idempotency_secret_not_replayable`: a retry of a rotation that already succeeded; `details.key_id` names the replacement, whose secret is not shown again. Or `IDEMPOTENCY_KEY_REUSE`: the `Idempotency-Key` was used with a different body. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const rotateApiKey = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").apiKeys.rotate("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { grace_hours: 24 });
@@ -386,7 +386,7 @@ The response is streamed: rows are walked in keyset batches and written as they 
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.audit.read`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found or caller is not a member. |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | More than 1,000,000 rows match. Narrow the window with `since` / `until` (or a tighter `action` / `actor_id` filter) and retry. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const response = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").auditLogs.export();
@@ -411,7 +411,7 @@ Append-only audit log for this app, newest first. Filter by `?action=`, `?actor_
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.audit.read`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found or caller is not a member. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const auditLog of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").auditLogs.list()) {
@@ -437,7 +437,7 @@ Remove the audit sink. Shipping stops immediately; the audit log itself is untou
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No audit sink configured. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").auditSink.disconnect();
@@ -462,7 +462,7 @@ Audit rows are POSTed in batches of up to 100, signed with the same `X-Auth-Sign
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const auditSink = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").auditSink.replace({ url: "https://siem.customer.example.com/ingest/productcraft-auth" });
@@ -483,7 +483,7 @@ Current audit sink for this app, or 404 when none is configured. Never returns t
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No audit sink configured. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const auditSink = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").auditSink.retrieve();
@@ -506,7 +506,7 @@ The new secret signs every batch from now on; the old one stops at once. Update 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No audit sink configured. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const auditSink = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").auditSink.rotateSecret();
@@ -529,7 +529,7 @@ Rows, in order: `destination` (not_set until a sink exists), `test_batch` (pass 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read`, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const setupStatus = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").auditSink.setupStatus();
@@ -579,7 +579,7 @@ Send `url`, `enabled` or both. `enabled: false` pauses export; `enabled: true` r
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No audit sink configured. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const auditSink = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").auditSink.update({ enabled: true });
@@ -602,7 +602,7 @@ Get the per-app auth config (signup, signin, password policy, sessions).
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const authConfig = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").authConfig.retrieve();
@@ -627,7 +627,7 @@ Update the per-app auth config. Only fields you pass are changed.
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `APP_HAS_NO_WORKSPACE` | `APP_HAS_NO_WORKSPACE`: `signup_requires_pak: true` on an app that belongs to no workspace, so no Platform API Key could ever be accepted for its sign-ups. |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `EMAIL_SENDER_NOT_VERIFIED` | `EMAIL_SENDER_NOT_VERIFIED`: `passwordless_email.enabled` switched on while the app's sender cannot send (no workspace default sender, or its domain is not verified in Mail). Not raised when Mail cannot be asked. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const authConfig = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").authConfig.update({ access_token_minutes: 60 });
@@ -653,7 +653,7 @@ Calls the provider's token endpoint with a dummy sign-in code. If the provider r
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or the provider is not configured for this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const providerCheck = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").authConfig.providers.check("google");
@@ -673,7 +673,7 @@ Remove the config for an (app, provider). Existing identity rows (people who alr
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown provider id. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").authConfig.providers.delete("google");
@@ -699,7 +699,7 @@ Fetches `{issuer}/.well-known/openid-configuration` (https only, public addresse
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `OIDC_DISCOVERY_FAILED` | Discovery failed (`OIDC_DISCOVERY_FAILED`); `details.reason` says why: - `discovery_not_https`: The issuer, or an endpoint its discovery document names, is not an https URL. - `discovery_blocked`: The issuer host resolves to a private or reserved address, which Auth never calls. - `discovery_unreachable`: The discovery document at {issuer}/.well-known/openid-configuration could not be fetched. - `discovery_invalid`: The discovery document is not valid: it must be JSON with authorization_endpoint, token_endpoint and jwks_uri. - `discovery_issuer_mismatch`: The `issuer` in the discovery document is not exactly the issuer you saved. Copy the issuer value from the document. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const oidcDiscoveryResult = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").authConfig.providers.discoverOidc({ issuer: "https://acme.okta.com" });
@@ -722,7 +722,7 @@ Each entry carries `status` (`ready` | `blocked` | `disabled` | `not_configured`
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const result = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").authConfig.providers.list();
@@ -744,7 +744,7 @@ Write or replace the config for an (app, provider). Validates the body via the p
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown provider or malformed config. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `OIDC_DISCOVERY_FAILED`, `MICROSOFT_TENANT_NOT_FOUND` | The provider could not be reached to validate the config: an OpenID Connect issuer's discovery document failed (`OIDC_DISCOVERY_FAILED`, `details.reason`), or a Microsoft verified-domain tenant is unknown to Microsoft (`MICROSOFT_TENANT_NOT_FOUND`). Nothing was saved. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const providerDetail = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").authConfig.providers.replace("google", { config: {} });
@@ -765,7 +765,7 @@ Get the config for one (app, provider). Secrets are redacted — `private_key_pr
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown provider id. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Provider not configured for this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const providerDetail = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").authConfig.providers.retrieve("google");
@@ -788,7 +788,7 @@ Partially update the config for an (app, provider). Only top-level keys present 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Provider not configured for this app. |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `OIDC_DISCOVERY_FAILED`, `MICROSOFT_TENANT_NOT_FOUND` | The provider could not be reached to validate the changed config: an OpenID Connect issuer's discovery document failed (`OIDC_DISCOVERY_FAILED`, `details.reason`), or a Microsoft verified-domain tenant is unknown to Microsoft (`MICROSOFT_TENANT_NOT_FOUND`). Nothing was saved. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const providerDetail = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").authConfig.providers.update("google", { config: {} });
@@ -811,7 +811,7 @@ Get the hosted sign-in branding (logo, accent colour, terms and privacy links).
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const appBranding = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").branding.retrieve();
@@ -836,7 +836,7 @@ Shown on the hosted sign-in pages (`auth.productcraft.co/a/{app_slug}/…`): the
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const appBranding = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").branding.update({ accent: "#4f46e5" });
@@ -863,7 +863,7 @@ Create a new M2M client.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller email not verified, or lacks `auth.create`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found or caller is not a member. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const m2mClientCreate = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").credentials.create({ name: "CI Pipeline" });
@@ -884,7 +884,7 @@ Delete an M2M client.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.delete`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | M2M client not found in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").credentials.delete("m2m_a1b2c3d4e5f6");
@@ -907,7 +907,7 @@ List M2M clients.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.list` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const credential of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").credentials.list()) {
@@ -931,7 +931,7 @@ Get M2M client details.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such M2M client in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const m2mClientDetail = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").credentials.retrieve("m2m_a1b2c3d4e5f6");
@@ -952,7 +952,7 @@ Rotate M2M client secret.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.rotate-secret`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | M2M client not found in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const m2mRotateSecret = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").credentials.rotate("m2m_a1b2c3d4e5f6");
@@ -975,7 +975,7 @@ Update M2M client status.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such M2M client in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const m2mClientDetail = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").credentials.update("m2m_a1b2c3d4e5f6", { is_active: true });
@@ -998,7 +998,7 @@ Set scopes for an M2M client.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such M2M client in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const result = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").credentials.updateScopes("m2m_a1b2c3d4e5f6", { permissions: ["user.read", "app.read"] });
@@ -1027,7 +1027,7 @@ Reads the zone through the provider's API and plans both records: `create`, or `
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `CUSTOM_DOMAIN_NOT_FOUND` | App or custom domain not found (`CUSTOM_DOMAIN_NOT_FOUND`). |
 | 409 | `ConflictError` | `CONFLICT`, `DNS_CONFLICTS`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `DNS_CONFLICTS`: something at the names blocks a record. Nothing was written; the body carries the full `plan` and `conflicts` next to `code` and `message`. Or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 502 | `InternalServerError` | `BAD_GATEWAY`, `PROVIDER_UNAVAILABLE`, `PROVIDER_ERROR` | The provider failed or did not answer (`PROVIDER_UNAVAILABLE`, `PROVIDER_ERROR`). Nothing was written unless the plan items say so. |
 
 ```ts
@@ -1052,7 +1052,7 @@ Asks the zone's own nameservers and a public resolver for both records, stores e
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `CUSTOM_DOMAIN_NOT_FOUND` | App or custom domain not found (`CUSTOM_DOMAIN_NOT_FOUND`). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const customDomain = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").customDomains.check("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1066,7 +1066,7 @@ const customDomain = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f"
 
 Add a custom domain (such as auth.acme.com) for this app's sign-in.
 
-Returns the two records to publish: a CNAME from the host to `edge_target`, and a TXT token at `_productcraft-auth.<host>` that proves the domain is yours. The zone and its DNS provider are detected, and the first check runs straight away, so `records[].state` and `conflicts` already say what is missing or in the way. Publish the records by hand, import `…/export`, or let `…/apply` write them with a short-lived provider token. The domain turns `active` once both records are seen. Sign-in tokens keep the canonical issuer (`https://api.auth.productcraft.co/{slug}`), so nothing changes for code that verifies them. One custom domain per app. While the feature is in early access it is switched on per workspace.
+Returns the two records to publish: a CNAME from the host to `edge_target`, and a TXT token at `_groundkit-auth.<host>` that proves the domain is yours (`_productcraft-auth.<host>` for domains added before the move to Groundkit). The zone and its DNS provider are detected, and the first check runs straight away, so `records[].state` and `conflicts` already say what is missing or in the way. Publish the records by hand, import `…/export`, or let `…/apply` write them with a short-lived provider token. The domain turns `active` once both records are seen. Sign-in tokens keep the canonical issuer (`https://api.auth.productcraft.co/{slug}`), so nothing changes for code that verifies them. One custom domain per app. While the feature is in early access it is switched on per workspace.
 
 - Params: `Auth.CustomDomainCreateParams`
 - Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
@@ -1079,7 +1079,7 @@ Returns the two records to publish: a CNAME from the host to `edge_target`, and 
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `FEATURE_NOT_ENABLED` | Caller lacks `auth.update` on this app, the app is suspended or archived, or custom domains are not switched on for the workspace (`FEATURE_NOT_ENABLED`). |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `CUSTOM_DOMAIN_EXISTS`, `HOSTNAME_TAKEN`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | The app already has a custom domain (`CUSTOM_DOMAIN_EXISTS`), the host is set up on another app (`HOSTNAME_TAKEN`), or the Idempotency-Key was reused with a different body (`IDEMPOTENCY_KEY_REUSE`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const customDomain = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").customDomains.create({ hostname: "auth.acme.com" });
@@ -1093,7 +1093,7 @@ const customDomain = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f"
 
 Remove the custom domain.
 
-The host stops serving this app at once and its certificate is no longer renewed. Your DNS records are not touched: delete the CNAME and the `_productcraft-auth` TXT record at your DNS provider. Sign-ins on the canonical host are unaffected.
+The host stops serving this app at once and its certificate is no longer renewed. Your DNS records are not touched: delete the CNAME and the ownership TXT record (`_groundkit-auth`, or `_productcraft-auth` on older domains) at your DNS provider. Sign-ins on the canonical host are unaffected.
 
 - Credential: [`workspace_key`](#workspace_key)
 
@@ -1103,7 +1103,7 @@ The host stops serving this app at once and its certificate is no longer renewed
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `CUSTOM_DOMAIN_NOT_FOUND` | App or custom domain not found (`CUSTOM_DOMAIN_NOT_FOUND`). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").customDomains.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1128,7 +1128,7 @@ Download the custom domain's DNS records as a BIND zone fragment or a CSV.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `CUSTOM_DOMAIN_NOT_FOUND` | App or custom domain not found (`CUSTOM_DOMAIN_NOT_FOUND`). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const response = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").customDomains.export("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { format: "bind" });
@@ -1153,7 +1153,7 @@ Each with its status and the last check of its records, plus `available`: whethe
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const customDomain of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").customDomains.list()) {
@@ -1179,7 +1179,7 @@ Reads stored state only; `POST …/check` runs a new DNS check.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `CUSTOM_DOMAIN_NOT_FOUND` | App or custom domain not found (`CUSTOM_DOMAIN_NOT_FOUND`). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const customDomain = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").customDomains.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1202,7 +1202,7 @@ Auth health for this app over the last 30 days: verification completion, sign-in
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | `appId` is not a UUID. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.audit.read` on this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const endUserInsights = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUserInsights.retrieve();
@@ -1226,7 +1226,7 @@ One end-user's recorded activity: their audit trail, their sessions with device/
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.audit.read` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No such end-user in this app. Same response as an account in another app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const endUserDetailInsights = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUserInsights.users.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1253,7 +1253,7 @@ Deletes every matched account in one transaction. Each deleted account gets an `
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.delete` on this app, or the app is suspended or archived. Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
@@ -1277,7 +1277,7 @@ Bulk-revoke sessions across a selection.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const bulkAffectedUsers = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.bulkRevokeSessions({ selection: { mode: "ids" } });
@@ -1300,7 +1300,7 @@ Bulk-assign a role across a selection.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.assign` on this app, cannot grant every permission the role carries, or the app is suspended or archived. Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App or role not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
@@ -1324,7 +1324,7 @@ Bulk-update status across a selection.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.update` on this app, or the app is suspended or archived. Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
@@ -1348,7 +1348,7 @@ Removes the account with its contacts, sessions and tenant memberships. Writes o
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.delete` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such end-user in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1374,7 +1374,7 @@ Streamed in keyset batches — neither the service nor the client holds the whol
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `STEP_UP_REQUIRED` | Caller lacks `auth.user.export`. Or a person's session has not confirmed it is them in the last 10 minutes (`STEP_UP_REQUIRED`; `details.methods` lists how, via `POST /v1/auth/step-up` on the Platform API, then retry). Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | More than 1,000,000 end-users match. Narrow the filters. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
@@ -1398,7 +1398,7 @@ List end-users in this app (cursor-paginated).
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown `signal` / `sort` / `order`, or a `cursor` minted under a different ordering than the one requested. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const endUser of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.list()) {
@@ -1444,7 +1444,7 @@ Get one end-user.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such end-user in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const endUserSummary = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1467,7 +1467,7 @@ Update end-user display name, primary email, or metadata keys (merged).
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such end-user in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const endUserSummary = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { display_name: "Ada Lovelace" });
@@ -1490,7 +1490,7 @@ Assign an end-user a role.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.assign` on this app, cannot grant every permission the role carries, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App, end-user or role not found in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const endUserRoleAssignment = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.updateRole("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { role_name: "admin" });
@@ -1513,7 +1513,7 @@ Change end-user status (active / suspended / deactivated).
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such end-user in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const endUserSummary = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.updateStatus("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { status: "suspended" });
@@ -1540,7 +1540,7 @@ Add a contact for an end-user (unverified).
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such end-user in this app. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Contact value already in use in this app. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const accountContact = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.contacts.create("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { type: "email", value: "ada@example.com" });
@@ -1562,7 +1562,7 @@ Delete a contact from an end-user.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App, end-user or contact not found. |
 | 409 | `ConflictError` | `CONFLICT` | Contact is the verified primary email; promote another email first. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.contacts.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1583,7 +1583,7 @@ List an end-user's contacts.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such end-user in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const accountContactList = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.contacts.list("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1605,7 +1605,7 @@ Promote a verified contact to primary.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App, end-user or contact not found. |
 | 409 | `ConflictError` | `CONFLICT` | Contact is not verified. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.contacts.promote("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1659,7 +1659,7 @@ Import end users from CSV or NDJSON. Returns 202 with a job (poll `GET .../impor
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `upload_pending`: nothing was sent to the upload yet. `upload_consumed`: another request imported it first. `IDEMPOTENCY_KEY_REUSE`: the key was used for another request. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | Body exceeds 20 MiB or 50,000 rows. Split and retry. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | Content-Type is not `text/csv` or `application/x-ndjson` (`text/plain`, `multipart/form-data` and `application/json` are refused), an unsupported charset, or a `Content-Encoding`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
@@ -1692,7 +1692,7 @@ Validate and count without writing or keeping anything. Returns 200 with aggrega
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `upload_pending`: nothing was sent to the upload yet. `upload_consumed`: another request imported it first. `IDEMPOTENCY_KEY_REUSE`: the key was used for another request. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE` | Body exceeds 20 MiB or 50,000 rows. Split and retry. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | Content-Type is not `text/csv` or `application/x-ndjson` (`text/plain`, `multipart/form-data` and `application/json` are refused), an unsupported charset, or a `Content-Encoding`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 502 | `InternalServerError` | `BAD_GATEWAY` | A person's session only: the Platform API could not say whether the session confirmed recently (`BAD_GATEWAY`). Nothing was changed; retry. |
 
 ```ts
@@ -1722,7 +1722,7 @@ Counts and policies only: neither the uploaded file nor the error report. Job ro
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const importItem of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.list()) {
@@ -1749,7 +1749,7 @@ Import job status and per-row error report. Never returns the uploaded file.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No such import job in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const importJob = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1778,7 +1778,7 @@ The server validates the mapping against `columns` (every issue in `details.issu
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `mapping_name_taken`: this app already has a mapping with that name. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.create({
@@ -1826,7 +1826,7 @@ Jobs that used it keep their own copy; their `mapping_id` becomes `null`. Audite
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such mapping in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1852,7 +1852,7 @@ Drafts (`name: null`) are not listed. Pass `header_fingerprint` to find mappings
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const mapping of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.list()) {
@@ -1877,7 +1877,7 @@ Read one import mapping (drafts included).
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such mapping in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -1931,7 +1931,7 @@ Naming a draft saves it (it then appears in the list). A changed `mapping` or `c
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such mapping in this app. |
 | 409 | `ConflictError` | `CONFLICT` | `mapping_name_taken`: this app already has a mapping with that name. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const importMapping = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.mappings.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { columns: ["email", "first_name", "last_name"] });
@@ -1959,7 +1959,7 @@ For files you do not want to send through the caller, such as an AI agent's cont
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT` | `upload_limit_reached`: the app already holds 10 uploads; import them or wait for them to expire. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const importUploadTicket = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.uploads.create({ format: "csv" });
@@ -1981,7 +1981,7 @@ Status of a staged upload: pending or uploaded, size and SHA-256. Never the file
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.user.import`, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | `upload_not_found`: no such upload of this app made by you, or it was imported or expired. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const importUpload = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.imports.uploads.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2006,7 +2006,7 @@ Pre-allocate an EndUser invite. Dispatches an invitation email via the workspace
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown role, or maxUses / expiresInHours out of range. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | An EndUser with this email already exists in the app. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const endUserInvite = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.invites.create({ email: "alice@example.com" });
@@ -2027,7 +2027,7 @@ Revoke an EndUser invite (soft-delete).
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.revoke` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such invite in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.invites.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2049,7 +2049,7 @@ List EndUser invites for this app, newest first. Filter by `?status=`.
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown `status` value. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const invite of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.invites.list()) {
@@ -2077,7 +2077,7 @@ Disables every enabled factor on the account, destroys its recovery codes, and r
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller's workspace policy does not allow `auth.user.factors.delete` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | No such end-user in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const requireMfaReenrollment = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.mfa.requireReenrollment("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2100,7 +2100,7 @@ Revoke every active session for an end-user.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such end-user in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").endUsers.sessions.revokeAll("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2123,7 +2123,7 @@ Remove a member from the app.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.delete` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or the account is not a member of this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").members.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2147,7 +2147,7 @@ List app members (PlatformUser view of EndUser memberships).
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.list` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const member of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").members.list()) {
@@ -2175,7 +2175,7 @@ Read the per-app notification settings. Absent row reads as defaults (notificati
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const appNotificationSettings = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").notificationSettings.retrieve();
@@ -2201,7 +2201,7 @@ Turning `notifications_via_envoi` on (from off) creates the default template of 
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `SENDER_ADDRESS_REQUIRED`, `EMAIL_SENDER_NOT_VERIFIED` | `SENDER_ADDRESS_REQUIRED`: `sender_mode: custom` with no `default_sender_address` (in the body or already saved). `EMAIL_SENDER_NOT_VERIFIED`: `notifications_via_envoi` switched on while the sender cannot send (no workspace default sender, or its domain is not verified in Mail); `details` names the sender. Not raised when Mail cannot be asked. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const appNotificationSettings = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").notificationSettings.update({ default_sender_address: "ada@example.com" });
@@ -2259,7 +2259,7 @@ Create a custom permission.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Permission collides with a system permission or already exists in this app, or the app has reached its custom-permission limit (`code` set). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const permission = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").permissions.create({ action: "read", resource: "project" });
@@ -2281,7 +2281,7 @@ Delete a custom permission.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived, or the key names a system permission. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such custom permission in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").permissions.delete("invoice.read");
@@ -2302,7 +2302,7 @@ List all permissions (system + custom).
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const result = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").permissions.list();
@@ -2327,7 +2327,7 @@ Returns the deduplicated set of permission strings that any handler in this user
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const enforcedPermissions = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").permissions.enforcement.list();
@@ -2352,7 +2352,7 @@ Assign a role to a user.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.assign` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, no such role in this app, or the account is not a member of this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const appMembership = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").roles.assign({ account_id: "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", role: "admin" });
@@ -2377,7 +2377,7 @@ Create a new role (no permissions yet — set them via PUT /:roleName/permission
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | A role with this name already exists in this app. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const role = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").roles.create({ name: "editor" });
@@ -2399,7 +2399,7 @@ Delete a custom role.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.delete` on this app, or the app is suspended or archived, or the role is a system role. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such role in this app. |
 | 409 | `ConflictError` | `CONFLICT`, `ROLE_IN_USE` | Role is still held (`ROLE_IN_USE`). The message names what holds it and `details` counts it: `{ app_members, tenant_members, pending_tenant_invites }`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").roles.delete("admin");
@@ -2423,7 +2423,7 @@ List all roles in an app. Filter by `?search=` on the role name.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const role of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").roles.list()) {
@@ -2447,7 +2447,7 @@ Get role details with permissions.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such role in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const role = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").roles.retrieve("admin");
@@ -2470,7 +2470,7 @@ Update role name or description.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such role in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const role = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").roles.update("admin", { description: "Updated description" });
@@ -2493,7 +2493,7 @@ Set permissions for a role (caller-narrowed: caller must hold every requested pe
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app, or the app is suspended or archived, or the caller does not hold every permission it is trying to grant. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or no such role in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const result = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").roles.updatePermissions("admin", { permissions: ["user.read", "role.create"] });
@@ -2516,7 +2516,7 @@ List all available permissions.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const result = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").roles.permissions.list();
@@ -2541,7 +2541,7 @@ Rows, in order: `signups` (attention while sign-ups are off), `redirect_origins`
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const setupStatus = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").setupStatus.retrieve();
@@ -2594,7 +2594,7 @@ Poll this after opening `start_url`. `state` turns `succeeded` (with `outcome` a
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App or sign-in test not found (tests are deleted after 24 hours). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const signInTest = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").signInTests.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2619,7 +2619,7 @@ Immediate and final; recorded as revoked by you (`revoked_by_type: platform_user
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.revoke` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `TENANT_API_KEY_NOT_FOUND` | `TENANT_API_KEY_NOT_FOUND`: no such key in this app (or app not found). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenantApiKeys.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2645,7 +2645,7 @@ Every tenant of the app, newest first, cursor-paginated (20 per page, max 100). 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found, or `tenant_id` names no tenant of this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const tenantApiKey of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenantApiKeys.list()) {
@@ -2673,7 +2673,7 @@ Includes the platform kill switch `suspended`. Requires `auth.read` on the app.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenantApiKeysConfig = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenantApiKeys.config.retrieve();
@@ -2700,7 +2700,7 @@ Fields you leave out keep their stored value. `suspended: true` is the kill swit
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.update` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenantApiKeysConfig = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenantApiKeys.config.update({ default_expiry_days: 7 });
@@ -2727,7 +2727,7 @@ Create a tenant in this app. Auth-admin lane; requires auth.tenant.create on the
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.tenant.create` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Slug already taken in this app, or no unique slug could be derived. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenant = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.create({ display_name: "Acme Co" });
@@ -2748,7 +2748,7 @@ Delete a tenant.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.tenant.delete` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App or tenant not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2772,7 +2772,7 @@ List tenants in this app, paginated by created_at desc.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.tenant.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const tenant of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.list()) {
@@ -2796,7 +2796,7 @@ Get a single tenant by id or display id.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.tenant.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App or tenant not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenant = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2820,7 +2820,7 @@ Update a tenant (display_name, slug, status, metadata).
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.tenant.update` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App or tenant not found. |
 | 409 | `ConflictError` | `CONFLICT` | Slug already taken in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenant = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { display_name: "Acme Inc" });
@@ -2846,7 +2846,7 @@ Invite an email address into a tenant. Returns the plaintext code once; only its
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | That email is already a member of the tenant, or already has a pending invite to it. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const createTenantInvite = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.invites.create("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { email: "alice@example.com", role_name: "member" });
@@ -2866,7 +2866,7 @@ Revoke a pending invite. Idempotent — a second revoke is a 204 no-op and fires
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant or invite not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.invites.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2889,7 +2889,7 @@ List a tenant's invites, newest first. Optional `?status=pending|revoked|expired
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown `status` value. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const invite of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.invites.list("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f")) {
@@ -2919,7 +2919,7 @@ Add a member to a tenant.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.tenant.members.add` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App, tenant or account not found in this app. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Account is already a member of this tenant. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const addMember = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.members.create("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { role_name: "member" });
@@ -2940,7 +2940,7 @@ Remove a member from a tenant.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.tenant.members.remove` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App, tenant or membership not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.members.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -2964,7 +2964,7 @@ List members of a tenant, newest membership first. Filter by `?search=` and/or `
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.tenant.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App or tenant not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const member of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.members.list("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f")) {
@@ -2990,7 +2990,7 @@ Change a member's role inside a tenant.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.tenant.members.update-role` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App, tenant or membership not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenantMembership = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").tenants.members.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { role_name: "admin" });
@@ -3013,7 +3013,7 @@ Get the unverified-account expiry setting and how many accounts it deleted in th
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const unverifiedAccountExpiryStatus = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").unverifiedAccountExpiry.retrieve();
@@ -3041,7 +3041,7 @@ Permanently deletes every account that qualifies under the app's `unverified_acc
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Expiry is off for this app and the request is not a dry run. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY` | `min_age_minutes` was sent for an app that is not a development app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const unverifiedAccountExpiryRun = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").unverifiedAccountExpiry.run({ dry_run: false });
@@ -3066,7 +3066,7 @@ Returns defaults with `enabled: false` and a null `rp_id` when passkeys have nev
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` on this app, or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webauthnConfig = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webauthnConfig.retrieve();
@@ -3089,7 +3089,7 @@ Set the per-app passkey (WebAuthn) relying-party settings.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 409 | `ConflictError` | `CONFLICT` | `rp_id` differs from the stored one while passkeys are registered. Every existing credential is bound to the old value and would stop verifying; remove them first. |
 | 412 | `APIError` | `PRECONDITION_FAILED` | The app has no `allowed_redirect_origins` configured, so `rp_id` cannot be validated. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webauthnConfig = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webauthnConfig.update({ enabled: true, rp_id: "example.com" });
@@ -3119,7 +3119,7 @@ Deliveries are signed with the Standard Webhooks headers `webhook-id`, `webhook-
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `WEBHOOK_ENDPOINT_LIMIT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Already 10 endpoints (`WEBHOOK_ENDPOINT_LIMIT`), or Idempotency-Key reused with a different body (`IDEMPOTENCY_KEY_REUSE`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY` | The URL points at a private, loopback or internal address. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webhookEndpoint = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.endpoints.create({ url: "https://api.acme.com/webhooks" });
@@ -3143,7 +3143,7 @@ Queued retries are dropped. Its past attempts stay in the event log until the ev
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` (reads) or `auth.update` (changes, Send test, replay), or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `WEBHOOK_ENDPOINT_NOT_FOUND` | No such endpoint here (`WEBHOOK_ENDPOINT_NOT_FOUND`). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.endpoints.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -3168,7 +3168,7 @@ At most 10, so this is always one page. Signing secrets are never returned here,
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` (reads) or `auth.update` (changes, Send test, replay), or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const endpoint of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.endpoints.list()) {
@@ -3194,7 +3194,7 @@ The endpoint's URL, subscription, on/off state, failure streak and the last 4 ch
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` (reads) or `auth.update` (changes, Send test, replay), or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `WEBHOOK_ENDPOINT_NOT_FOUND` | No such endpoint here (`WEBHOOK_ENDPOINT_NOT_FOUND`). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webhookEndpoint = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.endpoints.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -3221,7 +3221,7 @@ For `grace_hours` (default 24) the previous secret keeps signing too: `webhook-s
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` (reads) or `auth.update` (changes, Send test, replay), or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `WEBHOOK_ENDPOINT_NOT_FOUND` | No such endpoint here (`WEBHOOK_ENDPOINT_NOT_FOUND`). |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency-Key reused with a different body (`IDEMPOTENCY_KEY_REUSE`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webhookEndpoint = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.endpoints.rotateSecret("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { grace_hours: 24 });
@@ -3248,7 +3248,7 @@ Delivers the catalogue example of `event_type`, signed like any delivery, with `
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` (reads) or `auth.update` (changes, Send test, replay), or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `WEBHOOK_ENDPOINT_NOT_FOUND` | No such endpoint here (`WEBHOOK_ENDPOINT_NOT_FOUND`). |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency-Key reused with a different body (`IDEMPOTENCY_KEY_REUSE`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webhookDeliveryAttempt = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.endpoints.test("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { event_type: "user.signup" });
@@ -3276,7 +3276,7 @@ Only the fields sent change. `enabled: true` (or a new URL) also clears an autom
 | 404 | `NotFoundError` | `NOT_FOUND`, `WEBHOOK_ENDPOINT_NOT_FOUND` | No such endpoint here (`WEBHOOK_ENDPOINT_NOT_FOUND`). |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency-Key reused with a different body (`IDEMPOTENCY_KEY_REUSE`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY` | The new URL points at a private, loopback or internal address. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webhookEndpoint = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.endpoints.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { description: "Production receiver" });
@@ -3301,7 +3301,7 @@ Each type with a plain description, its group and an example `data` object (what
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` (reads) or `auth.update` (changes, Send test, replay), or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webhookEventTypeList = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.eventTypes.list();
@@ -3329,7 +3329,7 @@ Every event logged while at least one endpoint existed, with the latest state pe
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` (reads) or `auth.update` (changes, Send test, replay), or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const event of auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.events.list()) {
@@ -3359,7 +3359,7 @@ Same body and `webhook-id`, freshly signed, to every switched-on endpoint that r
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` (reads) or `auth.update` (changes, Send test, replay), or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `WEBHOOK_EVENT_NOT_FOUND`, `WEBHOOK_ENDPOINT_NOT_FOUND` | No such event here (`WEBHOOK_EVENT_NOT_FOUND`); events are kept for 30 days. Or No such endpoint here (`WEBHOOK_ENDPOINT_NOT_FOUND`). |
 | 409 | `ConflictError` | `CONFLICT`, `WEBHOOK_ENDPOINT_NOT_SUBSCRIBED`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `endpoint_id` is switched off or does not receive this event type (`WEBHOOK_ENDPOINT_NOT_SUBSCRIBED`), or Idempotency-Key reused with a different body (`IDEMPOTENCY_KEY_REUSE`). Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webhookEventReplay = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.events.replay("evt_3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -3383,7 +3383,7 @@ The event as it was sent (`type`, `data`) and every delivery attempt to every en
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller lacks `auth.read` (reads) or `auth.update` (changes, Send test, replay), or the app is suspended or archived. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `WEBHOOK_EVENT_NOT_FOUND` | No such event here (`WEBHOOK_EVENT_NOT_FOUND`); events are kept for 30 days. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const webhookEventDetail = await auth.admin.app("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f").webhooks.events.retrieve("evt_3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -3462,7 +3462,7 @@ Exchange a `heimdall_code` (received on the web-flow callback redirect) for Auth
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Code is unknown, expired, or already redeemed. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Code does not belong to this `appSlug`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const exchange = await auth.consumer("my-app").exchangeProviderCode({ code: "hc_8f14e45fceea167a5a36dedd4bea2543" });
@@ -3726,7 +3726,7 @@ Submit the provider-issued ID token from a native client (iOS ASAuthorizationCon
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | ID token verification failed (bad signature / issuer / audience / nonce / expired). |
 | 409 | `ConflictError` | `CONFLICT`, `link_required`, `account_exists_with_different_provider` | Email collides with an existing account. Response carries an error `code` of `link_required` (when the app's policy is `confirm`) or `account_exists_with_different_provider` (when `reject`). Sign in with the original method to link. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const signin = await auth.consumer("my-app").signinWithProvider("google", {
@@ -3869,7 +3869,7 @@ Call it when the user presses Allow, from your backend or your page, with the us
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired end-user access token. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `AGENT_AUTHORIZATION_NOT_FOUND`, `AGENT_ACCESS_DISABLED` | `AGENT_AUTHORIZATION_NOT_FOUND`. Or `AGENT_ACCESS_DISABLED`: agent access is not turned on for this app. |
 | 409 | `ConflictError` | `CONFLICT`, `AGENT_AUTHORIZATION_DECIDED` | `AGENT_AUTHORIZATION_DECIDED`: already approved or denied. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const agentAuthorizationDecision = await auth.consumer("my-app").agentAccess.authorizations.approve("pcar_Q2xhdWRlLUNvZGUtZXhhbXBsZS1oYW5kbGU", { context: {} });
@@ -3892,7 +3892,7 @@ The user pressed Cancel. Send the browser to `redirect_to` (`error=access_denied
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired end-user access token. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `AGENT_AUTHORIZATION_NOT_FOUND`, `AGENT_ACCESS_DISABLED` | `AGENT_AUTHORIZATION_NOT_FOUND`. Or `AGENT_ACCESS_DISABLED`: agent access is not turned on for this app. |
 | 409 | `ConflictError` | `CONFLICT`, `AGENT_AUTHORIZATION_DECIDED` | `AGENT_AUTHORIZATION_DECIDED`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const agentAuthorizationDecision = await auth.consumer("my-app").agentAccess.authorizations.deny("pcar_Q2xhdWRlLUNvZGUtZXhhbXBsZS1oYW5kbGU");
@@ -3914,7 +3914,7 @@ Your consent page calls this with the `request` handle /authorize sent the brows
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired end-user access token. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `AGENT_AUTHORIZATION_NOT_FOUND`, `AGENT_ACCESS_DISABLED` | `AGENT_AUTHORIZATION_NOT_FOUND`: unknown, expired or bound to another user. Or `AGENT_ACCESS_DISABLED`: agent access is not turned on for this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const agentAuthorization = await auth.consumer("my-app").agentAccess.authorizations.retrieve("pcar_Q2xhdWRlLUNvZGUtZXhhbXBsZS1oYW5kbGU");
@@ -3939,7 +3939,7 @@ Requires `auth.agent_access.configure` on the app.
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.configure` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `APP_NOT_FOUND` | `APP_NOT_FOUND`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const agentAccessConfig = await auth.consumer("my-app").agentAccess.config.retrieve();
@@ -3964,7 +3964,7 @@ Call it on boot: your code is the source of truth for the resources (your MCP se
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.configure` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `APP_NOT_FOUND` | `APP_NOT_FOUND`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const agentAccessConfig = await auth.consumer("my-app").agentAccess.config.update({
@@ -3993,7 +3993,7 @@ Revokes the connection at once (refresh stops, introspection answers `{"active":
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.grants.manage` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `AGENT_GRANT_NOT_FOUND`, `APP_NOT_FOUND` | `AGENT_GRANT_NOT_FOUND`: unknown or already revoked. Or `APP_NOT_FOUND`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").agentAccess.grants.delete("agr_9xYk2LmQ0aBcDeFg");
@@ -4019,7 +4019,7 @@ For your own admin views, e.g. a workspace owner's list of every member's connec
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, malformed or revoked Platform API Key (`Authorization: Bearer pcft_live_…`). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.agent_access.grants.manage` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `APP_NOT_FOUND` | `APP_NOT_FOUND`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const grant of auth.consumer("my-app").agentAccess.grants.list()) {
@@ -4077,7 +4077,7 @@ Limits, all checked before the address is looked up: one email per address every
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PASSWORDLESS_DISABLED`, `BOT_PROTECTION_FAILED` | `PASSWORDLESS_DISABLED`: email sign-in is off for this app. Also: sign-in is disabled, a presented Platform API Key is invalid or lacks `auth.signup.create` on this app, `BOT_PROTECTION_FAILED`, or the app is suspended / archived. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` in the path matches no app (or no live rename alias for one). This is about the **app**, not the account — it is decided before any identifier, code or credential in the body is looked at, so it is never a signal about whether an account or a contact exists. |
-| 412 | `APIError` | `PRECONDITION_FAILED`, `ENVOI_NOT_ENABLED`, `ENVOI_SENDER_NOT_CONFIGURED`, `ENVOI_SENDER_NOT_READY`, `ENVOI_TEST_SENDER_MEMBERS_ONLY`, `ENVOI_TEMPLATE_NOT_CONFIGURED`, `ENVOI_APP_NOT_BOUND_TO_WORKSPACE` | The app cannot send the email: Mail notifications are off (`ENVOI_NOT_ENABLED`), no sender (`ENVOI_SENDER_NOT_CONFIGURED`), the workspace sender cannot send yet: none chosen or its domain is not verified (`ENVOI_SENDER_NOT_READY`, `details.reason`), the workspace sends from the shared ProductCraft test sender and the address is not a workspace member (`ENVOI_TEST_SENDER_MEMBERS_ONLY`), no sign-in template (`ENVOI_TEMPLATE_NOT_CONFIGURED`) or no workspace (`ENVOI_APP_NOT_BOUND_TO_WORKSPACE`). Decided before the address is looked up. |
+| 412 | `APIError` | `PRECONDITION_FAILED`, `ENVOI_NOT_ENABLED`, `ENVOI_SENDER_NOT_CONFIGURED`, `ENVOI_SENDER_NOT_READY`, `ENVOI_TEST_SENDER_MEMBERS_ONLY`, `ENVOI_TEMPLATE_NOT_CONFIGURED`, `ENVOI_APP_NOT_BOUND_TO_WORKSPACE` | The app cannot send the email: Mail notifications are off (`ENVOI_NOT_ENABLED`), no sender (`ENVOI_SENDER_NOT_CONFIGURED`), the workspace sender cannot send yet: none chosen or its domain is not verified (`ENVOI_SENDER_NOT_READY`, `details.reason`), the workspace sends from the shared Groundkit test sender and the address is not a workspace member (`ENVOI_TEST_SENDER_MEMBERS_ONLY`), no sign-in template (`ENVOI_TEMPLATE_NOT_CONFIGURED`) or no workspace (`ENVOI_APP_NOT_BOUND_TO_WORKSPACE`). Decided before the address is looked up. |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE` | The request body was sent as `application/x-www-form-urlencoded` (`UNSUPPORTED_MEDIA_TYPE`). This API is JSON-only: a form body is a CORS-simple request that skips preflight, so accepting one would widen the CSRF surface. Send `application/json`. Rejected in `main.ts` before routing, on every non-GET request. |
 | 429 | `RateLimitError` | `RATE_LIMITED`, `PASSWORDLESS_RATE_LIMITED` | `PASSWORDLESS_RATE_LIMITED`: one of the per-address, per-IP or per-app send limits above. Also: Per-IP rate limit (`RATE_LIMITED`): this path is in the `auth` bucket — 10 requests per minute per IP over a sliding 60-second window, shared across pods through Redis. Applied by `RateLimitMiddleware` before the handler runs, so it is reachable whatever the body says, and the response carries `Retry-After` in seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE`, `BOT_PROTECTION_UNAVAILABLE`, `ENVOI_NOT_WIRED` | `BOT_PROTECTION_UNAVAILABLE`, or Mail is not reachable from this deployment (`ENVOI_NOT_WIRED`). |
@@ -4134,7 +4134,7 @@ Verifies `current_password`, sets the new hash, and revokes every OTHER active s
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `PASSWORD_TOO_COMMON`, `PASSWORD_BREACHED` | The new password fails the app-configured policy, is on the common-password deny-list (`PASSWORD_TOO_COMMON`), appears in a public breach corpus (`PASSWORD_BREACHED`), or is identical to the current one. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Current password incorrect or no credential. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE` | The service is momentarily busy (`SERVICE_UNAVAILABLE`): too many password hashes or verifications are already running or queued on the instance that took the request. Nothing was changed and no attempt was counted. Retry after the number of seconds in the `Retry-After` header (also in `details.retry_after_seconds`). Decided by instance load only, never by the identifier or the account, so it reveals nothing about whether an account exists. |
 
 ```ts
@@ -4159,7 +4159,7 @@ Removes the EndUser, all sessions, and all related records inside this app. Cann
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token, unknown or inactive app, or the account/session is no longer active. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").me.deleteAccount();
@@ -4181,7 +4181,7 @@ Clears both the uploaded avatar and any provider-captured picture, and deletes t
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token, unknown or inactive app, or the account/session is no longer active. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `ACCOUNT_NOT_FOUND` | Account not found in this app (`ACCOUNT_NOT_FOUND`). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").me.deleteAvatar();
@@ -4202,7 +4202,7 @@ Returns the union of the app-level role permissions and the tenant-level role pe
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token, unknown or inactive app, or the account/session is no longer active. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const mePermissions = await auth.consumer("my-app").me.permissions();
@@ -4224,7 +4224,7 @@ Returns the EndUser identity, app membership, and role name. The flat `permissio
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Account not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const meProfile = await auth.consumer("my-app").me.retrieve();
@@ -4247,7 +4247,7 @@ Editable fields: `display_name` and `username`. The username is unique per app (
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 409 | `ConflictError` | `CONFLICT`, `USERNAME_TAKEN` | Requested username is already held by another account in this app (`USERNAME_TAKEN`). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const meUpdatedAccount = await auth.consumer("my-app").me.update({ display_name: "Ada Lovelace" });
@@ -4271,7 +4271,7 @@ PNG/JPEG/WEBP only — SVG is rejected (stored-XSS vector). ≤2 MB. Magic bytes
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 413 | `APIError` | `PAYLOAD_TOO_LARGE`, `AVATAR_TOO_LARGE` | File exceeds 2 MB (`AVATAR_TOO_LARGE`). |
 | 415 | `APIError` | `UNSUPPORTED_MEDIA_TYPE`, `AVATAR_INVALID_TYPE`, `AVATAR_MAGIC_MISMATCH` | Wrong mimetype, undecodable image, or content does not match the declared type (`AVATAR_INVALID_TYPE` / `AVATAR_MAGIC_MISMATCH`). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const avatarUrl = await auth.consumer("my-app").me.uploadAvatar({ file: new File(["…"], "image.png", { type: "image/png" }) });
@@ -4295,7 +4295,7 @@ Login events, password changes, and other security-relevant records, scoped to t
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token, unknown or inactive app, or the account/session is no longer active. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const activity of auth.consumer("my-app").me.activity.list()) {
@@ -4321,7 +4321,7 @@ Revokes the connection at once: its refresh token stops working and introspectio
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired end-user access token. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `AGENT_GRANT_NOT_FOUND` | `AGENT_GRANT_NOT_FOUND`: not yours, unknown or already revoked. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").me.agentGrants.delete("agr_9xYk2LmQ0aBcDeFg");
@@ -4345,7 +4345,7 @@ Live connections only (not revoked, not expired), newest first, at most 200. Sho
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired end-user access token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const agentGrant of auth.consumer("my-app").me.agentGrants.list()) {
@@ -4467,7 +4467,7 @@ Creates a pending factor and returns the type-specific enrollment payload. TOTP:
 | 404 | `NotFoundError` | `NOT_FOUND` | Email factors: `contact_id` names no email contact on this account. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 412 | `APIError` | `PRECONDITION_FAILED` | Email factors: the contact (or primary email) is unverified, or the app has not completed Mail setup for MFA codes. Passkeys: not enabled or not fully configured for this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const startEnrollment = await auth.consumer("my-app").me.mfa.factors.create({ type: "totp" });
@@ -4489,7 +4489,7 @@ Soft-disable. The row is preserved (with `disabled_at` set) for audit. Has no ef
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token, unknown or inactive app, or the account/session is no longer active. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Factor not found on this account. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").me.mfa.factors.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -4510,7 +4510,7 @@ Includes factors in any state (pending enrollment + enabled). Disabled factors a
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token, unknown or inactive app, or the account/session is no longer active. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const factorList = await auth.consumer("my-app").me.mfa.factors.list();
@@ -4533,7 +4533,7 @@ TOTP: submit two `codes` from consecutive 30-second windows. Email: submit the e
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Invalid or repeated codes. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const confirmEnrollment = await auth.consumer("my-app").me.mfa.factors.verify("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { code: "123456" });
@@ -4556,7 +4556,7 @@ Mints a fresh set of single-use recovery codes and invalidates every prior code 
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token, unknown or inactive app, or the account/session is no longer active. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const recoveryCodes = await auth.consumer("my-app").me.mfa.recoveryCodes.regenerate();
@@ -4655,7 +4655,7 @@ Sign the EndUser out of one device. The session's refresh token is destroyed; it
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token, unknown or inactive app, or the account/session is no longer active. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The app enforces permissions and the caller's role (or M2M scopes) lacks `session.revoke`. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").me.sessions.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -4677,7 +4677,7 @@ Each session includes a `current` flag identifying the one belonging to the bear
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token, unknown or inactive app, or the account/session is no longer active. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const session of auth.consumer("my-app").me.sessions.list()) {
@@ -4707,7 +4707,7 @@ Adds the caller to the invited tenant with the role the invite names, and consum
 | 404 | `NotFoundError` | `NOT_FOUND` | No such invite in this app. |
 | 409 | `ConflictError` | `CONFLICT` | Already a member of that tenant. |
 | 410 | `APIError` | `GONE` | Invite revoked, expired, or fully used. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const acceptedTenantInvite = await auth.consumer("my-app").me.tenantInvites.accept({ code: "tinv_9dK2mQ7pR4vXbN1sT6yZ0hLcJeW3fAgU" });
@@ -5044,7 +5044,7 @@ Inserts a `<resource>.<action>` row in the per-app permission catalogue. The res
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Conflicts with a system permission or already exists in this app. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerAdminPermission = await auth.consumer("my-app").permissions.create({ action: "read", resource: "project" });
@@ -5068,7 +5068,7 @@ The `permissionKey` path parameter is the literal `<resource>.<action>` string. 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Cannot delete system permissions. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Permission not found in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").permissions.delete("invoice.read");
@@ -5091,7 +5091,7 @@ Returns the union of system permissions (shared across every app — `is_system:
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired Consumer-API bearer: an EndUser or M2M token, or an app API key (`hdk_live_*` / `hdk_test_*`); or the account, session, M2M client or key is no longer active, or the key belongs to another app. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `APP_SUSPENDED`, `APP_ARCHIVED` | The app is suspended or archived (`APP_SUSPENDED` / `APP_ARCHIVED`), or the caller lacks `permission.read`: an app API key always needs it in its permissions; a role or M2M scopes need it once the app enforces permissions. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const result = await auth.consumer("my-app").permissions.list();
@@ -5117,7 +5117,7 @@ Creates a role with no permissions bound yet. Use `PUT /:roleName/permissions` t
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Role name already exists in this app. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerRole = await auth.consumer("my-app").roles.create({ name: "editor" });
@@ -5140,7 +5140,7 @@ System roles (`owner`, `admin`, `member`) cannot be deleted — attempts return 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Cannot delete a system role. |
 | 409 | `ConflictError` | `CONFLICT`, `ROLE_IN_USE` | `ROLE_IN_USE`: the role is held by at least one member. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").roles.delete("admin");
@@ -5166,7 +5166,7 @@ Cursor-paginated by `created_at`. Use the returned `next_cursor` in subsequent c
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired Consumer-API bearer: an EndUser or M2M token, or an app API key (`hdk_live_*` / `hdk_test_*`); or the account, session, M2M client or key is no longer active, or the key belongs to another app. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `APP_SUSPENDED`, `APP_ARCHIVED` | The app is suspended or archived (`APP_SUSPENDED` / `APP_ARCHIVED`), or the caller lacks `role.read`: an app API key always needs it in its permissions; a role or M2M scopes need it once the app enforces permissions. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const role of auth.consumer("my-app").roles.list()) {
@@ -5191,7 +5191,7 @@ Returns the role plus the flat `permissions[]` array currently bound. Use this t
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Role not found in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerRole = await auth.consumer("my-app").roles.retrieve("admin");
@@ -5214,7 +5214,7 @@ Renames are intentionally NOT supported — the role name is part of every issue
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Role not found in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerRole = await auth.consumer("my-app").roles.update("admin", { description: "Updated description" });
@@ -5239,7 +5239,7 @@ Destructive — the role's permission set is replaced wholesale with the supplie
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Caller is missing one or more permissions they're trying to grant. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Role not found in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const result = await auth.consumer("my-app").roles.updatePermissions("admin", { permissions: ["user.read", "role.create"] });
@@ -5268,7 +5268,7 @@ Returns the secret ONCE (`key`). Scopes must be grantable by the app and held by
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `TENANT_API_KEYS_NOT_ENABLED`, `TENANT_API_KEYS_SUSPENDED`, `TENANT_API_KEYS_APP_PROXY_ONLY`, `TENANT_CONTEXT_REQUIRED`, `TENANT_MEMBERSHIP_REQUIRED`, `TENANT_NOT_ACTIVE`, `TENANT_API_KEYS_FORBIDDEN`, `TENANT_API_KEY_SCOPE_ABOVE_CEILING`, `step_up_required` | `TENANT_API_KEYS_NOT_ENABLED` (the app has not enabled tenant API keys), `TENANT_API_KEYS_SUSPENDED`, `TENANT_API_KEYS_APP_PROXY_ONLY` (the app manages keys through its own backend; call it instead), `TENANT_CONTEXT_REQUIRED` (no active tenant on the session: switch tenant first), `TENANT_MEMBERSHIP_REQUIRED`, `TENANT_NOT_ACTIVE`, `TENANT_API_KEYS_FORBIDDEN` (your tenant role is not in the app's `manage_roles`), or a PAK refusal on `X-Heimdall-App-Key`. Also `TENANT_API_KEY_SCOPE_ABOVE_CEILING` (`details.scopes`: scopes your role does not hold) and `step_up_required` (`details.max_age_minutes`). |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `TENANT_API_KEY_LIMIT`, `idempotency_secret_not_replayable`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `TENANT_API_KEY_LIMIT` (25 active keys), `idempotency_secret_not_replayable` (`details.key_id`), or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenantApiKey = await auth.consumer("my-app").tenantApiKeys.create({ name: "CI e2e", scopes: ["disputes.read", "audit.read"] });
@@ -5291,7 +5291,7 @@ Immediate and final. Idempotent: revoking a revoked key is a 204 that changes no
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid end-user bearer token (M2M tokens, PAKs and API keys are refused). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `TENANT_API_KEYS_NOT_ENABLED`, `TENANT_API_KEYS_SUSPENDED`, `TENANT_API_KEYS_APP_PROXY_ONLY`, `TENANT_CONTEXT_REQUIRED`, `TENANT_MEMBERSHIP_REQUIRED`, `TENANT_NOT_ACTIVE`, `TENANT_API_KEYS_FORBIDDEN` | `TENANT_API_KEYS_NOT_ENABLED` (the app has not enabled tenant API keys), `TENANT_API_KEYS_SUSPENDED`, `TENANT_API_KEYS_APP_PROXY_ONLY` (the app manages keys through its own backend; call it instead), `TENANT_CONTEXT_REQUIRED` (no active tenant on the session: switch tenant first), `TENANT_MEMBERSHIP_REQUIRED`, `TENANT_NOT_ACTIVE`, `TENANT_API_KEYS_FORBIDDEN` (your tenant role is not in the app's `manage_roles`), or a PAK refusal on `X-Heimdall-App-Key`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `TENANT_API_KEY_NOT_FOUND` | `TENANT_API_KEY_NOT_FOUND`: no such key in your active tenant (or app not found). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").tenantApiKeys.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -5343,7 +5343,7 @@ Newest first, cursor-paginated (20 per page, max 100). Secrets are never returne
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing or invalid end-user bearer token (M2M tokens, PAKs and API keys are refused). |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `TENANT_API_KEYS_NOT_ENABLED`, `TENANT_API_KEYS_SUSPENDED`, `TENANT_API_KEYS_APP_PROXY_ONLY`, `TENANT_CONTEXT_REQUIRED`, `TENANT_MEMBERSHIP_REQUIRED`, `TENANT_NOT_ACTIVE`, `TENANT_API_KEYS_FORBIDDEN` | `TENANT_API_KEYS_NOT_ENABLED` (the app has not enabled tenant API keys), `TENANT_API_KEYS_SUSPENDED`, `TENANT_API_KEYS_APP_PROXY_ONLY` (the app manages keys through its own backend; call it instead), `TENANT_CONTEXT_REQUIRED` (no active tenant on the session: switch tenant first), `TENANT_MEMBERSHIP_REQUIRED`, `TENANT_NOT_ACTIVE`, `TENANT_API_KEYS_FORBIDDEN` (your tenant role is not in the app's `manage_roles`), or a PAK refusal on `X-Heimdall-App-Key`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const tenantApiKey of auth.consumer("my-app").tenantApiKeys.list()) {
@@ -5373,7 +5373,7 @@ Mints a replacement with the same name and scopes and returns its secret ONCE. Y
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `TENANT_API_KEYS_NOT_ENABLED`, `TENANT_API_KEYS_SUSPENDED`, `TENANT_API_KEYS_APP_PROXY_ONLY`, `TENANT_CONTEXT_REQUIRED`, `TENANT_MEMBERSHIP_REQUIRED`, `TENANT_NOT_ACTIVE`, `TENANT_API_KEYS_FORBIDDEN`, `TENANT_API_KEY_SCOPE_ABOVE_CEILING`, `step_up_required` | `TENANT_API_KEYS_NOT_ENABLED` (the app has not enabled tenant API keys), `TENANT_API_KEYS_SUSPENDED`, `TENANT_API_KEYS_APP_PROXY_ONLY` (the app manages keys through its own backend; call it instead), `TENANT_CONTEXT_REQUIRED` (no active tenant on the session: switch tenant first), `TENANT_MEMBERSHIP_REQUIRED`, `TENANT_NOT_ACTIVE`, `TENANT_API_KEYS_FORBIDDEN` (your tenant role is not in the app's `manage_roles`), or a PAK refusal on `X-Heimdall-App-Key`. Also `TENANT_API_KEY_SCOPE_ABOVE_CEILING` and `step_up_required`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `TENANT_API_KEY_NOT_FOUND` | `TENANT_API_KEY_NOT_FOUND`: no such key in your active tenant (or app not found). |
 | 409 | `ConflictError` | `CONFLICT`, `TENANT_API_KEY_NOT_ACTIVE`, `TENANT_API_KEY_SCOPE_NOT_GRANTABLE`, `idempotency_secret_not_replayable`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `TENANT_API_KEY_NOT_ACTIVE` (revoked or expired keys cannot be rotated), `TENANT_API_KEY_SCOPE_NOT_GRANTABLE` (the app no longer offers one of its scopes), `idempotency_secret_not_replayable`, or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenantApiKey = await auth.consumer("my-app").tenantApiKeys.rotate("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { expires_in_days: 7 });
@@ -5397,7 +5397,7 @@ For your own audit trail: record why a key you saw go inactive died (revoked in 
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.introspect` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND`, `TENANT_API_KEY_NOT_FOUND` | `TENANT_API_KEY_NOT_FOUND`: no such key in this app (or app not found). |
 | 409 | `ConflictError` | `CONFLICT` | The app has no workspace binding, so no PAK can act on it. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenantApiKeyStatus = await auth.consumer("my-app").tenantApiKeys.status("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -5423,7 +5423,7 @@ Requires `auth.tenant.api_keys.configure` on the app.
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.configure` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT` | The app has no workspace binding, so no PAK can act on it. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenantApiKeysConfig = await auth.consumer("my-app").tenantApiKeys.config.retrieve();
@@ -5450,7 +5450,7 @@ Call it on boot: your code is the source of truth for the scopes a key can carry
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `PAK_WORKSPACE_MISMATCH` | `PAK_WORKSPACE_MISMATCH` (the PAK belongs to another workspace than the app), or the PAK's policy does not allow `auth.tenant.api_keys.configure` on `pcft:auth:app/<appId>`. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | The app has no workspace binding, so no PAK can act on it. Or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const tenantApiKeysConfig = await auth.consumer("my-app").tenantApiKeys.config.update({ default_expiry_days: 7 });
@@ -5477,7 +5477,7 @@ Create a tenant inside this app. Returns the new tenant with a `display_id` (`tn
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK policy denies action. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Slug already taken in this app. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerTenant = await auth.consumer("my-app").tenants.create({ display_name: "Acme Co" });
@@ -5497,7 +5497,7 @@ Delete a tenant. Cascades to tenant_membership rows; account rows are unaffected
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").tenants.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -5522,7 +5522,7 @@ List tenants in this app, paginated by created_at desc. PAK must hold auth.tenan
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK policy denies `auth.tenant.read` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App not found (or the PAK belongs to another workspace). |
 | 409 | `ConflictError` | `CONFLICT` | App has no workspace binding; PAK access refused. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const tenant of auth.consumer("my-app").tenants.list()) {
@@ -5545,7 +5545,7 @@ Fetch a single tenant by its UUID or `tnt_<12hex>` display id. PAK must hold aut
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerTenant = await auth.consumer("my-app").tenants.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -5568,7 +5568,7 @@ Patch a tenant. Any subset of {display_name, slug, status, metadata}. PAK must h
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant not found. |
 | 409 | `ConflictError` | `CONFLICT` | Slug collision. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerTenant = await auth.consumer("my-app").tenants.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { display_name: "Acme Inc" });
@@ -5597,7 +5597,7 @@ Unlike `POST /members`, nothing is granted until the invitee accepts at `POST /:
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK policy denies action. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | That email is already a member of the tenant, or already has a pending invite to it. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const createTenantInvite = await auth.consumer("my-app").tenants.invites.create("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { email: "alice@example.com", role_name: "member" });
@@ -5617,7 +5617,7 @@ Revoke a pending invite. Idempotent — revoking an already-revoked invite is a 
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant or invite not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").tenants.invites.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -5642,7 +5642,7 @@ Codes are never returned here — only the digest is stored. Use `status=pending
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown `status` value. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const invite of auth.consumer("my-app").tenants.invites.list("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f")) {
@@ -5671,7 +5671,7 @@ Add a member to a tenant. Pass `accountId` for an existing user, or `email` (+ o
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant or account not found. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Account is already a member of this tenant. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerAddMember = await auth.consumer("my-app").tenants.members.create("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { role_name: "member" });
@@ -5691,7 +5691,7 @@ Remove a member from a tenant. The underlying account row stays in the app — o
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant or membership not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").tenants.members.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -5716,7 +5716,7 @@ List members of a tenant. Cursor-paginated by joined_at desc. Filter by `?search
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | PAK policy denies `auth.tenant.read` on this app. |
 | 404 | `NotFoundError` | `NOT_FOUND` | App or tenant not found (or the PAK belongs to another workspace). |
 | 409 | `ConflictError` | `CONFLICT` | App has no workspace binding; PAK access refused. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const member of auth.consumer("my-app").tenants.members.list("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f")) {
@@ -5741,7 +5741,7 @@ Change a member's role. PAK must hold auth.tenant.members.update-role.
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Unknown role. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Tenant or membership not found. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerTenantMembership = await auth.consumer("my-app").tenants.members.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { role_name: "admin" });
@@ -5770,7 +5770,7 @@ What is NOT distinct: the password policy. A supplied `password` goes through th
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `PASSWORD_TOO_COMMON`, `PASSWORD_BREACHED` | Invalid email, unknown role, or a password that fails the app policy — `PASSWORD_TOO_COMMON` / `PASSWORD_BREACHED`. |
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | Email or username already in use. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 | 503 | `InternalServerError` | `SERVICE_UNAVAILABLE` | The service is momentarily busy (`SERVICE_UNAVAILABLE`): too many password hashes or verifications are already running or queued on the instance that took the request. Nothing was changed and no attempt was counted. Retry after the number of seconds in the `Retry-After` header (also in `details.retry_after_seconds`). Decided by instance load only, never by the identifier or the account, so it reveals nothing about whether an account exists. |
 
 ```ts
@@ -5794,7 +5794,7 @@ Removes the account, its sessions, contacts, and tenant memberships. Audit rows 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired Consumer-API bearer: an EndUser or M2M token, or an app API key (`hdk_live_*` / `hdk_test_*`); or the account, session, M2M client or key is no longer active, or the key belongs to another app. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `APP_SUSPENDED`, `APP_ARCHIVED` | The app is suspended or archived (`APP_SUSPENDED` / `APP_ARCHIVED`), or the caller lacks `user.delete`: an app API key always needs it in its permissions; a role or M2M scopes need it once the app enforces permissions. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").users.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -5820,7 +5820,7 @@ Cursor-paginated. Supports the same `status` and `search` filters as the auth-ad
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired Consumer-API bearer: an EndUser or M2M token, or an app API key (`hdk_live_*` / `hdk_test_*`); or the account, session, M2M client or key is no longer active, or the key belongs to another app. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `APP_SUSPENDED`, `APP_ARCHIVED` | The app is suspended or archived (`APP_SUSPENDED` / `APP_ARCHIVED`), or the caller lacks `user.list`: an app API key always needs it in its permissions; a role or M2M scopes need it once the app enforces permissions. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 for await (const user of auth.consumer("my-app").users.list()) {
@@ -5843,7 +5843,7 @@ Read one end-user.
 |---|---|---|---|
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired bearer token. |
 | 404 | `NotFoundError` | `NOT_FOUND` | End-user not found in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerAdminEndUser = await auth.consumer("my-app").users.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -5868,7 +5868,7 @@ Email update promotes an existing contact to primary (not for creating new conta
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired Consumer-API bearer: an EndUser or M2M token, or an app API key (`hdk_live_*` / `hdk_test_*`); or the account, session, M2M client or key is no longer active, or the key belongs to another app. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `APP_SUSPENDED`, `APP_ARCHIVED` | The app is suspended or archived (`APP_SUSPENDED` / `APP_ARCHIVED`), or the caller lacks `user.update`: an app API key always needs it in its permissions; a role or M2M scopes need it once the app enforces permissions. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app, or the end-user is not in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerAdminEndUser = await auth.consumer("my-app").users.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { display_name: "Ada Lovelace" });
@@ -5893,7 +5893,7 @@ Sets `app_membership.role_id` for the target user. For M2M callers the assignabl
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired Consumer-API bearer: an EndUser or M2M token, or an app API key (`hdk_live_*` / `hdk_test_*`); or the account, session, M2M client or key is no longer active, or the key belongs to another app. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `APP_SUSPENDED`, `APP_ARCHIVED` | The app is suspended or archived (`APP_SUSPENDED` / `APP_ARCHIVED`), or the caller lacks `role.assign`: an app API key always needs it in its permissions; a role or M2M scopes need it once the app enforces permissions. Also returned when an EndUser admin tries to assign a role carrying permissions they do not hold. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerAdminRoleAssignment = await auth.consumer("my-app").users.updateRole("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { role_name: "member" });
@@ -5918,7 +5918,7 @@ Setting status to `suspended` or `deactivated` also revokes all active sessions 
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, invalid or expired Consumer-API bearer: an EndUser or M2M token, or an app API key (`hdk_live_*` / `hdk_test_*`); or the account, session, M2M client or key is no longer active, or the key belongs to another app. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN`, `APP_SUSPENDED`, `APP_ARCHIVED` | The app is suspended or archived (`APP_SUSPENDED` / `APP_ARCHIVED`), or the caller lacks `user.update`: an app API key always needs it in its permissions; a role or M2M scopes need it once the app enforces permissions. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app, or the end-user is not in this app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const consumerAdminEndUser = await auth.consumer("my-app").users.updateStatus("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { status: "active" });
@@ -5948,7 +5948,7 @@ Creates the factor in the enabled state. TOTP: returns the cleartext secret + ot
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app (or the PAK belongs to another workspace), or the user is not in this app. Email factors: `contact_id` names no email contact on the account. |
 | 409 | `ConflictError` | `CONFLICT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | The app has no workspace binding, so PAK access is refused until configured. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 412 | `APIError` | `PRECONDITION_FAILED` | Email factors: the contact (or primary email) is unverified, or the app has not completed Mail setup for MFA codes. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const adminProvisionFactor = await auth.consumer("my-app").users.factors.create("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", { type: "totp" });
@@ -5970,7 +5970,7 @@ Disable a user's MFA factor.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The PAK policy denies `auth.user.factors.delete` on this app's URN. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app (or the PAK belongs to another workspace), or the user is not in this app. Also when the factor is not on that user. |
 | 409 | `ConflictError` | `CONFLICT` | The app has no workspace binding, so PAK access is refused until configured. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 await auth.consumer("my-app").users.factors.delete("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f", "3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -5992,7 +5992,7 @@ List a user's MFA factors.
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | The PAK policy denies `auth.user.factors.read` on this app's URN. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app (or the PAK belongs to another workspace), or the user is not in this app. |
 | 409 | `ConflictError` | `CONFLICT` | The app has no workspace binding, so PAK access is refused until configured. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const factorList = await auth.consumer("my-app").users.factors.list("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
@@ -6019,7 +6019,7 @@ Token source: `body.token` if provided, else the `Authorization: Bearer <jwt>` h
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Request validation failed, neither `permission` nor `permissions` given, or no JWT supplied (body `token` or `Authorization: Bearer`). |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const authorize = await auth.consumer("my-app").verify.authorize({ permission: "invoice.read" });
@@ -6044,7 +6044,7 @@ Token source: `body.token` if provided, else the `Authorization: Bearer <jwt>` h
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Request validation failed, a check has neither `permission` nor `permissions`, or no JWT supplied (body `token` or `Authorization: Bearer`). |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const authorizeBatch = await auth.consumer("my-app").verify.authorizeBatch({ checks: [{}] });
@@ -6069,7 +6069,7 @@ Token source: `body.token` if provided, else the `Authorization: Bearer <jwt>` h
 |---|---|---|---|
 | 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | Request validation failed (empty `token`), or no JWT supplied: neither `token` in the body nor an `Authorization: Bearer` header. |
 | 404 | `NotFoundError` | `NOT_FOUND` | The `:appSlug` matches no app. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const verify = await auth.consumer("my-app").verify.token({ token: "eyJhbGciOiJSUzI1NiIsImtpZCI6ImsxIn0.eyJzdWIiOiJ1c3JfMSJ9.c2lnbmF0dXJl" });
@@ -6092,7 +6092,7 @@ Returns the JSON Web Key Set used to sign EndUser and M2M access tokens for this
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 404 | `NotFoundError` | `NOT_FOUND` | App slug does not match an app in this workspace. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const jwks = await auth.consumer("my-app").wellKnown.jwks();
@@ -6113,7 +6113,7 @@ Returns `issuer`, `jwks_uri`, `token_endpoint`, `introspection_endpoint`, `useri
 | Status | Error class | Codes | When |
 |---|---|---|---|
 | 404 | `NotFoundError` | `NOT_FOUND` | App slug does not match an app in this workspace. |
-| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | Rate limited: too many requests from this client IP (or API key) in the last 60 seconds (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
 const openIdConfiguration = await auth.consumer("my-app").wellKnown.openidConfiguration();
@@ -6139,7 +6139,7 @@ An access token from this app's client-credentials grant (`POST /{app_slug}/v1/o
 
 ### `workspace_key`
 
-A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_KEY`) or a signed-in ProductCraft platform session token. Its workspace policy decides what it may do.
+A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_KEY`) or a signed-in Groundkit platform session token. Its workspace policy decides what it may do.
 
 ## Error codes
 
@@ -6219,7 +6219,7 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `ENVOI_NOT_WIRED` | Mail client not wired in this deployment. |
 | `ENVOI_SENDER_NOT_CONFIGURED` | No sender address is set for this notification. |
 | `ENVOI_SENDER_NOT_READY` | The workspace default sender cannot send yet (none chosen, or its domain is not verified). |
-| `ENVOI_TEST_SENDER_MEMBERS_ONLY` | The workspace sends from the shared ProductCraft test sender (no verified domain yet), which only emails members of the workspace; this address is not one. |
+| `ENVOI_TEST_SENDER_MEMBERS_ONLY` | The workspace sends from the shared Groundkit test sender (no verified domain yet), which only emails members of the workspace; this address is not one. |
 | `ENVOI_TEMPLATE_NOT_CONFIGURED` | No Mail template is set for this notification. |
 | `FEATURE_NOT_ENABLED` | Custom domains are not available for this workspace yet. |
 | `HOSTNAME_RESERVED` | That host name is reserved and cannot be used. |
@@ -6254,7 +6254,7 @@ A workspace API key (`pcft_live_…`, what the SDKs read from `PRODUCTCRAFT_API_
 | `SIGN_IN_TEST_INVALID` | This sign-in test link is unknown, already used or expired. Start a new test from the console. |
 | `SLUG_TAKEN` | The clone needs a slug of its own. |
 | `SLUG_UUID_SHAPED` | A slug cannot look like a UUID. |
-| `STEP_UP_REQUIRED` | A person's ProductCraft session must confirm it is them (a fresh two-step check or password, `POST /v1/auth/step-up` on the Platform API) before a bulk change, import or export of end users; `details.methods` lists how. Workspace API keys, MCP connections and OAuth tokens are never asked. |
+| `STEP_UP_REQUIRED` | A person's Groundkit session must confirm it is them (a fresh two-step check or password, `POST /v1/auth/step-up` on the Platform API) before a bulk change, import or export of end users; `details.methods` lists how. Workspace API keys, MCP connections and OAuth tokens are never asked. |
 | `TENANT_API_KEYS_APP_PROXY_ONLY` | Tenant API keys for this app are managed through the app, not directly. |
 | `TENANT_API_KEYS_FORBIDDEN` | Your tenant role cannot manage API keys. |
 | `TENANT_API_KEYS_NOT_ENABLED` | Tenant API keys are not enabled for this app. |
