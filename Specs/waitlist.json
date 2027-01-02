@@ -621,7 +621,7 @@
           },
           "url": {
             "description": "Destination URL (must be https in prod)",
-            "example": "https://example.com/webhooks/productcraft",
+            "example": "https://example.com/webhooks/groundkit",
             "type": "string"
           }
         },
@@ -1446,7 +1446,7 @@
                 "$ref": "#/components/schemas/WaitlistErrorCode"
               }
             ],
-            "description": "Stable, machine-readable error code; branch on this, not on `message`. Always present. A route-specific code when the route defines one, otherwise the generic code for the status (`NOT_FOUND`, `VALIDATION_ERROR`, `RATE_LIMITED`, ...). Open set: accept codes you do not know. Each code is documented at https://productcraft.co/docs/errors#<code>.",
+            "description": "Stable, machine-readable error code; branch on this, not on `message`. Always present. A route-specific code when the route defines one, otherwise the generic code for the status (`NOT_FOUND`, `VALIDATION_ERROR`, `RATE_LIMITED`, ...). Open set: accept codes you do not know. Each code is documented at https://groundkit.dev/docs/errors#<code>.",
             "example": "NOT_FOUND"
           },
           "details": {
@@ -3049,7 +3049,7 @@
           },
           "url": {
             "description": "New URL",
-            "example": "https://example.com/webhooks/productcraft",
+            "example": "https://example.com/webhooks/groundkit",
             "type": "string"
           }
         },
@@ -3584,13 +3584,13 @@
             "type": "string"
           }
         ],
-        "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://productcraft.co/docs/errors#<code>.",
+        "description": "Error codes this API returns (open set: a client must accept codes it does not know; new codes are not a breaking change). Each is documented at https://groundkit.dev/docs/errors#<code>.",
         "x-enum-descriptions": {
           "ACCESS_CODE_INVALID": "No such access code on this waitlist.",
           "ACCESS_CODE_USED": "The access code has already been redeemed.",
           "BAD_GATEWAY": "An upstream service returned an invalid response.",
           "BAD_REQUEST": "The request is malformed (not valid JSON, a bad header, an unusable parameter).",
-          "CONFIRMATION_EMAIL_MEMBERS_ONLY": "The workspace has no verified sender yet and sends from the shared ProductCraft test sender, which only emails members of the workspace; nothing was stored.",
+          "CONFIRMATION_EMAIL_MEMBERS_ONLY": "The workspace has no verified sender yet and sends from the shared Groundkit test sender, which only emails members of the workspace; nothing was stored.",
           "CONFIRMATION_EMAIL_UNAVAILABLE": "Email confirmation is on but the confirmation email cannot be sent right now (`details.reason`); nothing was stored.",
           "CONFLICT": "The request conflicts with the current state of the resource.",
           "EMAILS_OFF": "Email confirmation cannot be turned on while Waitlist emails are off.",
@@ -3639,7 +3639,7 @@
           "from_domain_not_verified": "The From domain is not an active sending domain of this workspace (`details: { fqdn, reason }`).",
           "no_default_sender": "No `from` and the workspace has no default sender."
         },
-        "x-pc-error-docs": "https://productcraft.co/docs/errors#{code}",
+        "x-pc-error-docs": "https://groundkit.dev/docs/errors#{code}",
         "x-pc-error-status": {
           "IDEMPOTENCY_IN_PROGRESS": 409,
           "IDEMPOTENCY_KEY_REUSE": 409,
@@ -5054,7 +5054,7 @@
   },
   "info": {
     "contact": {},
-    "description": "Waitlists for the ProductCraft platform: create waitlists, take sign-ups from your own form (public, no key), approve or reject entries, run referral and A/B variants, and get sign-up events by webhook.\n\n## Rate limits\n\nEvery `/v1` route is limited per client IP to 20 requests per second and 600 per minute. Each response carries `X-RateLimit-Limit-short`, `X-RateLimit-Remaining-short`, `X-RateLimit-Reset-short` (the one-second window) and the same three with `-long` (the one-minute window). Over either limit the response is `429` with code `RATE_LIMITED` and a `Retry-After` header in seconds.",
+    "description": "Waitlists for the Groundkit platform: create waitlists, take sign-ups from your own form (public, no key), approve or reject entries, run referral and A/B variants, and get sign-up events by webhook.\n\n## Rate limits\n\nEvery `/v1` route is limited per client IP to 20 requests per second and 600 per minute. Each response carries `X-RateLimit-Limit-short`, `X-RateLimit-Remaining-short`, `X-RateLimit-Reset-short` (the one-second window) and the same three with `-long` (the one-minute window). Over either limit the response is `429` with code `RATE_LIMITED` and a `Retry-After` header in seconds.",
     "title": "Waitlist API",
     "version": "0.1.0"
   },
@@ -5393,7 +5393,7 @@
                 }
               }
             },
-            "description": "Waitlist is not active or is full. Code `LIMIT_EXCEEDED` instead: the workspace has as many sign-ups as its plan allows (Free: 1,000 across all its waitlists; `details`: `resource`, `max`, `current`). The owner can upgrade under Workspace > Billing; sign-ups already on the list are kept. Code `CONFIRMATION_EMAIL_MEMBERS_ONLY`: email confirmation is on and the workspace has no verified sender yet, so its email goes out from the shared ProductCraft test sender, which only emails members of the workspace; this address is not one. Nothing is stored; show the message to the visitor.",
+            "description": "Waitlist is not active or is full. Code `LIMIT_EXCEEDED` instead: the workspace has as many sign-ups as its plan allows (Free: 1,000 across all its waitlists; `details`: `resource`, `max`, `current`). The owner can upgrade under Workspace > Billing; sign-ups already on the list are kept. Code `CONFIRMATION_EMAIL_MEMBERS_ONLY`: email confirmation is on and the workspace has no verified sender yet, so its email goes out from the shared Groundkit test sender, which only emails members of the workspace; this address is not one. Nothing is stored; show the message to the visitor.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -5798,7 +5798,7 @@
     },
     "/v1/waitlists/{workspace_slug}/{waitlist_slug}/entries/resend-confirmation": {
       "post": {
-        "description": "For a visitor who lost the email. Always answers 202 with `accepted: true`, whether or not the address signed up, so it cannot be used to find out who is on the list. An email goes out only to an `unconfirmed` sign-up, and an address gets at most one confirmation email per workspace (three across ProductCraft) in any 24 hours. No API key.",
+        "description": "For a visitor who lost the email. Always answers 202 with `accepted: true`, whether or not the address signed up, so it cannot be used to find out who is on the list. An email goes out only to an `unconfirmed` sign-up, and an address gets at most one confirmation email per workspace (three across Groundkit) in any 24 hours. No API key.",
         "operationId": "PublicConfirmationController_resend",
         "parameters": [
           {
@@ -5931,7 +5931,7 @@
                 }
               }
             },
-            "description": "Code `CONFIRMATION_EMAIL_MEMBERS_ONLY`: the workspace sends from the shared ProductCraft test sender, which only emails its members; this address is not one.",
+            "description": "Code `CONFIRMATION_EMAIL_MEMBERS_ONLY`: the workspace sends from the shared Groundkit test sender, which only emails its members; this address is not one.",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/RequestId"
@@ -6479,7 +6479,7 @@
     },
     "/v1/workspaces/{workspace_id}/waitlist/settings": {
       "get": {
-        "description": "The settings plus `email_setup` (whether Waitlist emails can go out and what is missing; the sender domain and template names are checked against Mail, cached for up to 60 seconds) and `skipped_sends` (emails not sent in the last 7 days because the setup was incomplete). Waitlist never falls back to a ProductCraft sender: an email that cannot go out is recorded, not sent.",
+        "description": "The settings plus `email_setup` (whether Waitlist emails can go out and what is missing; the sender domain and template names are checked against Mail, cached for up to 60 seconds) and `skipped_sends` (emails not sent in the last 7 days because the setup was incomplete). Waitlist never falls back to a Groundkit sender: an email that cannot go out is recorded, not sent.",
         "operationId": "SettingsController_get",
         "parameters": [
           {
@@ -15828,6 +15828,10 @@
   "servers": [
     {
       "description": "Waitlist API",
+      "url": "https://api.waitlist.groundkit.dev"
+    },
+    {
+      "description": "Waitlist API (previous domain, still served)",
       "url": "https://api.waitlist.productcraft.co"
     }
   ],

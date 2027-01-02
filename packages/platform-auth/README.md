@@ -84,6 +84,7 @@ const { is_valid, workspace_id, policy } = await caller.introspect.apiKey();
 Full reference: [api.md](./api.md).
 
 - `platform.account`: `deletionCheck`, `erase`
+- `platform.agentAccess`: `requests.deny`, `requests.retrieve`, `start`, `token`
 - `platform.apiKeys`: `self`
 - `platform.auth`: `logout`, `logoutCurrent`, `mfa.sendCode`, `mfa.verify`, `password.requestReset`, `password.reset`, `refresh`, `signin`, `signup`, `signupPolicy`, `stepUp.retrieve`, `stepUp.sendCode`, `stepUp.verify`
 - `platform.emailNotifications`: `unsubscribe`
@@ -94,7 +95,7 @@ Full reference: [api.md](./api.md).
 - `platform.stats`: `retrieve`
 - `platform.verification`: `resend`, `verify`
 - `platform.wellKnown`: `jwks`, `oauthAuthorizationServer`
-- `platform.workspaces`: `apiKeys.create`, `apiKeys.delete`, `apiKeys.list`, `apiKeys.presets.list`, `apiKeys.preview`, `apiKeys.retrieve`, `apiKeys.rotate`, `apiKeys.update`, `apiKeys.updateBindings`, `auditFeed.list`, `auditLogs.export`, `auditLogs.list`, `avatar.clear`, `avatar.previewFromUrl`, `avatar.setFromUrl`, `avatar.upload`, `create`, `delete`, `invites.accept`, `invites.create`, `invites.delete`, `invites.list`, `invites.retrieve`, `list`, `members.delete`, `members.list`, `members.updateRole`, `policies.actions.catalog`, `policies.create`, `policies.delete`, `policies.list`, `policies.retrieve`, `policies.update`, `retrieve`, `roles.create`, `roles.delete`, `roles.list`, `roles.retrieve`, `roles.update`, `security.retrieve`, `security.update`, `services.disable`, `services.enable`, `services.list`, `services.updateSettings`, `update`
+- `platform.workspaces`: `agentAccess.approve`, `apiKeys.create`, `apiKeys.delete`, `apiKeys.list`, `apiKeys.presets.list`, `apiKeys.preview`, `apiKeys.retrieve`, `apiKeys.rotate`, `apiKeys.update`, `apiKeys.updateBindings`, `auditFeed.list`, `auditLogs.export`, `auditLogs.list`, `avatar.clear`, `avatar.previewFromUrl`, `avatar.setFromUrl`, `avatar.upload`, `create`, `delete`, `invites.accept`, `invites.create`, `invites.delete`, `invites.list`, `invites.retrieve`, `list`, `members.delete`, `members.list`, `members.updateRole`, `policies.actions.catalog`, `policies.create`, `policies.delete`, `policies.list`, `policies.retrieve`, `policies.update`, `retrieve`, `roles.create`, `roles.delete`, `roles.list`, `roles.retrieve`, `roles.update`, `security.retrieve`, `security.update`, `services.disable`, `services.enable`, `services.list`, `services.updateSettings`, `update`
 
 ## Pagination
 
@@ -117,7 +118,7 @@ Every failure is a class you can catch. `APIError` carries `status`, `code`, `me
 import { PlatformAuth, NotFoundError, RateLimitError, APIError } from "@productcraft/platform-auth";
 const platform = new PlatformAuth();
 try {
-  await platform.introspect.workspaces.retrieve("00000000-0000-0000-0000-000000000000");
+  await platform.agentAccess.requests.retrieve("00000000-0000-0000-0000-000000000000");
 } catch (err) {
   if (err instanceof NotFoundError) console.log(err.code, err.requestId, err.docUrl);
   else if (err instanceof RateLimitError) console.log(err.retryAfter);
@@ -155,9 +156,9 @@ Every returned object has a non-enumerable `lastResponse` (`requestId`, `status`
 import { PlatformAuth } from "@productcraft/platform-auth";
 const platform = new PlatformAuth({ apiKey: process.env.PRODUCTCRAFT_API_KEY });
 const id = "9b2f6c1e-0d6a-4a63-9a43-2f1c3e4d5a6b";
-const obj = await platform.introspect.workspaces.retrieve(id);
+const obj = await platform.agentAccess.requests.retrieve(id);
 console.log(obj.lastResponse.requestId);
-const { data, response, requestId, rateLimit } = await platform.introspect.workspaces.retrieve(id).withResponse();
+const { data, response, requestId, rateLimit } = await platform.agentAccess.requests.retrieve(id).withResponse();
 console.log(data, response.status, requestId, rateLimit?.remaining);
 ```
 

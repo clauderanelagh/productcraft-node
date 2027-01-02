@@ -244,7 +244,7 @@ namespace Auth {
     type ApiKeyRotateParams = __ApiKeyRotateParams;
     const // (undocumented)
     DnsRecordState: {
-        values: readonly ["not_found", "propagating", "verified", "conflict", "lookup_failed"];
+        values: readonly ["not_found", "propagating", "verified", "conflict", "lookup_failed", "legacy_target"];
     };
     // (undocumented)
     type ApiKeyStatus = __ApiKeyStatus;
@@ -2533,7 +2533,7 @@ export type components = {
             name: string;
         };
         DnsRecordPurpose: "routing" | "ownership";
-        DnsRecordState: "not_found" | "propagating" | "verified" | "conflict" | "lookup_failed";
+        DnsRecordState: "not_found" | "propagating" | "verified" | "conflict" | "lookup_failed" | "legacy_target";
         DnsRecordType: "CNAME" | "TXT";
         EffectiveSenderDto: {
             address: string | null;

@@ -9,7 +9,7 @@ const mail = new Mail();
   await mail.integrations.delete("github");
 }
 
-// integrations.github.installGitHubApp: Start installing the ProductCraft Mail GitHub App for this workspace.
+// integrations.github.installGitHubApp: Start installing the Groundkit Mail GitHub App for this workspace.
 {
   const gitHubAppInstall = await mail.integrations.github.installGitHubApp({ return_to: "https://console.productcraft.co/mail/integrations?workspace=acme" });
 }
@@ -24,7 +24,7 @@ const mail = new Mail();
   const result = await mail.integrations.github.repos.list();
 }
 
-// integrations.github.retrieveGitHubApp: Whether the ProductCraft Mail GitHub App is available, and what it asks for.
+// integrations.github.retrieveGitHubApp: Whether the Groundkit Mail GitHub App is available, and what it asks for.
 {
   const gitHubAppStatus = await mail.integrations.github.retrieveGitHubApp();
 }

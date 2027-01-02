@@ -1112,7 +1112,7 @@ const domainClaim = await mail.domains.claims.cancel("3f0c3c1e-8a2b-4c55-9d3f-0a
 
 Claim a domain another workspace registered.
 
-For a domain you control that another workspace added (`POST /domains` answered 409). Returns a TXT record to publish at `_productcraft-claim.<fqdn>`; then call `POST /domains/claims/{id}/verify`. The claim is open for 7 days. On verify the domain is removed from the other workspace (with its mailboxes and their mail; that workspace gets `domain.deleted` and its owners an email) and added to yours as a new pending domain, with `domain.created`. The other workspace is never named.
+For a domain you control that another workspace added (`POST /domains` answered 409). Returns a TXT record to publish at `_groundkit-claim.<fqdn>`; then call `POST /domains/claims/{id}/verify`. The claim is open for 7 days. On verify the domain is removed from the other workspace (with its mailboxes and their mail; that workspace gets `domain.deleted` and its owners an email) and added to yours as a new pending domain, with `domain.created`. The other workspace is never named.
 
 - Params: `Mail.DomainClaimCreateParams`
 - Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
@@ -1158,7 +1158,7 @@ const domainClaim = await mail.domains.claims.retrieve("3f0c3c1e-8a2b-4c55-9d3f-
 
 Check the claim record and take the domain.
 
-One DNS check of `_productcraft-claim.<fqdn>`. When the TXT value matches, the domain moves to this workspace and the claim is `verified` with `domain_id`: publish the new domain's records (`GET /domains/{domain_id}`) to start sending. At most one check per claim every 10 seconds.
+One DNS check of `_groundkit-claim.<fqdn>` (a claim opened before the move to Groundkit may use `_productcraft-claim.<fqdn>`, which is still accepted). When the TXT value matches, the domain moves to this workspace and the claim is `verified` with `domain_id`: publish the new domain's records (`GET /domains/{domain_id}`) to start sending. At most one check per claim every 10 seconds.
 
 - Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
 
@@ -1289,7 +1289,7 @@ const domainDnsRecords = await mail.domains.dnsRecords.list("3f0c3c1e-8a2b-4c55-
 
 Start one-click DNS setup at the domain's DNS provider (Domain Connect).
 
-Returns a signed Domain Connect URL for the provider that hosts the domain's zone (Cloudflare, GoDaddy, IONOS, Vercel and the others that have onboarded ProductCraft's template). Open it in the browser: the user signs in at their provider and confirms, the provider writes the DKIM key at `productcraft._domainkey.<domain>` and the MAIL FROM records at `bounce.<domain>` (MX to the regional feedback host, SPF merged into any existing SPF there), and then redirects to `GET /v1/domain-connect/callback`, which records `setup_method = domain_connect`, checks the records and returns the user to the domain in the console. With `include_dmarc` and no DMARC policy in place yet, a second confirmation adds `v=DMARC1; p=none;` at `_dmarc.<domain>`. The URL is valid for 10 minutes and works once. ProductCraft never receives a DNS credential. For sending domains whose MAIL FROM label is `bounce` (the default). Not available while ProductCraft has Domain Connect switched off (`domain_connect.available` in `GET .../domains/lookup` says whether it is).
+Returns a signed Domain Connect URL for the provider that hosts the domain's zone (Cloudflare, GoDaddy, IONOS, Vercel and the others that have onboarded Groundkit's template). Open it in the browser: the user signs in at their provider and confirms, the provider writes the DKIM key at `groundkit._domainkey.<domain>` and the MAIL FROM records at `bounce.<domain>` (MX to the regional feedback host, SPF merged into any existing SPF there), and then redirects to `GET /v1/domain-connect/callback`, which records `setup_method = domain_connect`, checks the records and returns the user to the domain in the console. With `include_dmarc` and no DMARC policy in place yet, a second confirmation adds `v=DMARC1; p=none;` at `_dmarc.<domain>`. The URL is valid for 10 minutes and works once. Groundkit never receives a DNS credential. For sending domains whose MAIL FROM label is `bounce` (the default). Not available while Groundkit has Domain Connect switched off (`domain_connect.available` in `GET .../domains/lookup` says whether it is).
 
 - Params: `Mail.DomainDomainConnectStartParams`
 - Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
@@ -1300,7 +1300,7 @@ Returns a signed Domain Connect URL for the provider that hosts the domain's zon
 | 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
 | 403 | `PermissionDeniedError` | `FORBIDDEN` | Missing `mail.update`, or the mail service is not enabled for the workspace. |
 | 404 | `NotFoundError` | `NOT_FOUND` | Domain not found in this workspace. |
-| 409 | `ConflictError` | `CONFLICT`, `DOMAIN_CONNECT_DISABLED`, `DOMAIN_CONNECT_UNAVAILABLE`, `DOMAIN_CONNECT_NOT_SENDING`, `DOMAIN_CONNECT_MAIL_FROM_LABEL`, `DKIM_KEY_MISSING`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | One-click setup is not possible for this domain; nothing was started. `DOMAIN_CONNECT_DISABLED`: ProductCraft has not switched Domain Connect on. `DOMAIN_CONNECT_UNAVAILABLE`: the DNS provider does not run Domain Connect or has not onboarded our template (`details.reason`: `no_record`, `settings_unreachable`, `template_not_onboarded` or `lookup_failed`; `details.provider_name`). `DOMAIN_CONNECT_NOT_SENDING`: a receive-only domain. `DOMAIN_CONNECT_MAIL_FROM_LABEL`: the MAIL FROM label is not `bounce` or MAIL FROM is off. `DKIM_KEY_MISSING`: no DKIM key to publish. Or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 409 | `ConflictError` | `CONFLICT`, `DOMAIN_CONNECT_DISABLED`, `DOMAIN_CONNECT_UNAVAILABLE`, `DOMAIN_CONNECT_NOT_SENDING`, `DOMAIN_CONNECT_MAIL_FROM_LABEL`, `DKIM_KEY_MISSING`, `DOMAIN_CONNECT_SELECTOR`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | One-click setup is not possible for this domain; nothing was started. `DOMAIN_CONNECT_DISABLED`: Groundkit has not switched Domain Connect on. `DOMAIN_CONNECT_UNAVAILABLE`: the DNS provider does not run Domain Connect or has not onboarded our template (`details.reason`: `no_record`, `settings_unreachable`, `template_not_onboarded` or `lookup_failed`; `details.provider_name`). `DOMAIN_CONNECT_NOT_SENDING`: a receive-only domain. `DOMAIN_CONNECT_MAIL_FROM_LABEL`: the MAIL FROM label is not `bounce` or MAIL FROM is off. `DKIM_KEY_MISSING`: no DKIM key to publish. `DOMAIN_CONNECT_SELECTOR`: the domain signs with an older DKIM selector than the template writes (domains added before the move to Groundkit). Or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
@@ -1347,7 +1347,7 @@ const page = await mail.domains.events.list("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5
 
 Create a share link: a read-only DNS setup page for whoever manages the domain's DNS.
 
-Returns a link (valid 1–7 days, default 7) to a public page that shows the domain name, its DNS records with copy-ready values, their live status and zone-file / CSV downloads, without an account. The page shows nothing else about the workspace. The link is shown only in this response (only its hash is stored); revoke it with `DELETE .../share-links/{link_id}`. Optionally emails it from ProductCraft to up to 5 recipients per domain per day (20 per workspace). Requires `mail.update` on the domain.
+Returns a link (valid 1–7 days, default 7) to a public page that shows the domain name, its DNS records with copy-ready values, their live status and zone-file / CSV downloads, without an account. The page shows nothing else about the workspace. The link is shown only in this response (only its hash is stored); revoke it with `DELETE .../share-links/{link_id}`. Optionally emails it from Groundkit to up to 5 recipients per domain per day (20 per workspace). Requires `mail.update` on the domain.
 
 - Params: `Mail.DomainShareLinkCreateParams`
 - Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
@@ -1424,7 +1424,7 @@ const page = await mail.domains.shareLinks.list("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3
 
 `DELETE /v1/workspaces/{workspace_id}/domains/{domain_id}/smtp-config` → `void`
 
-Drop the per-domain override; sends from this domain fall back to the workspace default (or ProductCraft Mail's own sending).
+Drop the per-domain override; sends from this domain fall back to the workspace default (or Groundkit Mail's own sending).
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
@@ -1839,6 +1839,32 @@ const emailMetrics = await mail.emails.metrics();
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-emails-metrics)
 
+### `mail.emails.resend(id, options?)`
+
+`POST /v1/workspaces/{workspace_id}/emails/{id}/resend` → `Mail.EmailResend`
+
+Resend an email.
+
+Sends the stored email again, as it was rendered, from the same From to the same recipients (To, Cc, Bcc, Reply-To, custom headers, tags, attachments): a new email whose rows carry `resent_from`. Suppressed recipients are skipped and recorded, as on any send. Needs the stored body, so it is refused while the workspace redacts bodies. Counts against the send limits like any send.
+
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN`, `MAIL_KEY_DOMAIN_SCOPE` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. Or `MAIL_KEY_DOMAIN_SCOPE` (`details: { fqdn }`): the API key is limited to other sending domains than the one in the From address; nothing is recorded or queued. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `EMAIL_NOT_FOUND`, `ATTACHMENT_NOT_FOUND` | `EMAIL_NOT_FOUND`: no email with this id in this workspace; or `ATTACHMENT_NOT_FOUND`: one of its attachments is no longer stored. |
+| 409 | `ConflictError` | `CONFLICT`, `MAIL_BODY_REDACTED`, `MAIL_EMAIL_NOT_SENT`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `MAIL_BODY_REDACTED`: no stored body (`redact_bodies`); `MAIL_EMAIL_NOT_SENT`: it is scheduled or was canceled; or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 422 | `UnprocessableEntityError` | `UNPROCESSABLE_ENTITY`, `from_domain_not_verified`, `domain_not_verified_by_provider`, `INVALID_FROM_ADDRESS` | `from_domain_not_verified` (body `code`, `details: { fqdn, reason }`): the domain of the From address is not itself an active sending domain of this workspace (`reason: not_registered` or `not_verified`); refused before anything is recorded or queued. Or `domain_not_verified_by_provider`: the from-domain's DNS records have been broken for over 72 h, so the email provider no longer sends for it. Or `INVALID_FROM_ADDRESS`. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const emailResend = await mail.emails.resend("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-emails-id-resend)
+
 ### `mail.emails.retrieve(id, options?)`
 
 `GET /v1/workspaces/{workspace_id}/emails/{id}` → `Mail.EmailDetail`
@@ -1893,6 +1919,53 @@ const result = await mail.emails.send({
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-emails)
+
+### `mail.emails.share(id, options?)`
+
+`POST /v1/workspaces/{workspace_id}/emails/{id}/share` → `Mail.EmailShareLink`
+
+Share an email with a read-only link.
+
+Mints a public link to the email, valid 7 days: anyone with it sees the subject, From, To, Cc, sent time and body as sent; attachments are listed but cannot be downloaded, Bcc is never shown. The url is returned once; only a hash of its token is stored. Revoke with `DELETE /emails/{id}/share`. Gated by `mail.message.body.read`, like bodies, and refused while the workspace redacts bodies.
+
+- Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `EMAIL_NOT_FOUND` | `EMAIL_NOT_FOUND`: no email with this id in this workspace. |
+| 409 | `ConflictError` | `CONFLICT`, `MAIL_BODY_REDACTED`, `IDEMPOTENCY_KEY_REUSE`, `IDEMPOTENCY_IN_PROGRESS` | `MAIL_BODY_REDACTED`: no stored body (`redact_bodies`); or `IDEMPOTENCY_KEY_REUSE`. Idempotency: `IDEMPOTENCY_KEY_REUSE` when this `Idempotency-Key` was already used with a different body or route; `IDEMPOTENCY_IN_PROGRESS` while another request with the same key is still running (retry after `Retry-After` seconds, with the same key). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const emailShareLink = await mail.emails.share("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-emails-id-share)
+
+### `mail.emails.unshare(id, options?)`
+
+`DELETE /v1/workspaces/{workspace_id}/emails/{id}/share` → `Mail.RevokeEmailShares`
+
+Revoke the share links of an email.
+
+Every live share link of the email stops working at once (its page answers 404). Repeating it is harmless.
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `EMAIL_NOT_FOUND` | `EMAIL_NOT_FOUND`: no email with this id in this workspace. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const revokeEmailShares = await mail.emails.unshare("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#delete-v1-workspaces-workspace-id-emails-id-share)
 
 ### `mail.emails.update(id, params, options?)`
 
@@ -1953,7 +2026,7 @@ const text = await response.text();
 
 Add a forward destination.
 
-A workspace member's verified email, and any `@simulator.amazonses.com` address, is confirmed at once. Any other address gets an email from ProductCraft with a confirmation link (valid 7 days) and an "I didn't ask for this" link; it stays `pending` until confirmed, and a route cannot forward to it until then. At most 20 confirmation emails per workspace per day.
+A workspace member's verified email, and any `@simulator.amazonses.com` address, is confirmed at once. Any other address gets an email from Groundkit with a confirmation link (valid 7 days) and an "I didn't ask for this" link; it stays `pending` until confirmed, and a route cannot forward to it until then. At most 20 confirmation emails per workspace per day.
 
 - Params: `Mail.ForwardDestinationCreateParams`
 - Idempotent: an `Idempotency-Key` is sent automatically and reused on retries
@@ -2282,7 +2355,7 @@ const integrationDetail = await mail.integrations.retrieve("github");
 
 `POST /v1/workspaces/{workspace_id}/integrations/github/app/install` → `Mail.GitHubAppInstall`
 
-Start installing the ProductCraft Mail GitHub App for this workspace.
+Start installing the Groundkit Mail GitHub App for this workspace.
 
 Returns a URL for the browser. The customer installs the App on the repositories they choose (Contents read, Metadata read, Pull requests read, Checks write; nothing else), confirms on GitHub that it is them, and lands back on `return_to` with `integration=github&status=connected` (or `migrated` when the workspace was connected through the older OAuth App: Mail then keeps the repo settings, deletes the old repo webhook and revokes the OAuth token). The state is single-use and expires in 15 minutes. Written to the audit log as `mail.integration.connected`.
 
@@ -2309,7 +2382,7 @@ const gitHubAppInstall = await mail.integrations.github.installGitHubApp({ retur
 
 `GET /v1/workspaces/{workspace_id}/integrations/github/app` → `Mail.GitHubAppStatus`
 
-Whether the ProductCraft Mail GitHub App is available, and what it asks for.
+Whether the Groundkit Mail GitHub App is available, and what it asks for.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
@@ -2576,7 +2649,7 @@ const mailLabel = await mail.labels.update("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f
 
 Get the workspace send limits.
 
-The send limits per minute, per hour and per day (each recipient counts one), what is used and left in each window now, and when each resets. Limits follow the workspace plan (Free 60 / 600 / 10,000; Pro 300 / 5,000 / 25,000; Scale 600 / 10,000 / 50,000); `custom` is true when ProductCraft set different limits for this workspace. A send over a limit is refused with 429 `RATE_LIMITED`, `Retry-After` and `ratelimit-*` headers; successful sends carry the same `ratelimit-*` headers. Reading this changes nothing and counts nothing.
+The send limits per minute, per hour and per day (each recipient counts one), what is used and left in each window now, and when each resets. Limits follow the workspace plan (Free 60 / 600 / 10,000; Pro 300 / 5,000 / 25,000; Scale 600 / 10,000 / 50,000); `custom` is true when Groundkit set different limits for this workspace. A send over a limit is refused with 429 `RATE_LIMITED`, `Retry-After` and `ratelimit-*` headers; successful sends carry the same `ratelimit-*` headers. Reading this changes nothing and counts nothing.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
@@ -2591,6 +2664,58 @@ const sendLimits = await mail.limits.retrieve();
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-limits)
+
+## logs
+
+### `mail.logs.list(params?, options?)`
+
+`GET /v1/workspaces/{workspace_id}/logs` → `PagePromise<Mail.ApiLog>`
+
+List API requests.
+
+Requests made to this workspace's Mail API in the last 30 days, newest first: method, route, status, duration, the API key (or the dashboard) that made it, user agent and network. Reads of the log itself are not recorded. Rows appear a few seconds after the request. Bodies are on `GET /logs/{id}`.
+
+- Params: `Mail.LogListParams`
+- Paginated: `for await` iterates every item; `await` gives one page
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR`, `INVALID_CURSOR` | A bad `status`, `method`, `path`, `api_key_id`, `source`, timestamp or window (`BAD_REQUEST`), or `INVALID_CURSOR`. |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND` | Workspace not found: no workspace has this `workspaceId`, or it is not a UUID (`NOT_FOUND`). A workspace the caller is not a member of answers 403. Routes that read a resource also answer 404 when the resource is missing. |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+for await (const log of mail.logs.list()) {
+  console.log(log);
+}
+const page = await mail.logs.list({}, { timeout: 5_000 });
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-logs)
+
+### `mail.logs.retrieve(id, options?)`
+
+`GET /v1/workspaces/{workspace_id}/logs/{id}` → `Mail.ApiLogDetail`
+
+Get an API request.
+
+One logged request with its request and response bodies (redacted, capped at 16 KB). The bodies need `mail.message.body.read`; without it they are null and `bodies_hidden` is true.
+
+| Status | Error class | Codes | When |
+|---|---|---|---|
+| 400 | `BadRequestError` | `BAD_REQUEST`, `VALIDATION_ERROR` | A resource id in the path is not a UUID, or the request failed validation (`BAD_REQUEST` / `VALIDATION_ERROR`). |
+| 401 | `AuthenticationError` | `UNAUTHORIZED` | Missing, expired or invalid bearer token. |
+| 403 | `PermissionDeniedError` | `FORBIDDEN` | The caller lacks the action this route requires on the resource, or Mail is not enabled for the workspace. |
+| 404 | `NotFoundError` | `NOT_FOUND`, `API_LOG_NOT_FOUND` | `API_LOG_NOT_FOUND`: no such request in this workspace (or older than 30 days). |
+| 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
+
+```ts
+const apiLogDetail = await mail.logs.retrieve("3f0c3c1e-8a2b-4c55-9d3f-0a1b2c3d4e5f");
+```
+
+[HTTP reference](https://productcraft.co/docs/mail/api-reference#get-v1-workspaces-workspace-id-logs-id)
 
 ## mailboxes
 
@@ -3542,7 +3667,7 @@ const smtpConfigList = await mail.smtpConfig.list();
 
 `DELETE /v1/workspaces/{workspace_id}/smtp-config` → `void`
 
-Revert the workspace to ProductCraft Mail's own sending.
+Revert the workspace to Groundkit Mail's own sending.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
@@ -3972,7 +4097,7 @@ The copy holds the published content (not the unpublished draft), kind, tags and
 | 429 | `RateLimitError` | `RATE_LIMITED` | More than 20 requests per second or 600 per minute from this client IP (`RATE_LIMITED`); wait `Retry-After` seconds. |
 
 ```ts
-const template = await mail.templates.duplicate("welcome", { name: "order-confirmation-copy" });
+const template = await mail.templates.duplicate("welcome", { new_name: "order-confirmation-copy" });
 ```
 
 [HTTP reference](https://productcraft.co/docs/mail/api-reference#post-v1-workspaces-workspace-id-templates-name-duplicate)
@@ -4376,7 +4501,7 @@ const templateVersion = await mail.templates.versions.retrieve("welcome", "1");
 
 Get the test sender status.
 
-Whether this workspace's email goes out from the shared ProductCraft test sender (`test@sandbox.productcraft.co`): used while the workspace has no default sender on a verified domain. It delivers only to the verified addresses of the workspace's members, at most `daily_cap` emails a day, and switches itself off for the workspace after any bounce or spam complaint. Changes nothing.
+Whether this workspace's email goes out from the shared Groundkit test sender (`test@sandbox.groundkit.dev`): used while the workspace has no default sender on a verified domain. It delivers only to the verified addresses of the workspace's members, at most `daily_cap` emails a day, and switches itself off for the workspace after any bounce or spam complaint. Changes nothing.
 
 | Status | Error class | Codes | When |
 |---|---|---|---|
@@ -5179,24 +5304,27 @@ const webhookEventDetail = await mail.webhooks.events.retrieve("3f0c1a2b-4c5d-4e
 | `DOMAIN_CONNECT_DISABLED` | Domain Connect is turned off. |
 | `DOMAIN_CONNECT_MAIL_FROM_LABEL` | Domain Connect cannot apply a custom MAIL FROM label. |
 | `DOMAIN_CONNECT_NOT_SENDING` | Domain Connect needs a sending domain. |
+| `DOMAIN_CONNECT_SELECTOR` | Domain Connect cannot write this domain's DKIM selector. |
 | `DOMAIN_CONNECT_UNAVAILABLE` | The DNS provider does not support Domain Connect for this domain. |
 | `DOMAIN_HAS_MAILBOXES` | The domain still has active mailboxes (`details.mailboxes`). |
 | `DOMAIN_NOT_CLAIMABLE` | No other workspace holds the domain (`details.reason`: `not_registered` or `already_yours`). |
 | `DOMAIN_NOT_FOUND` | Domain not found in this workspace. |
 | `EMAIL_CONTENT_CONFLICT` | Send either `html`/`text` or a `template`, not both, and at least one of them. |
 | `EMAIL_NOT_FOUND` | Email not found in this workspace. |
+| `EMAIL_SHARE_NOT_FOUND` | This email share link does not exist, has expired or was revoked. |
+| `API_LOG_NOT_FOUND` | No such API request in this workspace (the log keeps 30 days). |
 | `EMAIL_UNAVAILABLE` | Emailing share links is temporarily unavailable. Create the link without email_to and send it yourself. |
 | `FROM_DOMAIN_MISMATCH` | The From address is not at this domain. |
-| `GITHUB_APP_ALREADY_CONFIGURED` | The ProductCraft Mail GitHub App is already set up. |
+| `GITHUB_APP_ALREADY_CONFIGURED` | The Groundkit Mail GitHub App is already set up. |
 | `GITHUB_APP_INSTALLATION_FORBIDDEN` | The signed-in GitHub user cannot access that GitHub App installation. |
-| `GITHUB_APP_NOT_CONFIGURED` | The ProductCraft Mail GitHub App is not set up yet. |
-| `GITHUB_APP_NOT_INSTALLED` | The ProductCraft Mail GitHub App is no longer installed on the GitHub account. |
+| `GITHUB_APP_NOT_CONFIGURED` | The Groundkit Mail GitHub App is not set up yet. |
+| `GITHUB_APP_NOT_INSTALLED` | The Groundkit Mail GitHub App is no longer installed on the GitHub account. |
 | `GITHUB_APP_OWNER_REJECTED` | The GitHub App was created under an account that is not allowed to own it. |
 | `GITHUB_APP_SETUP_EXPIRED` | The GitHub App setup link has expired or was already used. |
 | `GITHUB_APP_SETUP_FAILED` | GitHub did not complete the App setup. |
 | `GITHUB_APP_SUSPENDED` | The GitHub App installation is suspended, or no longer has access to the repository. |
 | `GITHUB_APP_VERIFY_FAILED` | GitHub did not confirm who installed the App. |
-| `GITHUB_OAUTH_CONNECT_RETIRED` | Connecting GitHub through the OAuth App is retired; install the ProductCraft Mail GitHub App instead. |
+| `GITHUB_OAUTH_CONNECT_RETIRED` | Connecting GitHub through the OAuth App is retired; install the Groundkit Mail GitHub App instead. |
 | `GITHUB_REPO_NOT_INSTALLED` | The repository is not one the GitHub App is installed on. |
 | `GITHUB_WEBHOOK_MALFORMED` | The GitHub delivery is not a readable JSON body. |
 | `GITHUB_WEBHOOK_SIGNATURE_INVALID` | The GitHub delivery signature did not verify. |
@@ -5232,6 +5360,8 @@ const webhookEventDetail = await mail.webhooks.events.retrieve("3f0c1a2b-4c5d-4e
 | `MAIL_DRAFT_NOT_PENDING` | The draft is not waiting for approval (`details.status`): submit it first, or it was already decided. |
 | `MAIL_DRAFT_SELF_APPROVAL` | You wrote this draft, or an agent wrote it for you: another person approves it. |
 | `MAIL_DRAFT_VERSION_CONFLICT` | The draft changed since you read it (`details.version` is the current one): read it again and retry. |
+| `MAIL_BODY_REDACTED` | The email has no stored body (the workspace redacts message bodies), so it cannot be resent or shared. |
+| `MAIL_EMAIL_NOT_SENT` | The email was never sent (it is scheduled or was canceled). |
 | `MAIL_EMAIL_NOT_SCHEDULED` | The email is not scheduled any more: it was sent, is going out now, or was canceled. |
 | `MAIL_FORWARD_CONFIRMATION_NOT_FOUND` | The forward confirmation link is unknown, used, expired or was removed. |
 | `MAIL_FORWARD_DESTINATION_CONFIRMED` | The forward destination is already confirmed. |
